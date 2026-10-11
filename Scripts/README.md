@@ -1,13 +1,39 @@
 # Scripts
 
-Build, lint, packaging and environment scripts.
+Build, lint, packaging and environment scripts. Scripts contain no comments (`docs/CODING_STANDARDS.md` section 5.4), so each one is documented here instead.
 
-Rules (from `SECURITY.md` and `CLAUDE.md`):
+Rules (from `SECURITY.md` and `docs/CODING_STANDARDS.md` section 7):
 
 * Never require `sudo` or change macOS security settings.
 * Never use `eval` or `sh -c`. Quote every variable.
-* Read only unless the script's name and README say otherwise.
+* Read only unless documented below.
 
-| Script | Purpose |
-|---|---|
-| `check-environment.sh` | Prints Mac, macOS, Xcode, Rosetta and disk details for `docs/FEASIBILITY.md` (roadmap item P0.1) |
+## `check-environment.sh` (roadmap item P0.1)
+
+Prints a Markdown table of this Mac's details for `docs/FEASIBILITY.md` section 1: Mac model, chip, memory, macOS version and build, Xcode, Swift, Rosetta 2, Homebrew and free disk space.
+
+```bash
+Scripts/check-environment.sh
+```
+
+* **Changes nothing.** Uses only tools that ship with macOS.
+* Does not stop on the first failure (no `set -e`): if one check fails it prints `unknown` and carries on, because a partial report is still useful.
+* Checks `xcode-select` before calling `xcodebuild` or `swift`, because calling those without developer tools installed makes macOS pop up an installer.
+* Detects Rosetta 2 by actually running an Intel program (`arch -x86_64 /usr/bin/true`), which is more reliable than looking for files.
+* If Rosetta 2 is missing it prints the install command for you to run yourself.
+
+## `build-fixtures.sh` (roadmap item P0.3)
+
+Cross compiles the Windows test programs in `TestFixtures/WindowsPrograms/` into 64 bit Windows executables with MinGW w64, then prints the toolchain version and a SHA 256 hash table for `docs/FEASIBILITY.md` section 2.
+
+```bash
+brew install mingw-w64
+Scripts/build-fixtures.sh
+```
+
+* **Writes only** to `TestFixtures/WindowsPrograms/build/`, which Git ignores.
+* Compiler flags:
+  * `-Wall -Wextra -Werror`: every warning is an error.
+  * `-static-libgcc`: the programs need no MinGW DLLs at run time.
+  * `-Wl,--no-insert-timestamp`: leaves the build time out of the executable, so the same source and toolchain always give the same hash.
+* `console-hello` is built without the shared window code, so it depends on as little as possible.

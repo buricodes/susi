@@ -36,13 +36,21 @@ Notes:
 
 ## 2. Test fixtures (P0.3)
 
-To do. Record the toolchain version and the SHA 256 hash of each built fixture.
+Built with `Scripts/build-fixtures.sh` from `TestFixtures/WindowsPrograms/`. Rebuilding gives identical hashes.
 
-| Fixture | Source | Toolchain | SHA 256 |
-|---|---|---|---|
-| Console hello | | | |
-| GUI window | | | |
-| Direct3D 11 triangle | | | |
+### 2026-10-12, maintainer's Mac
+
+Toolchain: MinGW w64 14.0.0 (Homebrew `mingw-w64` 14.0.0_3), `x86_64-w64-mingw32-gcc` (GCC) 16.2.0. Target: 64 bit Windows, linked against the Universal C Runtime (UCRT).
+
+| Fixture | SHA 256 | Windows DLLs imported |
+|---|---|---|
+| console-hello.exe | beed8ef931e6da359f395870f4b0954b94211e11e23ab4a83c1b3cd69225026b | KERNEL32, UCRT (`api-ms-win-crt-*`) |
+| gui-window.exe | c08cc151f9c1a1ea24b3bbda7eb0687e8a4a45ed6f1a58a53e3e264e9c77e00c | KERNEL32, USER32, UCRT |
+| d3d11-triangle.exe | a63521163420ae620bfd528814369f2a7c10ef6f925b018987dc0281a6fe3b06 | KERNEL32, USER32, d3d11, D3DCOMPILER_47, UCRT |
+
+Not yet run under any runtime; that is P0.4.
+
+Open question: many older games are 32 bit. A 32 bit build of each fixture may be needed to test that path (WoW64) once a runtime is chosen.
 
 ---
 

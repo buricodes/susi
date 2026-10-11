@@ -1,7 +1,61 @@
 # Test fixtures
 
-Small, licence safe Windows test programs that we build ourselves from source, plus sample data (valid and deliberately malicious profiles, synthetic logs). See `docs/TESTING.md` section 1.3.
+Small, licence safe test material that we write ourselves: Windows test programs now, and later sample profiles (valid and deliberately malicious) and synthetic logs. See `docs/TESTING.md` section 1.3.
 
 Never commit compiled binaries or anything we did not write ourselves.
 
-Populated in Phase 0 (roadmap item P0.3).
+## Windows test programs (roadmap item P0.3)
+
+Three tiny 64 bit Windows programs, linked against the Universal C Runtime (UCRT), each testing one capability of a compatibility runtime. Each exits on its own and reports what happened through its exit code.
+
+| Program | Tests | Success means |
+|---|---|---|
+| `console-hello` | Starting a console program; passing output and exit code back | Prints `FIXTURE console-hello OK` and exits with 0 |
+| `gui-window` | Opening a window and drawing text with Win32 and GDI | Window shows "Hello from a Windows GUI program" for 10 seconds, then exits with 0 |
+| `d3d11-triangle` | Hardware Direct3D 11: device, run time shader compilation, presenting frames | Window shows a red, green and blue triangle for 10 seconds, then exits with 0 |
+
+A zero exit code is necessary but not sufficient. When testing by hand, also confirm with your own eyes that the window shows what the table says (`docs/TESTING.md`).
+
+### Exit codes
+
+Defined once in `WindowsPrograms/common/fixture.h`. Keep this table in step with it.
+
+| Code | Meaning |
+|---|---|
+| 0 | Success |
+| 1 | Not used by the fixtures; usually a crash or C runtime failure |
+| 2 | Could not write to standard output |
+| 3 | Could not create the window |
+| 4 | Window opened but the text was never drawn |
+| 5 | Could not create a hardware Direct3D 11 device |
+| 6 | Shader compilation or shader object creation failed (details on standard error) |
+| 7 | Could not create a Direct3D resource (render target or vertex buffer) |
+| 8 | Presenting a frame failed, or no frame was presented |
+
+### Layout
+
+```
+WindowsPrograms/
+├── common/          # Exit codes, run duration and window helpers shared by the fixtures
+├── console-hello/
+├── gui-window/
+├── d3d11-triangle/
+└── build/           # Build output, ignored by Git
+```
+
+### Building
+
+Toolchain: [MinGW w64](https://www.mingw-w64.org/), a cross compiler that builds Windows programs on macOS. Install it with Homebrew, then build:
+
+```bash
+brew install mingw-w64
+Scripts/build-fixtures.sh
+```
+
+The script prints the toolchain version and a SHA 256 hash for each program. Record both in `docs/FEASIBILITY.md` section 2. Builds are reproducible, so the same source and toolchain version give the same hashes.
+
+### Licences
+
+* **Fixture source code:** written for this project and covered by the project licence once it is chosen (`docs/LICENSING.md` section 4).
+* **MinGW w64 toolchain:** used to build only, not shipped. The built programs contain small parts of the MinGW w64 runtime and of libgcc, which their licences intend to permit (GCC Runtime Library Exception). Recorded in `THIRD_PARTY.md` as pending review; confirm before distributing any built fixture.
+* The programs call Windows APIs such as Direct3D 11 and the D3D compiler, which the compatibility runtime provides. No Microsoft files are used or committed.

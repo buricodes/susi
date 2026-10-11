@@ -15,3 +15,4 @@ Every third party component that the project depends on, builds, downloads or in
 
 | Tool | Version | Licence | Purpose |
 |---|---|---|---|
+| MinGW w64 (via Homebrew `mingw-w64`) | 14.0.0 (Homebrew 14.0.0_3, GCC 16.2.0) | Mixed: ZPL 2.1, GPL 2.0 or later, GPL 3.0 or later, LGPL, GCC Runtime Library Exception 3.1 (as reported by Homebrew; pending review against https://www.mingw-w64.org/) | Cross compiles the Windows test programs in `TestFixtures/WindowsPrograms/`. Parts of its runtime and libgcc are linked into those test programs, which are not shipped |

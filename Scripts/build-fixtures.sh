@@ -1,0 +1,47 @@
+#!/bin/bash
+
+set -euo pipefail
+
+compiler="x86_64-w64-mingw32-gcc"
+repo_root="$(cd "$(dirname "$0")/.." && pwd)"
+programs_dir="$repo_root/TestFixtures/WindowsPrograms"
+common_dir="$programs_dir/common"
+build_dir="$programs_dir/build"
+
+common_flags=(
+  -std=c11 -O2 -Wall -Wextra -Werror
+  -static-libgcc -Wl,--no-insert-timestamp
+  -I "$common_dir"
+)
+
+if ! command -v "$compiler" >/dev/null; then
+  echo "MinGW w64 not found. Install it with: brew install mingw-w64" >&2
+  exit 1
+fi
+
+/bin/mkdir -p "$build_dir"
+
+compile() {
+  local name="$1"
+  shift
+  "$compiler" "${common_flags[@]}" "$@" -o "$build_dir/$name.exe"
+  echo "Built $name.exe"
+}
+
+compile console-hello -mconsole \
+  "$programs_dir/console-hello/main.c"
+compile gui-window -mwindows \
+  "$programs_dir/gui-window/main.c" "$common_dir/fixture.c"
+compile d3d11-triangle -mwindows \
+  "$programs_dir/d3d11-triangle/main.c" "$common_dir/fixture.c" \
+  -ld3d11 -ld3dcompiler -ldxguid
+
+echo
+echo "Toolchain: $("$compiler" --version | /usr/bin/head -n 1)"
+echo
+echo "| Fixture | SHA 256 |"
+echo "|---|---|"
+for executable in "$build_dir"/*.exe; do
+  hash="$(/usr/bin/shasum -a 256 "$executable" | /usr/bin/awk '{print $1}')"
+  printf '| %s | %s |\n' "$(/usr/bin/basename "$executable")" "$hash"
+done
