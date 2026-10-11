@@ -11,7 +11,7 @@ Thank you for helping. This project succeeds through careful, reproducible work,
 
 ## Before you write code
 
-1. Read `CLAUDE.md` (it applies to humans too), `docs/APPROACH.md` and `SECURITY.md`.
+1. Read `CLAUDE.md` (it applies to humans too), `docs/CODING_STANDARDS.md`, `docs/APPROACH.md` and `SECURITY.md`.
 2. Check `docs/ROADMAP.md`; we do not accept work from future phases yet.
 3. For anything large, open an issue to agree the approach first.
 

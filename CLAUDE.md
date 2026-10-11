@@ -21,6 +21,7 @@ Do not build features that belong to a later phase. When a phase gate passes, th
 | System design and module boundaries | `docs/ARCHITECTURE.md` |
 | Security rules and threat model | `SECURITY.md` |
 | Game profile format | `docs/PROFILE_SCHEMA.md` |
+| How to write code | `docs/CODING_STANDARDS.md` |
 | Testing strategy | `docs/TESTING.md` |
 | Phases, tasks and gates | `docs/ROADMAP.md` |
 | Licences and third party components | `docs/LICENSING.md`, `THIRD_PARTY.md` |
@@ -93,25 +94,18 @@ make spike-wine    # Phase 0: run the runtime feasibility script
 
 ## Coding standards
 
-* Managers that own mutable state (`RuntimeManager`, `PrefixManager`, `LaunchSupervisor`) are actors.
-* Only view models and views run on `@MainActor`. No blocking work on the main thread.
-* Depend on protocols across module boundaries so that tests can inject fakes.
-* No force unwraps or `try!` outside tests.
-* Errors are typed enums conforming to `UserFacingError`, which provides a plain English message for the UI and a technical detail string for diagnostics.
-* Use `os.Logger` with a subsystem per package, plus the file sink in `DiagnosticsKit`.
-* File system paths are `URL`s, never raw strings. Resolve and validate before use.
-* Public APIs get doc comments. Explain why, not what.
-* UK English in documentation, comments and UI strings (colour, behaviour, licence as a noun).
+**Before writing or changing any code, read `docs/CODING_STANDARDS.md` in full.** It is mandatory and covers reuse, avoiding duplication and unnecessary complexity, Swift, tests, shell scripts and the self review checklist. Do not restate its rules here.
 
 ## Workflow for every task
 
-1. Read the relevant documents above for the area you are touching.
+1. Read the relevant documents above for the area you are touching, and `docs/CODING_STANDARDS.md` before writing any code.
 2. Plan first. State the goal, the files you will change, the tests you will add and the risks. Wait for approval on anything that crosses module boundaries, touches security, changes the profile schema or touches Steam.
 3. Write or update tests before or alongside the implementation.
 4. Make the smallest change that achieves the goal. One concern per pull request.
 5. Run `make build`, `make test` and `make lint`. Fix what fails.
 6. Update documentation, the ADR log and `THIRD_PARTY.md` when relevant.
-7. Finish with a summary: what changed, what you ran, what you could not verify, and any follow ups.
+7. Run the self review checklist in `docs/CODING_STANDARDS.md` section 10.
+8. Finish with a summary: what changed, what you ran, what you could not verify, and any follow ups.
 
 ## Honesty about verification
 

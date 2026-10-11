@@ -13,7 +13,9 @@
 #
 # Copy the whole output into the "Environment" section of docs/FEASIBILITY.md.
 
-set -u
+# Deliberately not "set -e": this is a read only report and must keep going
+# when one check fails, printing "unknown" instead of stopping.
+set -uo pipefail
 
 # Prints a label and value as an aligned Markdown table row.
 row() {
