@@ -1,0 +1,116 @@
+# Game Profile Schema
+
+**Schema version:** 1 (draft)
+
+A profile describes how to run one game on one configuration. Profiles are **data only**. They can never contain shell commands or scripts. The machine readable schema lives in `Schemas/profile.v1.schema.json` (to be created in Phase 1 from this document).
+
+---
+
+## 1. Example
+
+```json
+{
+  "schemaVersion": 1,
+  "profileId": "example-game",
+  "profileVersion": 3,
+  "displayName": "Example Game",
+  "identifiers": {
+    "steamAppId": 123456,
+    "executableSHA256": ["<sha256 of the main executable>"]
+  },
+  "installation": {
+    "method": "steam",
+    "executableRelativePath": "ExampleGame/Binaries/Win64/ExampleGame.exe",
+    "workingDirectoryRelativePath": "ExampleGame/Binaries/Win64"
+  },
+  "runtime": {
+    "runtimeId": "wine",
+    "minimumVersion": "10.0",
+    "testedVersions": ["10.0"]
+  },
+  "graphics": {
+    "backend": "d3dmetal"
+  },
+  "dependencies": ["vcrun2022"],
+  "launch": {
+    "arguments": ["-windowed"],
+    "environment": {
+      "WINEESYNC": "1"
+    },
+    "dllOverrides": {}
+  },
+  "compatibility": {
+    "status": "partiallyWorking",
+    "testedConfigurations": [
+      {
+        "macModel": "Mac14,2",
+        "chip": "M2",
+        "macOSVersion": "15.1",
+        "runtimeVersion": "10.0",
+        "testedOn": "2026-10-01",
+        "testRecord": "test-records/example-game/2026-10-01.json"
+      }
+    ],
+    "knownIssues": [
+      { "summary": "Cutscenes play without audio", "severity": "minor" }
+    ],
+    "workarounds": []
+  }
+}
+```
+
+Values above are illustrative, not tested results.
+
+---
+
+## 2. Fields
+
+| Field | Type | Required | Rules |
+|---|---|---|---|
+| `schemaVersion` | integer | yes | Must equal a version the app supports |
+| `profileId` | string | yes | Lowercase letters, digits and hyphen only; 3 to 64 characters |
+| `profileVersion` | integer | yes | Increments on every change |
+| `displayName` | string | yes | Max 120 characters; treated as untrusted plain text |
+| `identifiers.steamAppId` | integer | no | Positive integer |
+| `identifiers.executableSHA256` | array of string | no | 64 hex characters each |
+| `installation.method` | enum | yes | `localInstaller`, `existingFolder`, `steam` |
+| `installation.executableRelativePath` | string | yes | Relative, forward slashes, no `..`, must end in `.exe` |
+| `installation.workingDirectoryRelativePath` | string | no | Relative, no `..` |
+| `runtime.runtimeId` | string | yes | Must match an adapter the app has |
+| `runtime.minimumVersion` | string | no | Version string |
+| `runtime.testedVersions` | array of string | no | Version strings |
+| `graphics.backend` | enum | yes | Values defined by supported adapters (for example `wined3d`, `d3dmetal`, `dxvk`) |
+| `dependencies` | array of enum | no | From the reviewed dependency allowlist only |
+| `launch.arguments` | array of string | no | Max 32 entries, max 256 characters each, no NUL characters |
+| `launch.environment` | object | no | Keys from the environment allowlist only |
+| `launch.dllOverrides` | object | no | Keys from the DLL allowlist; values `native`, `builtin`, `native,builtin`, `builtin,native`, `disabled` |
+| `compatibility.status` | enum | yes | `verified`, `partiallyWorking`, `knownIssues`, `untested`, `incompatible` |
+| `compatibility.testedConfigurations` | array | required if status is not `untested` | Each entry links to a test record |
+| `compatibility.knownIssues` | array | no | `summary` (max 200 characters), `severity` (`minor`, `major`, `blocker`) |
+| `compatibility.workarounds` | array | no | Each references an allowlisted, declarative setting; never free form commands |
+
+---
+
+## 3. Validation rules
+
+1. Unknown fields anywhere are rejected (`additionalProperties: false`).
+2. Maximum file size 64 KB.
+3. Paths are resolved against the game root and must stay inside it after resolving symlinks.
+4. `status: verified` requires at least one tested configuration with a test record that exists and passed.
+5. Environment keys must be on the allowlist (`Schemas/allowlists/environment.json`). Values max 256 characters.
+6. Dependencies must be on the allowlist (`Schemas/allowlists/dependencies.json`), each mapped to a reviewed, checksummed installer source.
+7. There are no fields for commands, scripts, URLs to execute, registry files to import from arbitrary locations, or hooks. Adding any such field requires a security review and an ADR.
+
+---
+
+## 4. Versioning
+
+* Breaking changes increment `schemaVersion` and require a migration in `ProfileKit` with tests.
+* Non breaking additions still require a schema review.
+* Each profile change increments `profileVersion` so that compatibility results can be tied to a specific profile revision.
+
+---
+
+## 5. User overrides
+
+A user's library entry can reference a catalogue profile and override a limited set of fields (`launch.arguments`, `graphics.backend`, `runtime.runtimeId`). Overrides are validated with the same rules. A game using overrides is shown as "Custom configuration" rather than inheriting the catalogue status.
