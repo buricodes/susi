@@ -65,6 +65,15 @@ To do. One block per route from `docs/APPROACH.md` section 3.2. Raw output lives
 | Game Porting Toolkit / D3DMetal | | | | | | |
 | DXVK with MoltenVK | | | | | | |
 
+Run with `Spikes/runtime-evaluation/run-fixtures.sh`; see its README.
+
+### Finding: distribution and Gatekeeper (2026-10-12)
+
+* WineHQ's macOS page points to community built packages (`Gcenx/macOS_Wine_builds` on GitHub). Latest seen: stable 11.0_1, development and staging 11.18 (25 September 2026).
+* Homebrew disabled its `wine-stable`, `wine@devel` and `wine@staging` packages on 2026-09-01 with the reason `fails_gatekeeper_check`: the builds are not signed and notarised by Apple, so macOS Gatekeeper blocks them by default.
+* For testing, the maintainer has to approve the build themselves in macOS (System Settings, Privacy and Security). Our tools must never strip quarantine attributes or bypass Gatekeeper for them (`CLAUDE.md` golden rule 7).
+* Product impact: if the app downloads or ships Wine, those binaries must be signed and notarised by us, or users face the same block. This needs an ADR before Phase 1 runtime work (affects FR-RT-06).
+
 ---
 
 ## 4. Steam client (P0.5)

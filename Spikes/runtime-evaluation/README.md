@@ -1,0 +1,65 @@
+# Runtime evaluation spike (roadmap item P0.4)
+
+Runs the three Windows test programs from `TestFixtures/WindowsPrograms/` inside a given Wine build and records what happened. Run it once per candidate runtime route from `docs/APPROACH.md` section 3.2, then copy the summary into `docs/FEASIBILITY.md` section 3.
+
+Throwaway spike code (`docs/APPROACH.md` section 3.4): no tests, never imported by product code.
+
+## Running it
+
+```bash
+Spikes/runtime-evaluation/run-fixtures.sh <path to wine binary> <route label>
+```
+
+Example:
+
+```bash
+Spikes/runtime-evaluation/run-fixtures.sh ~/Wine/wine-stable-11.0/bin/wine upstream-wine-11.0
+```
+
+The route label names the output folder, so use something like `upstream-wine-11.0` or `crossover-source-25.1`. Letters, digits, dots, dashes and underscores only.
+
+Watch the screen while it runs: two windows open for about 10 seconds each, and only you can confirm they looked right.
+
+## What it does
+
+1. Rebuilds the test programs with `Scripts/build-fixtures.sh` and saves their hashes.
+2. Saves this Mac's details with `Scripts/check-environment.sh`.
+3. Creates a brand new, empty Windows prefix (Wine's pretend `C:` drive) in a temporary folder, so earlier runs cannot affect the result. Allows up to 5 minutes.
+4. Runs each test program with a 60 second limit, saving its output, errors and exit code.
+5. Prints a summary table and saves it as `summary.md`.
+6. Stops every Wine process it started and deletes the temporary prefix. Logs are kept.
+
+It never needs `sudo`, never changes macOS settings and never installs anything. Wine itself is not touched.
+
+Wine's optional .NET (Mono) and web browser (Gecko) installers are switched off with `WINEDLLOVERRIDES="mscoree,mshtml="`. None of the test programs need them, and their pop up prompts would stall an unattended run.
+
+## Output
+
+Each run writes to `output/<date and time>-<route label>/`, which Git ignores:
+
+| File | Contents |
+|---|---|
+| `summary.md` | Wine version, prefix result and one line per test program |
+| `environment.md` | Output of `Scripts/check-environment.sh` |
+| `fixtures.md` | Toolchain version and test program hashes |
+| `prefix.stdout.log`, `prefix.stderr.log` | Output from creating the prefix |
+| `<program>.stdout.log`, `<program>.stderr.log` | Output from each test program |
+| `<program>.exit-code` | Exit code of each test program; 124 means it hit the time limit |
+
+## Reading the results
+
+| Result | Meaning |
+|---|---|
+| `passed` | Only for `console-hello`: exit code 0 and the exact expected line was printed |
+| `exit code 0; confirm the window looked right` | The program reported success. Record it as working only if you saw the window show what `TestFixtures/README.md` describes |
+| `failed, exit code N` | Look up `N` in the exit code table in `TestFixtures/README.md`, then check that program's `stderr.log` |
+| `timed out after 60s` | The program hung or never started properly; check its `stderr.log` |
+
+A process starting is never proof that something works (`CLAUDE.md` golden rule 1).
+
+## Results log
+
+Record each run here as well as in `docs/FEASIBILITY.md` section 3.
+
+| Date | Route label | Wine version | How obtained | console-hello | gui-window | d3d11-triangle | Seen by eye | Notes |
+|---|---|---|---|---|---|---|---|---|
