@@ -94,7 +94,7 @@ make spike-wine    # Phase 0: run the runtime feasibility script
 
 ## Coding standards
 
-**Before writing or changing any code, read `docs/CODING_STANDARDS.md` in full.** It is mandatory and covers reuse, avoiding duplication and unnecessary complexity, Swift, tests, shell scripts and the self review checklist. Do not restate its rules here.
+**Before writing or changing any code, read `docs/CODING_STANDARDS.md` in full.** It is mandatory and covers the no comments rule, reuse, avoiding duplication and unnecessary complexity, Swift, tests, shell scripts and the self review checklist. Do not restate its rules here.
 
 ## Workflow for every task
 

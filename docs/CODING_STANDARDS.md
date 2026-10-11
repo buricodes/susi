@@ -15,7 +15,7 @@ These come first. Every other rule in this file is an application of them.
 3. **One source of truth.** Every piece of knowledge (a rule, a constant, a path layout, a format) lives in exactly one place. Everything else refers to it.
 4. **Reuse before writing.** Before writing anything, search the repository for code that already does it or nearly does it. Use it, or extend it carefully. Never write a second version.
 5. **Small and focused.** Each type, function and file has one job you can describe in one sentence without the word "and".
-6. **Readable by a newcomer.** Optimise for the next person reading the code, who may have no context. Clear names beat comments; comments beat cleverness.
+6. **Readable by a newcomer without comments.** Optimise for the next person reading the code, who may have no context. The code must explain itself through names, small functions and types. Code contains no comments (section 5.4).
 7. **Leave it better, but stay in scope.** Fix what you touch properly. Do not refactor unrelated code in the same change; note it as a follow up instead.
 
 ---
@@ -70,7 +70,7 @@ Other rules:
 
 ### 5.1 Language and safety
 
-* Swift 6 with strict concurrency checking. Fix concurrency warnings; never silence them with `@unchecked Sendable` or `nonisolated(unsafe)` without an ADR or maintainer approval and a comment explaining why it is safe.
+* Swift 6 with strict concurrency checking. Fix concurrency warnings; never silence them with `@unchecked Sendable` or `nonisolated(unsafe)` without an ADR or maintainer approval, with the reason it is safe recorded there.
 * No force unwraps (`!`), `try!`, `as!` or `fatalError` outside tests. Handle the failure or model it in the type.
 * Only view models and views are `@MainActor`. Never block the main thread.
 * Prefer `let` over `var`, value types over reference types, `private` over wider access. Make things `public` only when another module needs them.
@@ -90,11 +90,14 @@ Other rules:
 * Booleans read as assertions: `isRunning`, `hasValidChecksum`.
 * No vague names: `Manager`, `Helper`, `Util`, `Data`, `Info` on their own say nothing. `RuntimeManager` is acceptable because the architecture defines it.
 
-### 5.4 Comments and documentation
+### 5.4 No comments in code
 
-* Public APIs get doc comments (`///`). Explain why and any non obvious contract, not what the code plainly says.
-* Inside functions, comment only the surprising: a workaround, a security reason, a reference to a bug or spec.
-* UK English everywhere: comments, documentation, UI strings (colour, behaviour, licence as a noun).
+The maintainer reviews code without comments, so **code files contain no comments at all**: no doc comments, no inline comments, no file headers, no commented out code. This applies to every language in the repository (Swift, C, shell, configuration).
+
+* If code needs a comment to be understood, rewrite it: better names, a smaller function, a named constant or a dedicated type.
+* Explanations that must exist (why a design was chosen, a security reason, a workaround for an upstream bug, how to run a script) go in the folder's `README.md`, the relevant document in `docs/`, an ADR, or the commit message.
+* The only allowed exceptions are lines a tool requires to work, such as a script's `#!/bin/bash` line or a C header's include guard. Nothing else.
+* UK English everywhere: names, documentation and UI strings (colour, behaviour, licence as a noun).
 
 ### 5.5 Logging
 
@@ -103,7 +106,7 @@ Other rules:
 
 ### 5.6 Formatting
 
-* `swift-format` and SwiftLint, configured in the repository. Code must pass `make lint` with no new warnings. Do not disable a lint rule inline without a comment saying why.
+* `swift-format` and SwiftLint, configured in the repository. Code must pass `make lint` with no new warnings. Do not disable lint rules inline; if a rule is wrong for the project, change the configuration with the maintainer's approval.
 
 ---
 
@@ -130,7 +133,7 @@ Scripts live in `Scripts/` (or a spike folder) and follow `Scripts/README.md`. I
 * Never use `eval`, `sh -c`, backticks or unquoted command substitution.
 * Never require `sudo`. Never change security settings. Never delete outside a directory the script created.
 * Use absolute paths to system tools where it matters for safety (`/usr/bin/...`).
-* Header comment: what it does, whether it changes anything, how to run it.
+* Document what each script does, whether it changes anything and how to run it in `Scripts/README.md`, not in the script.
 * Must pass `shellcheck` once it is part of `make lint`.
 * If a script grows past roughly 150 lines or needs real data structures, it should probably be Swift instead. Ask.
 
@@ -163,7 +166,7 @@ Run through this before calling any change finished. Agents must state in their 
 * [ ] I searched for existing code and reused it; I added no duplicate logic, constants or documentation.
 * [ ] Every new type, protocol, option and file is needed by a current requirement.
 * [ ] Names are clear to someone with no context.
-* [ ] No force unwraps, `try!`, swallowed errors, dead code or stray TODOs.
+* [ ] No comments in code, and no force unwraps, `try!`, swallowed errors, dead code or stray TODOs.
 * [ ] Module dependency directions are respected.
 * [ ] Tests cover the new behaviour, including failure and malicious input where relevant.
 * [ ] `make build`, `make test` and `make lint` pass (once they exist), and I listed exactly what I ran.
