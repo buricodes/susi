@@ -110,7 +110,21 @@ Run with `Spikes/runtime-evaluation/run-fixtures.sh`; see its README.
 
 ## 4. Steam client (P0.5)
 
-To do. Does the Windows Steam client start and reach its login screen? Do not log in during automated runs.
+Tested with `Spikes/steam-client/run-steam.sh` on the WineHQ 11.0 build (our own build lacks GnuTLS, which Steam's downloads need). Fresh prefix each run; nobody logged in.
+
+| Run | Install | Self update | Login window created | Login window rendered |
+|---|---|---|---|---|
+| Default settings | Silent install succeeded | Two updates: 32 bit client, then 64 bit client (about 570 MB in total); downloads work | Yes: `SP DesktopLoginWindow`, titled "Sign in to", 700 × 440 | **No, black.** Seen by the maintainer (screenshot, 2026-10-12 21:28) |
+| `-cef-disable-gpu -cef-disable-gpu-compositing` | Succeeded | Succeeded | Yes | Unknown, not watched |
+
+Findings:
+
+* Steam's built in browser (CEF, Chrome 126) starts with five or six processes. It disables GPU acceleration on its own ("runtime detect"), logs `Requested GLES version (3.0) is greater than max supported (2, 0)` and `Browser requested transparent background, but it is not supported`.
+* The login window is created and shown, but draws black with default settings. Likely areas: software compositing output or the transparent window the login screen asks for. Not yet diagnosed.
+* Steam now updates itself to a 64 bit client, so 32 bit support in Wine is less of a blocker for Steam itself.
+* Next step: repeat the second run while watching; if still black, look at the transparent window request.
+
+Phase 3 (Steam integration) stays contingent on getting the login window to render.
 
 ---
 

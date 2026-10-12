@@ -57,3 +57,4 @@ Each run writes to `output/<date and time>-<route label>/`, which Git ignores:
 | Date | Route label | Wine version | Installer | steam.exe present | Web helper seen | Login window seen | Notes |
 |---|---|---|---|---|---|---|---|
 | 2026-10-12 | upstream-wine-11.0 | wine-11.0 | SHA 256 `7d365453…` | yes | yes, up to 6 processes | **Window created but black** | Two self updates (32 bit, then 64 bit client, about 570 MB). `webhelper.txt` shows `SP DesktopLoginWindow` titled "Sign in to" at 700 × 440, matching the black window the maintainer saw. Steam's browser disabled GPU acceleration by runtime detection |
+| 2026-10-12 | upstream-wine-11.0-cef-no-gpu | wine-11.0 | SHA 256 `7d365453…` | yes | yes, up to 5 processes | **Not watched** | Run with `-cef-disable-gpu -cef-disable-gpu-compositing`; log confirms GPU compositing disabled and the "Sign in to" window created at 700 × 440. Whether it rendered is unknown. Repeat while watching |
