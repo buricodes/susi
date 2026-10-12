@@ -22,6 +22,8 @@ wine="$wine_dir/$(basename "$1")"
 wineserver="$wine_dir/wineserver"
 label="$2"
 [ -x "$wineserver" ] || fail "wineserver was not found next to $wine"
+wine_version="$("$wine" --version 2>&1 | /usr/bin/head -n 1)" ||
+  fail "macOS stopped Wine before it could run, usually because Gatekeeper has not approved it. See \"Approving Wine in macOS\" in Spikes/runtime-evaluation/README.md."
 
 spike_dir="$(cd "$(dirname "$0")" && pwd)"
 repo_root="$(cd "$spike_dir/../.." && pwd)"
@@ -89,7 +91,6 @@ describe_fixture() {
 /bin/mkdir -p "$output_dir"
 "$repo_root/Scripts/build-fixtures.sh" >"$output_dir/fixtures.md"
 "$repo_root/Scripts/check-environment.sh" >"$output_dir/environment.md"
-wine_version="$("$wine" --version 2>&1 | /usr/bin/head -n 1)"
 
 echo "Route: $label ($wine_version)"
 echo "Creating a fresh Windows prefix. This can take a few minutes the first time."

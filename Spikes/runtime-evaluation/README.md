@@ -13,12 +13,24 @@ Spikes/runtime-evaluation/run-fixtures.sh <path to wine binary> <route label>
 Example:
 
 ```bash
-Spikes/runtime-evaluation/run-fixtures.sh ~/Wine/wine-stable-11.0/bin/wine upstream-wine-11.0
+Spikes/runtime-evaluation/run-fixtures.sh "$HOME/Wine/Wine Stable.app/Contents/Resources/wine/bin/wine" upstream-wine-11.0
 ```
 
 The route label names the output folder, so use something like `upstream-wine-11.0` or `crossover-source-25.1`. Letters, digits, dots, dashes and underscores only.
 
 Watch the screen while it runs: two windows open for about 10 seconds each, and only you can confirm they looked right.
+
+## Approving Wine in macOS
+
+Community Wine builds are not signed and notarised by Apple, so Gatekeeper blocks them (`docs/FEASIBILITY.md` section 3). When blocked Wine is started from Terminal, macOS often kills it without showing any message, and the script stops with an explanation.
+
+To approve it yourself:
+
+1. In Finder, double click the Wine app (for example `Wine Stable.app`). macOS shows a message that it cannot be verified. Click **Done**.
+2. Open **System Settings**, then **Privacy & Security**, scroll down and click **Open Anyway** next to the message about Wine. Confirm with your password or Touch ID.
+3. Run the script again.
+
+Approving is the maintainer's own decision for their own Mac. Our tools never strip quarantine attributes or bypass Gatekeeper (`CLAUDE.md` golden rule 7).
 
 ## What it does
 
