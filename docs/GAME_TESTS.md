@@ -16,6 +16,7 @@ Rules for candidates (`docs/LICENSING.md`, `CLAUDE.md` golden rule 2):
 | Unigine Heaven 4.0 | Unigine, official site | Direct3D 9, Direct3D 11, OpenGL | Benchmark, installer | Suggested |
 | Unigine Valley 1.0 | Unigine, official site | Direct3D 9, Direct3D 11, OpenGL | Benchmark, installer | Suggested |
 | A Game About Literally Doing Your Taxes | itch.io (free) | Direct3D 11, Unity 2018.2, **32 bit** | Game, zip | **Hangs or crashes** (32 bit, see results) |
+| people watching (v0.7, 5 Oct 2026) | itch.io, Octopi with Hats (name your own price) | Direct3D 11, recent Unity, 64 bit | Game, zip | **Runs and renders; mouse input ignored** (see results) |
 | More small free Unity games | itch.io, developers' pages | Usually Direct3D 11 | Games, zip | To be chosen: **prefer 64 bit** |
 | Older freeware game | Official site | Direct3D 9 | Game | To be chosen |
 
@@ -63,3 +64,11 @@ Adapted from `docs/TESTING.md` section 2.1. Benchmarks have no saves, so steps 5
 * Conclusion: the same class of failure as the Superposition installer. **32 bit Windows programs that depend on Windows exception and stack handling (Unity's Mono, Inno Setup) crash or hang under Wine's WoW64 mode on macOS**, in our build and in WineHQ's. This is a Wine limitation, not an app or build problem. CodeWeavers says CrossOver runs almost all 32 bit software this way, so fixes exist outside upstream Wine; finding or upstreaming them is a larger task.
 * Practical rule for Phase 2 testing: choose **64 bit** games (for Unity games, `UnityCrashHandler64.exe` beside the game shows it).
 * App improvements found: warn when a chosen program is 32 bit; switch off Wine's crash dialog (`winedbg`) in prefixes, since the app reports crashes itself; and the installer flow should notice when the chosen file is a game rather than an installer (for example a Unity `_Data` folder beside it).
+
+### people watching v0.7, 2026-10-13
+
+* Source: https://octopi-with-hats.itch.io/people-watching, free ("name your own price"). 64 bit (`PeopleWatching.exe` PE32+ x86-64, `UnityCrashHandler64.exe`), recent Unity (ships `D3D12` and DirectStorage files), Mono.
+* Run twice by accident through the installer flow (so no library entry and no `launch.json`; the installer flow removed the prefix afterwards). Both times the game **opened and rendered** with DXMT at feature level 11_1, the maintainer saw it.
+* **Mouse input is ignored**: options cannot be selected. Wine logs `NtUserEnableMouseInPointer enable 1 stub!`, `NtUserIsMouseInPointerEnabled stub!` and `GetPointerDevices partial stub`. Wine 11.0 already returns failure from `EnableMouseInPointer` (`dlls/win32u/input.c`), so the old "stub claims success" bug (Wine bug 53847) does not apply. A Wine 11.2 report with the same symptom in another Unity game (Wine bug 59388) found that a patch converting mouse messages into `WM_POINTER` messages made menus work. Likely cause, unconfirmed: newer Unity input reads `WM_POINTER` messages, which Wine's Mac driver never sends.
+* Next: check whether the keyboard works and whether menu items highlight on hover; then evaluate the `WM_POINTER` patch as patch 0002 for our build.
+* App improvement found again: the installer flow must recognise an already installed game. This is the second time a game was run as an installer by mistake.
