@@ -12,7 +12,7 @@ Rules for candidates (`docs/LICENSING.md`, `CLAUDE.md` golden rule 2):
 
 | Title | Source | Graphics | Kind | Status |
 |---|---|---|---|---|
-| Unigine Superposition (free edition) | Unigine, official site | Direct3D 11, OpenGL | Benchmark, installer | Downloaded 2026-10-13, not yet tested |
+| Unigine Superposition (free edition) | Unigine, official site | Direct3D 11, OpenGL | Benchmark, installer | **Installer crashes** (see results) |
 | Unigine Heaven 4.0 | Unigine, official site | Direct3D 9, Direct3D 11, OpenGL | Benchmark, installer | Suggested |
 | Unigine Valley 1.0 | Unigine, official site | Direct3D 9, Direct3D 11, OpenGL | Benchmark, installer | Suggested |
 | Small free Unity games (2 or 3) | itch.io, developers' pages | Usually Direct3D 11 | Games, zip | To be chosen |
@@ -34,4 +34,11 @@ Adapted from `docs/TESTING.md` section 2.1. Benchmarks have no saves, so steps 5
 
 ## Results
 
-None yet.
+### Unigine Superposition 1.1, 2026-10-13
+
+* File: `Unigine_Superposition-1.1.exe`, 1.34 GB, 32 bit PE, Inno Setup 5.5.7 installer.
+* Steps 1 to 2 passed: the app created a fresh environment and started the installer, which showed its window and began "Installing UNIGINE Superposition Benchmark.".
+* Step 3 failed: the installer crashed while installing (`err:virtual:virtual_setup_exception stack overflow … addr 0x0`). The app reported "The installer did not finish successfully" and removed the environment, as designed (FR-INS-05).
+* Same crash, run silently (`/VERYSILENT`) in scratch prefixes, with the WineHQ 11.0 build and with WineHQ development 11.18. So it is not caused by our build or patch.
+* Likely area, unconfirmed: 32 bit Inno Setup code running through Wine's WoW64 mode, which is the only way to run 32 bit Windows code on macOS today.
+* Proposed workaround: unpack Inno Setup installers with innoextract instead of running them. Needs maintainer approval as a new dependency.
