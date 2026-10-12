@@ -7,6 +7,9 @@ Every third party component that the project depends on, builds, downloads or in
 | _example: Wine_ | _x.y_ | _LGPL 2.1 or later_ | _downloaded at runtime_ | _pending review_ | _yes_ | _url_ | _PR #_ |
 | Wine (spike only) | 11.0, plus patch `Spikes/wine-build/patches/0001-*` | LGPL 2.1 or later (checked: `LICENSE` in the 11.0 source) | Built from source in `Spikes/wine-build/`, not shipped | pending review | yes, if ever shipped (source and patches must be published) | https://dl.winehq.org/wine/source/11.0/ | P0.4 |
 | FreeType (spike only) | 2.14.3 | Dual: FreeType Licence or GPL 2.0, user's choice (checked in `LICENSE.TXT` of the 2.14.3 source) | Built from source for the Wine build, not shipped | pending review | yes, if ever shipped | https://freetype.org/ | P0.4 |
+| GnuTLS (spike only) | 3.8.13, with its included libtasn1 and libunistring | LGPL 2.1 or later (GnuTLS, libtasn1); LGPL 3.0 or later or GPL 2.0 or later (libunistring) (pending review) | Built from source for the Wine build so Windows encryption works; inside our Wine build, not shipped yet | pending review | yes, if ever shipped | https://www.gnutls.org/ | P2 |
+| Nettle (spike only) | 3.10.2 | LGPL 3.0 or later or GPL 2.0 or later (pending review) | Built from source as a GnuTLS dependency | pending review | yes, if ever shipped | https://www.lysator.liu.se/~nisse/nettle/ | P2 |
+| GMP (spike only) | 6.3.0 | LGPL 3.0 or later or GPL 2.0 or later (pending review) | Built from source as a Nettle dependency | pending review | yes, if ever shipped | https://gmplib.org/ | P2 |
 | DXMT (spike only) | v0.80 | MIT (checked: `LICENSE` at tag v0.80). Later releases are LGPL 2.1 or later | Downloaded release copied into test Wine builds, not shipped | pending review | yes, if ever shipped | https://github.com/3Shain/dxmt | P0.4 |
 
 ## Candidate components (not used yet)

@@ -2,12 +2,16 @@
 
 set -euo pipefail
 
-readonly wine_version="11.0"
 readonly wine_url="https://dl.winehq.org/wine/source/11.0/wine-11.0.tar.xz"
 readonly wine_sha512="a2c3db14f8cf0d19927466805c8f17c68ee7e93d1196d1162dd2279af497c21ec611a63f7a9de59953bbdfdb44c87d7bf55373c6533224a5d54e434c29428d1b"
-readonly freetype_version="2.14.3"
 readonly freetype_url="https://downloads.sourceforge.net/project/freetype/freetype2/2.14.3/freetype-2.14.3.tar.xz"
 readonly freetype_sha256="36bc4f1cc413335368ee656c42afca65c5a3987e8768cc28cf11ba775e785a5f"
+readonly gmp_url="https://gmplib.org/download/gmp/gmp-6.3.0.tar.xz"
+readonly gmp_sha256="a3c2b80201b89e68616f4ad30bc66aee4927c3ce50e33929ca819d5c43538898"
+readonly nettle_url="https://ftp.gnu.org/gnu/nettle/nettle-3.10.2.tar.gz"
+readonly nettle_sha256="fe9ff51cb1f2abb5e65a6b8c10a92da0ab5ab6eaf26e7fc2b675c45f1fb519b5"
+readonly gnutls_url="https://www.gnupg.org/ftp/gcrypt/gnutls/v3.8/gnutls-3.8.13.tar.xz"
+readonly gnutls_sha256="ffed8ec1bf09c2426d4f14aae377de4753b53e537d685e604e99a8b16ca9c97e"
 readonly deployment_target="14.0"
 
 spike_dir="$(cd "$(dirname "$0")" && pwd)"
@@ -17,6 +21,7 @@ source "$spike_dir/../lib/common.sh"
 [ "$(/usr/bin/uname -m)" = "arm64" ] || fail "This script targets Apple Silicon Macs."
 /usr/bin/arch -x86_64 /usr/bin/true 2>/dev/null || fail "Rosetta 2 is required: softwareupdate --install-rosetta"
 command -v x86_64-w64-mingw32-gcc >/dev/null || fail "MinGW w64 is required: brew install mingw-w64"
+command -v pkg-config >/dev/null || fail "pkg-config is required: brew install pkgconf"
 bison="$(brew --prefix bison 2>/dev/null)/bin/bison"
 [ -x "$bison" ] || fail "GNU Bison is required: brew install bison"
 
@@ -27,48 +32,78 @@ deps_dir="$work_dir/deps"
 jobs="$(/usr/sbin/sysctl -n hw.ncpu)"
 
 export MACOSX_DEPLOYMENT_TARGET="$deployment_target"
-
-fresh_extract() {
-  local archive="$1" directory="$2"
-  /bin/rm -rf "$directory"
-  /usr/bin/tar -xJf "$archive" -C "$work_dir"
-}
+export PKG_CONFIG_LIBDIR="$deps_dir/lib/pkgconfig"
+export PKG_CONFIG_PATH=""
 
 run_intel() {
   /usr/bin/arch -x86_64 "$@"
 }
 
-build_freetype() {
-  local archive="$1" source_dir="$work_dir/freetype-$freetype_version"
-  fresh_extract "$archive" "$source_dir"
+fresh_source() {
+  local archive="$1"
+  local name
+  name="$(/usr/bin/basename "$archive")"
+  name="${name%.tar.*}"
+  /bin/rm -rf "${work_dir:?}/$name"
+  /usr/bin/tar -xf "$archive" -C "$work_dir"
+  echo "$work_dir/$name"
+}
+
+build_library() {
+  local archive="$1"
+  shift
+  local source_dir
+  source_dir="$(fresh_source "$archive")"
   (
     cd "$source_dir"
-    run_intel ./configure --prefix="$deps_dir" --disable-static \
-      --without-zlib --without-bzip2 --without-png --without-harfbuzz --without-brotli \
-      CC="clang -arch x86_64"
+    run_intel ./configure --prefix="$deps_dir" --disable-static "$@" \
+      CC="clang -arch x86_64" CPPFLAGS="-I$deps_dir/include" LDFLAGS="-L$deps_dir/lib"
     run_intel make -j "$jobs"
     run_intel make install
   )
-  /usr/bin/install_name_tool -id "@rpath/libfreetype.6.dylib" "$deps_dir/lib/libfreetype.6.dylib"
+}
+
+make_relocatable() {
+  local library reference
+  for library in "$deps_dir"/lib/*.dylib; do
+    [ -L "$library" ] && continue
+    /usr/bin/install_name_tool -id "@rpath/$(/usr/bin/basename "$library")" "$library"
+    for reference in $(/usr/bin/otool -L "$library" | /usr/bin/awk -v deps="$deps_dir/lib/" 'index($1, deps) == 1 {print $1}'); do
+      /usr/bin/install_name_tool -change "$reference" "@rpath/$(/usr/bin/basename "$reference")" "$library"
+    done
+    /usr/bin/install_name_tool -add_rpath "@loader_path" "$library" 2>/dev/null || true
+    /usr/bin/codesign --force --sign - "$library"
+  done
+}
+
+build_dependencies() {
+  /bin/rm -rf "$deps_dir"
+  build_library "$1" --without-zlib --without-bzip2 --without-png --without-harfbuzz --without-brotli
+  build_library "$2" --disable-assembly
+  build_library "$3" --disable-documentation --disable-openssl
+  build_library "$4" --with-included-unistring --with-included-libtasn1 --without-p11-kit --without-idn \
+    --without-zstd --without-brotli --without-tpm --without-tpm2 --disable-doc --disable-tests --disable-tools \
+    --disable-cxx --disable-guile --disable-nls
+  make_relocatable
 }
 
 build_wine() {
-  local archive="$1" source_dir="$work_dir/wine-$wine_version"
-  fresh_extract "$archive" "$source_dir"
+  local source_dir
+  source_dir="$(fresh_source "$1")"
   local patch
   for patch in "$spike_dir"/patches/*.patch; do
     /usr/bin/patch -d "$source_dir" -p1 --forward --quiet <"$patch"
   done
-  /bin/ln -s "$deps_dir/lib/libfreetype.6.dylib" "$source_dir/libfreetype.6.dylib"
+  /bin/ln -s "$deps_dir"/lib/*.dylib "$source_dir/"
   (
     cd "$source_dir"
     run_intel ./configure --prefix="$install_dir" \
       --enable-archs=i386,x86_64 \
       --disable-tests --disable-winebth_sys --disable-winemenubuilder \
-      --with-coreaudio --with-freetype --with-pthread \
+      --with-coreaudio --with-freetype --with-gnutls --with-pthread \
       --without-alsa --without-capi --without-cups --without-dbus --without-ffmpeg \
       --without-fontconfig --without-gettext --without-gettextpo --without-gphoto \
-      --without-gnutls --without-gssapi --without-gstreamer --without-inotify \
+      --without-gssapi --without-gstreamer --without-inotify \
       --without-krb5 --without-netapi --without-opencl --without-oss --without-pcap \
       --without-pcsclite --without-pulse --without-sane --without-sdl --without-udev \
       --without-usb --without-v4l2 --without-vulkan --without-wayland --without-x \
@@ -77,17 +112,21 @@ build_wine() {
       CROSSCFLAGS="-O2" \
       FREETYPE_CFLAGS="-I$deps_dir/include/freetype2" \
       FREETYPE_LIBS="-L$deps_dir/lib -lfreetype" \
+      GNUTLS_CFLAGS="-I$deps_dir/include" \
+      GNUTLS_LIBS="-L$deps_dir/lib -lgnutls" \
       LDFLAGS="-Wl,-rpath,@loader_path/../../"
     run_intel make -j "$jobs"
     run_intel make install-lib
   )
-  /bin/cp "$deps_dir/lib/libfreetype.6.dylib" "$install_dir/lib/"
+  /bin/cp -a "$deps_dir"/lib/*.dylib "$install_dir/lib/"
 }
 
-freetype_archive="$(download_verified "$freetype_url" 256 "$freetype_sha256" "$work_dir")"
-wine_archive="$(download_verified "$wine_url" 512 "$wine_sha512" "$work_dir")"
-build_freetype "$freetype_archive"
-build_wine "$wine_archive"
+build_dependencies \
+  "$(download_verified "$freetype_url" 256 "$freetype_sha256" "$work_dir")" \
+  "$(download_verified "$gmp_url" 256 "$gmp_sha256" "$work_dir")" \
+  "$(download_verified "$nettle_url" 256 "$nettle_sha256" "$work_dir")" \
+  "$(download_verified "$gnutls_url" 256 "$gnutls_sha256" "$work_dir")"
+build_wine "$(download_verified "$wine_url" 512 "$wine_sha512" "$work_dir")"
 
 echo
 echo "Built $("$install_dir/bin/wine" --version) in $install_dir"

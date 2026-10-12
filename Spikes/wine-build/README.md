@@ -30,17 +30,24 @@ Spikes/wine-build/build-wine.sh ~/Wine/build ~/Wine/wine-11.0-dxmt-exports
 
 1. Downloads pinned source archives and stops if a checksum does not match:
    * Wine 11.0 from WineHQ (SHA 512 matches WineHQ's published `sha512sums.asc`).
-   * FreeType 2.14.3 from SourceForge (SHA 256 pinned on first download; not yet checked against a signature).
-2. Builds FreeType for Intel (`x86_64`), without optional extras, and renames its library to `@rpath/libfreetype.6.dylib` so Wine finds it next to itself.
-3. Applies every patch in `patches/` in order to fresh Wine source.
-4. Configures Wine with the same main settings as WineHQ's own macOS package (Gcenx `macports-wine`, `emulators/wine-stable/Portfile`): `--enable-archs=i386,x86_64`, Core Audio, FreeType, no X11, macOS 14 minimum. Optional libraries we have not built for Intel yet are switched off: GnuTLS, SDL, Vulkan, GStreamer, CUPS and others.
-5. Builds with `make` and installs with `make install-lib`, then copies FreeType in.
+   * FreeType 2.14.3 from SourceForge.
+   * GMP 6.3.0 from gmplib.org (SHA 256 matches the published checksum).
+   * Nettle 3.10.2 from the GNU mirror and GnuTLS 3.8.13 from gnupg.org.
+   FreeType, Nettle and GnuTLS hashes were pinned on first download. Their release signatures could not be checked because GPG on the build Mac has no key server access (`dirmngr` missing); checking them is a follow up.
+2. Builds the libraries Wine needs for Intel (`x86_64`), in order, into `<work>/deps`:
+   * **FreeType**, for fonts.
+   * **GMP**, then **Nettle**, then **GnuTLS**, for Windows encryption (`bcrypt`, `secur32`). Without GnuTLS, programs that use encryption fail or crash; the Superposition launcher crashed after 45 `no encryption support` errors (`docs/GAME_TESTS.md`). GnuTLS uses its own copies of libtasn1 and libunistring; optional parts (tools, documentation, p11 kit, IDN, compression, TPM) are off. GMP is built without hand written assembly, which keeps it independent of the CPU features Rosetta 2 offers.
+   `pkg-config` is pointed only at `<work>/deps`, so the build can never pick up Homebrew's Apple Silicon libraries by mistake.
+3. Makes every library relocatable: its install name becomes `@rpath/<name>`, references between them use `@rpath`, each gets an `@loader_path` run path, and each is signed ad hoc again because those edits invalidate the signature. Wine records these names at configure time and finds the libraries next to itself after installation.
+4. Applies every patch in `patches/` in order to fresh Wine source.
+5. Configures Wine with the same main settings as WineHQ's own macOS package (Gcenx `macports-wine`, `emulators/wine-stable/Portfile`): `--enable-archs=i386,x86_64`, Core Audio, FreeType, GnuTLS, no X11, macOS 14 minimum. Optional libraries we have not built for Intel yet are switched off: SDL, Vulkan, GStreamer, CUPS and others.
+6. Builds with `make` and installs with `make install-lib`, then copies the libraries into the install's `lib` folder.
 
-During the build, Wine runs its own font tool (`tools/sfnt2fon/sfnt2fon`), which loads FreeType from two folders above itself, the same relative place (`@loader_path/../../`) the installed Wine uses. In the source tree that is the top folder, so the script links FreeType there before building. Environment variables such as `DYLD_LIBRARY_PATH` cannot be used instead, because macOS removes them when running system tools like `make`.
+During the build, Wine runs its own font tool (`tools/sfnt2fon/sfnt2fon`), which loads FreeType from two folders above itself, the same relative place (`@loader_path/../../`) the installed Wine uses. In the source tree that is the top folder, so the script links the libraries there before building. Environment variables such as `DYLD_LIBRARY_PATH` cannot be used instead, because macOS removes them when running system tools like `make`.
 
 Configure and make run under Rosetta 2 (`arch -x86_64`), so the build sees an Intel Mac and produces Intel binaries, which is what Wine on Apple Silicon needs today.
 
-Requires: Rosetta 2, Xcode, MinGW w64 (`brew install mingw-w64`) and GNU Bison 3 (`brew install bison`; macOS ships Bison 2.3, which is too old). The first build takes a long time.
+Requires: Rosetta 2, Xcode, MinGW w64 (`brew install mingw-w64`), GNU Bison 3 (`brew install bison`; macOS ships Bison 2.3, which is too old) and pkg-config (`brew install pkgconf`). The first build takes a long time.
 
 ### `install-dxmt.sh`
 
