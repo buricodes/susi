@@ -21,6 +21,7 @@ public struct RootView: View {
     @Environment(AppModel.self) private var model
     @State private var section: Section? = .library
     @State private var selectedGame: GameID?
+    @State private var selectedRuntime: URL?
 
     public init() {}
 
@@ -33,11 +34,13 @@ public struct RootView: View {
         } content: {
             switch section ?? .library {
             case .library: LibraryView(selection: $selectedGame)
-            case .runtimes: RuntimesView()
+            case .runtimes: RuntimesView(selection: $selectedRuntime)
             case .diagnostics: DiagnosticsView(selection: $selectedGame)
             }
         } detail: {
-            if let selectedGame, section == .diagnostics {
+            if section == .runtimes {
+                RuntimeDetailView(installation: selectedRuntime)
+            } else if let selectedGame, section == .diagnostics {
                 LaunchLogView(game: selectedGame)
             } else if let selectedGame, section == .library {
                 GameDetailView(game: selectedGame)

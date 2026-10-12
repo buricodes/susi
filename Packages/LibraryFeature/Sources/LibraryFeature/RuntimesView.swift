@@ -3,32 +3,24 @@ import SwiftUI
 
 struct RuntimesView: View {
     @Environment(AppModel.self) private var model
+    @Binding var selection: URL?
 
     var body: some View {
-        Form {
-            Section("This Mac") {
-                LabeledContent("Chip", value: model.host.chip)
-                LabeledContent("macOS", value: model.host.macOSVersion)
-                LabeledContent("Architecture", value: model.host.architecture.rawValue)
-            }
+        List(selection: $selection) {
             Section("Wine") {
-                if model.runtimeStatuses.isEmpty {
-                    Text("No Wine installation found. Add the folder that contains it in Settings.")
-                }
                 ForEach(model.runtimeStatuses, id: \.installation) { status in
-                    HStack {
-                        RuntimeStatusRow(status: status)
-                        Spacer()
-                        if model.settings.preferredRuntime == status.installation {
-                            Label("In use", systemImage: "star.fill")
-                        } else if case .healthy = status.health {
-                            Button("Use This Runtime") { model.preferRuntime(status.installation) }
-                        }
-                    }
+                    RuntimeRow(status: status, isInUse: model.settings.preferredRuntime == status.installation)
+                        .tag(status.installation)
                 }
             }
         }
-        .formStyle(.grouped)
+        .overlay {
+            if model.runtimeStatuses.isEmpty {
+                ContentUnavailableView(
+                    "No Wine found", systemImage: "shippingbox",
+                    description: Text("Add the folder that contains Wine in Settings."))
+            }
+        }
         .navigationTitle("Runtimes")
         .toolbar {
             Button("Refresh", systemImage: "arrow.clockwise") { Task { await model.refreshRuntimes() } }
@@ -37,24 +29,64 @@ struct RuntimesView: View {
     }
 }
 
-struct RuntimeStatusRow: View {
+struct RuntimeRow: View {
     let status: RuntimeManager.Status
+    let isInUse: Bool
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(status.installation.path).font(.caption).textSelection(.enabled)
-            switch status.health {
-            case .healthy(let info):
-                Label(summary(of: info), systemImage: "checkmark.circle.fill")
-            case .unhealthy(let error):
-                Label(error.userMessage, systemImage: "xmark.octagon.fill")
-                ForEach(error.suggestedActions, id: \.self) { Label($0.title, systemImage: "lightbulb").font(.caption) }
+        VStack(alignment: .leading, spacing: 2) {
+            Text(RuntimeNaming.displayName(for: status.installation)).font(.headline)
+            Group {
+                if isInUse {
+                    Label("In use", systemImage: "star.fill")
+                } else if case .healthy = status.health {
+                    Label("Working", systemImage: "checkmark.circle")
+                } else {
+                    Label("Not working", systemImage: "xmark.octagon")
+                }
             }
+            .font(.caption)
         }
     }
+}
 
-    private func summary(of info: RuntimeInfo) -> String {
-        let architectures = info.architectures.map(\.rawValue).sorted().joined(separator: ", ")
-        return "Working: Wine \(info.version), \(architectures)"
+struct RuntimeDetailView: View {
+    @Environment(AppModel.self) private var model
+    let installation: URL?
+
+    var body: some View {
+        Form {
+            if let status = model.runtimeStatuses.first(where: { $0.installation == installation }) {
+                Section(RuntimeNaming.displayName(for: status.installation)) {
+                    LabeledContent("Location") { Text(status.installation.path).textSelection(.enabled) }
+                    health(of: status)
+                }
+            }
+            Section("This Mac") {
+                LabeledContent("Chip", value: model.host.chip)
+                LabeledContent("macOS", value: model.host.macOSVersion)
+                LabeledContent("Architecture", value: model.host.architecture.rawValue)
+            }
+        }
+        .formStyle(.grouped)
+    }
+
+    @ViewBuilder
+    private func health(of status: RuntimeManager.Status) -> some View {
+        switch status.health {
+        case .healthy(let info):
+            LabeledContent("Status") { Label("Working", systemImage: "checkmark.circle.fill") }
+            LabeledContent("Wine version", value: info.version)
+            LabeledContent("Architecture", value: info.architectures.map(\.rawValue).sorted().joined(separator: ", "))
+            if model.settings.preferredRuntime == status.installation {
+                LabeledContent("Used for games") { Label("Yes", systemImage: "star.fill") }
+            } else {
+                Button("Use This Runtime for Games") { model.preferRuntime(status.installation) }
+            }
+        case .unhealthy(let error):
+            LabeledContent("Status") { Label("Not working", systemImage: "xmark.octagon.fill") }
+            Text(error.userMessage)
+            ForEach(error.suggestedActions, id: \.self) { Label($0.title, systemImage: "lightbulb") }
+        }
     }
 }

@@ -9,7 +9,7 @@ The app's screens and the logic behind them (roadmap item P1.9; FR-APP-02 to FR-
 | Library | Each game with its name, its state as text and an icon, and Play or Stop. Add Game is in the toolbar (⌘N) |
 | Add Game | Choose an existing `.exe` and a name. The entry is checked by the same `ProfileValidator` as any profile before it is added |
 | Game Details | State, failure message and suggestions, program path, launch options, logs in Finder, Remove from Library |
-| Runtimes | This Mac's chip, macOS version and architecture; every Wine installation found, its health and suggested fixes; choose the runtime to use |
+| Runtimes | Every Wine installation found, by a readable name, with its health; selecting one shows its location, version, architecture, suggested fixes and a button to use it for games, plus this Mac's chip, macOS version and architecture |
 | Diagnostics | Games that have been launched, the last outcome and problem type, and the last 200 lines of output and errors |
 | Settings | Folders to search for Wine (the macOS Settings window, ⌘,) |
 
@@ -24,6 +24,7 @@ The app's screens and the logic behind them (roadmap item P1.9; FR-APP-02 to FR-
 | `UserProfileBuilder` | Turns a game name into a profile identifier, and a library entry into a profile that is validated before use |
 | `GameActivity` | Ready, starting, running, stopping, closed, crashed, stopped or could not start, each with distinct text and an icon (FR-APP-03, NFR-ACC-02) |
 | `LogTail` | Reads the end of a log file off the main thread |
+| `RuntimeNaming` | Readable runtime names: the folder name, or the app name for Wine inside an app bundle |
 
 ## Behaviour worth knowing
 
