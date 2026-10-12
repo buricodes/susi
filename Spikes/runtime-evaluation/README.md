@@ -85,3 +85,5 @@ Record each run here as well as in `docs/FEASIBILITY.md` section 3.
 |---|---|---|---|---|---|---|---|---|
 | 2026-10-12 | upstream-wine-11.0 | wine-11.0 | `wine-stable-11.0_1-osx64` from WineHQ's macOS builds | passed | exit 0 | exit 5 (no feature level 11_0 over OpenGL) | GUI window seen | Run twice, identical |
 | 2026-10-12 | upstream-wine-11.0-vulkan | wine-11.0 | As above, with `WINE_D3D_CONFIG=renderer=vulkan` | passed | exit 0 | exit 5 (no feature level 11_0 on Vulkan renderer) | Not watched | Vulkan renderer and MoltenVK confirmed active in log |
+| 2026-10-12 | upstream-wine-11.0-dxmt-0.80 | wine-11.0 | Separate copy of the WineHQ app with DXMT v0.80 files added | passed | exit 0 | abort, exit 3 | Not watched | Feature level 11_0 reached; DXMT cannot find Wine's Mac driver exports |
+| 2026-10-12 | winecx-24.0.7-dxmt-0.80 | wine-9.0 (SikarugirCX 24.0.7) | Sikarugir engine `WS12WineCX24.0.7_7` with DXMT v0.80 | exit 1 | exit 1 | exit 1 | n/a | Engine needs Sikarugir's wrapper libraries; abandoned |

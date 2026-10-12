@@ -61,7 +61,7 @@ run_with_timeout() {
     /bin/sleep 1
     waited=$((waited + 1))
   done
-  wait "$pid"
+  { wait "$pid"; } 2>/dev/null
 }
 
 describe_status() {

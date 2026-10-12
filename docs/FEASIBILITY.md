@@ -44,11 +44,11 @@ Toolchain: MinGW w64 14.0.0 (Homebrew `mingw-w64` 14.0.0_3), `x86_64-w64-mingw32
 
 | Fixture | SHA 256 | Windows DLLs imported |
 |---|---|---|
-| console-hello.exe | beed8ef931e6da359f395870f4b0954b94211e11e23ab4a83c1b3cd69225026b | KERNEL32, UCRT (`api-ms-win-crt-*`) |
-| gui-window.exe | c08cc151f9c1a1ea24b3bbda7eb0687e8a4a45ed6f1a58a53e3e264e9c77e00c | KERNEL32, USER32, UCRT |
-| d3d11-triangle.exe | a63521163420ae620bfd528814369f2a7c10ef6f925b018987dc0281a6fe3b06 | KERNEL32, USER32, d3d11, D3DCOMPILER_47, UCRT |
+| console-hello.exe | bf6a00e61814f78f20c87448873a80b27c66fd0027815f953be86e600be2b8f1 | KERNEL32, UCRT (`api-ms-win-crt-*`) |
+| gui-window.exe | ce7b5a2f5c4f74f108676fce7d40d93fa0c24014b13e876f42c3856e131ecd85 | KERNEL32, USER32, UCRT |
+| d3d11-triangle.exe | 39af83ab8bc3c8e70547aa8d6e812bd1c34805aa21b9586267a6a8aa40dfb65f | KERNEL32, USER32, d3d11, D3DCOMPILER_47, UCRT |
 
-Not yet run under any runtime; that is P0.4.
+Rebuilt at 20:40 after the exit codes were renumbered to avoid 1 to 9, which Windows itself uses (3 is `abort()`). The first build's hashes were `beed8ef9…` (console), `c08cc151…` (GUI) and `a6352116…` (D3D11); runs before 20:40 used those builds and the old codes.
 
 Open question: many older games are 32 bit. A 32 bit build of each fixture may be needed to test that path (WoW64) once a runtime is chosen.
 
@@ -62,6 +62,8 @@ To do. One block per route from `docs/APPROACH.md` section 3.2. Raw output lives
 |---|---|---|---|---|---|---|
 | Upstream Wine (macOS build), default settings | wine-11.0 (`wine-stable-11.0_1-osx64`) | WineHQ macOS build from `Gcenx/macOS_Wine_builds` 11.0_1, approved in Gatekeeper by the maintainer | Pass | Pass (seen by eye) | Fail, exit 5 | Two identical runs, 2026-10-12. D3D11 failure explained below |
 | Upstream Wine, `WINE_D3D_CONFIG=renderer=vulkan` | wine-11.0 (same build) | As above | Pass | Exit 0 (not watched) | Fail, exit 5 | One run, 2026-10-12. Vulkan renderer active on MoltenVK 1.4.1, still no feature level 11_0 |
+| Upstream Wine plus DXMT v0.80 | wine-11.0 with DXMT v0.80 (`dxmt-v0.80-builtin`, SHA 256 `8f260e36…`) copied into a separate Wine app | As above, DXMT from its GitHub release | Pass | Exit 0 (not watched) | Fail, abort (exit 3) | Two runs, 2026-10-12. DXMT reaches feature level 11_0 but cannot create its Metal view |
+| Wine from CrossOver sources: Sikarugir engine WineCX 24.0.7 plus DXMT v0.80 | wine-9.0 (SikarugirCX 24.0.7) | Sikarugir `Engines` release v1.0, `WS12WineCX24.0.7_7` | Fail | Fail | Fail | Not self contained: `wineserver` needs `libinotify.0.dylib` from Sikarugir's app wrapper. Abandoned |
 | Wine from CrossOver sources | | | | | | |
 | Game Porting Toolkit / D3DMetal | | | | | | |
 | DXVK with MoltenVK | | | | | | |
@@ -78,6 +80,13 @@ Run with `Spikes/runtime-evaluation/run-fixtures.sh`; see its README.
   * Vulkan renderer: wined3d requires Vulkan features MoltenVK does not provide, including geometry shaders and pipeline statistics queries, so it cannot reach even feature level 10_0.
   * OpenGL renderer: Shader Model 5 needs OpenGL 4.2 to 4.5 features, and macOS stops at OpenGL 4.1, so feature level 11_0 is out of reach. Geometry shaders are not the blocker here.
 * Conclusion so far: upstream Wine alone does not give us Direct3D 11 on this Mac. The realistic Direct3D 11 routes are DXMT (not yet in `docs/APPROACH.md` section 3.2), Apple's D3DMetal (proprietary; user installed only) and DXVK with MoltenVK (stale on macOS). See section 5.
+
+### Finding: DXMT (2026-10-12)
+
+* With DXMT v0.80 added to the WineHQ 11.0 build, Direct3D 11 works up to the swap chain: the log shows `Using feature level D3D_FEATURE_LEVEL_11_0` and `Maximum supported feature level: D3D_FEATURE_LEVEL_11_1`. This is the first route to reach feature level 11_0 on this Mac.
+* It then aborts with `Failed to create metal view, it seems like your Wine has no exported symbols needed by DXMT.` DXMT looks these functions up in Wine's Mac driver (`winemac.so`) at run time. WineHQ builds hide them; CrossOver based builds export them. The WineHQ build's `winemac.so` exports only its two Wine entry points.
+* No current, self contained, prebuilt Wine with those exports was found: Gcenx no longer publishes CrossOver based builds, and Sikarugir's engines need Sikarugir's wrapper.
+* Next step options: build Wine ourselves (upstream 11.x with the small export change DXMT documents, or CrossOver's published source). Building our own runtime is likely needed anyway, because shipped runtimes must be signed and notarised by us.
 
 ### Finding: distribution and Gatekeeper (2026-10-12)
 

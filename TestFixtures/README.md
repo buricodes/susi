@@ -23,14 +23,16 @@ Defined once in `WindowsPrograms/common/fixture.h`. Keep this table in step with
 | Code | Meaning |
 |---|---|
 | 0 | Success |
-| 1 | Not used by the fixtures; usually a crash or C runtime failure |
-| 2 | Could not write to standard output |
-| 3 | Could not create the window |
-| 4 | Window opened but the text was never drawn |
-| 5 | Could not create a hardware Direct3D 11 device |
-| 6 | Shader compilation or shader object creation failed (details on standard error) |
-| 7 | Could not create a Direct3D resource (render target or vertex buffer) |
-| 8 | Presenting a frame failed, or no frame was presented |
+| 1 to 9 | Not used by the fixtures. Windows and the C runtime use these: 1 is a common crash or failure code and 3 is what `abort()` returns, which is how DXMT and Wine components report fatal errors |
+| 10 | Could not write to standard output |
+| 11 | Could not create the window |
+| 12 | Window opened but the text was never drawn |
+| 13 | Could not create a hardware Direct3D 11 device |
+| 14 | Shader compilation or shader object creation failed (details on standard error) |
+| 15 | Could not create a Direct3D resource (render target or vertex buffer) |
+| 16 | Presenting a frame failed, or no frame was presented |
+
+Runs recorded before 2026-10-12 20:40 used codes 2 to 8 for the same meanings (for example 5 for no Direct3D 11 device).
 
 ### Layout
 
