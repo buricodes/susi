@@ -15,7 +15,8 @@ Rules for candidates (`docs/LICENSING.md`, `CLAUDE.md` golden rule 2):
 | Unigine Superposition (free edition) | Unigine, official site | Direct3D 11, OpenGL | Benchmark, installer | Installer crashes; unpacked instead, renders (see results) |
 | Unigine Heaven 4.0 | Unigine, official site | Direct3D 9, Direct3D 11, OpenGL | Benchmark, installer | Suggested |
 | Unigine Valley 1.0 | Unigine, official site | Direct3D 9, Direct3D 11, OpenGL | Benchmark, installer | Suggested |
-| Small free Unity games (2 or 3) | itch.io, developers' pages | Usually Direct3D 11 | Games, zip | To be chosen |
+| A Game About Literally Doing Your Taxes | itch.io (free) | Direct3D 11, Unity 2018.2, **32 bit** | Game, zip | **Hangs or crashes** (32 bit, see results) |
+| More small free Unity games | itch.io, developers' pages | Usually Direct3D 11 | Games, zip | To be chosen: **prefer 64 bit** |
 | Older freeware game | Official site | Direct3D 9 | Game | To be chosen |
 
 ## Checklist per title
@@ -49,3 +50,16 @@ Adapted from `docs/TESTING.md` section 2.1. Benchmarks have no saves, so steps 5
 * GnuTLS 3.8.13 (with Nettle 3.10.2 and GMP 6.3.0) added to our Wine build (2026-10-13, 14 minute build): the encryption errors are gone, fixtures still pass, real install and launch tests pass. **But the launcher still crashed at the same address**, so encryption was not the cause.
 * Real cause, confirmed: **DXMT**. With Wine's own `d3d11.dll`, `dxgi.dll` and `d3d10core.dll` put back in a copy of the same build, the launcher starts and stays running. The launcher's Qt interface draws through ANGLE on Direct3D 11 and asks for an interface DXMT does not provide (`D3D11Resource(tex2d): Unknown interface query 9d8e1289-d7b3-465f-8126-250e349af85d`, `IDXGIKeyedMutex`), then crashes.
 * So the launcher needs Wine's own Direct3D (wined3d) and the benchmark needs DXMT (wined3d cannot reach feature level 11_0 on macOS). Our build replaces Wine's Direct3D files with DXMT's, so one game cannot use both. Next: keep both backends in the runtime and choose per program, using Wine's per program settings (roadmap item P2.2, ADR 0008).
+
+### A Game About Literally Doing Your Taxes, 2026-10-13
+
+* Unity 2018.2.8f1, 32 bit (`PE32`, `UnityCrashHandler32.exe`), Mono scripting, free from itch.io, already unpacked.
+* First attempt was accidentally run through the installer flow; the game started, got Direct3D 11 from DXMT (feature level 11_1) and crashed with `err:virtual:virtual_setup_exception nested exception on signal stack … addr 0x7ff8…` right after starting its audio thread.
+* Scratch runs:
+  * Our build with DXMT: same crash.
+  * Our build with Wine's own Direct3D: crashed inside `wined3d` (Unity crash report).
+  * WineHQ 11.0: crashed.
+  * Our build with DXMT and the Core Audio driver disabled (`winecoreaudio.drv=d`): no crash, Unity created its Direct3D 11.1 device on the Apple M5 and fell back to no sound, then **hung** at `Begin MonoManager ReloadAssembly` with `err:virtual:virtual_setup_exception stack overflow` in two threads. No window appeared.
+* Conclusion: the same class of failure as the Superposition installer. **32 bit Windows programs that depend on Windows exception and stack handling (Unity's Mono, Inno Setup) crash or hang under Wine's WoW64 mode on macOS**, in our build and in WineHQ's. This is a Wine limitation, not an app or build problem. CodeWeavers says CrossOver runs almost all 32 bit software this way, so fixes exist outside upstream Wine; finding or upstreaming them is a larger task.
+* Practical rule for Phase 2 testing: choose **64 bit** games (for Unity games, `UnityCrashHandler64.exe` beside the game shows it).
+* App improvements found: warn when a chosen program is 32 bit; switch off Wine's crash dialog (`winedbg`) in prefixes, since the app reports crashes itself; and the installer flow should notice when the chosen file is a game rather than an installer (for example a Unity `_Data` folder beside it).
