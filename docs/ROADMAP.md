@@ -13,7 +13,7 @@ Planning estimates, not deadlines. Each phase ends with a gate. Do not start a p
 * [x] P0.3 Build three fixture executables from source: console hello, GUI window, DirectX 11 triangle. Document toolchain (for example MinGW cross compilation) in `TestFixtures/README.md`.
 * [ ] P0.4 Spike each candidate runtime route from `APPROACH.md` 3.2. Run each fixture. Record results.
 * [ ] P0.5 Spike: does the Windows Steam client start and show its login screen in the best runtime? (Do not log in during automated runs.)
-* [ ] P0.6 Survey prior art (status, licence, approach) and summarise.
+* [x] P0.6 Survey prior art (status, licence, approach) and summarise.
 * [ ] P0.7 Licence review of every candidate component. Fill in `THIRD_PARTY.md`.
 * [ ] P0.8 Write `docs/FEASIBILITY.md` and draft ADRs: first runtime, minimum macOS, project licence, first graphics path.
 

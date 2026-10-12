@@ -74,8 +74,10 @@ Run with `Spikes/runtime-evaluation/run-fixtures.sh`; see its README.
 * The Direct3D 11 fixture cannot create a device (exit code 5). Wine logs: `wined3d_select_feature_level None of the requested D3D feature levels is supported on this GPU with the current shader backend.`
 * Cause: by default Wine translates Direct3D to OpenGL, and macOS OpenGL is frozen at an old version that cannot provide Direct3D feature level 11_0.
 * The build bundles MoltenVK 1.4.1 (Vulkan on Metal). With `WINE_D3D_CONFIG=renderer=vulkan`, Wine confirms `Using the Vulkan renderer` and MoltenVK sees the Apple M5 GPU (Metal 3), but the same feature level error follows and the fixture exits with code 5.
-* Likely cause, not yet confirmed: Metal has no geometry shaders, which Direct3D 10 and 11 require, so MoltenVK cannot expose the Vulkan features wined3d needs for feature level 11_0. To check against Wine and MoltenVK documentation.
-* Conclusion so far: upstream Wine alone does not give us Direct3D 11 on this Mac. The remaining Direct3D 11 routes from `docs/APPROACH.md` section 3.2 are DXVK with MoltenVK, Wine built from CrossOver sources, and Apple's D3DMetal (proprietary; user installed only).
+* Cause, checked against source code (section 5.2):
+  * Vulkan renderer: wined3d requires Vulkan features MoltenVK does not provide, including geometry shaders and pipeline statistics queries, so it cannot reach even feature level 10_0.
+  * OpenGL renderer: Shader Model 5 needs OpenGL 4.2 to 4.5 features, and macOS stops at OpenGL 4.1, so feature level 11_0 is out of reach. Geometry shaders are not the blocker here.
+* Conclusion so far: upstream Wine alone does not give us Direct3D 11 on this Mac. The realistic Direct3D 11 routes are DXMT (not yet in `docs/APPROACH.md` section 3.2), Apple's D3DMetal (proprietary; user installed only) and DXVK with MoltenVK (stale on macOS). See section 5.
 
 ### Finding: distribution and Gatekeeper (2026-10-12)
 
@@ -94,7 +96,43 @@ To do. Does the Windows Steam client start and reach its login screen? Do not lo
 
 ## 5. Prior art (P0.6)
 
-To do. For each project: status, licence, approach, lessons.
+Researched 2026-10-12 from primary sources where possible (project repositories, release notes, vendor sites). Repository status, licence and DXMT's licence change were rechecked directly on GitHub. Anything marked **unconfirmed** needs checking before it is relied on.
+
+### 5.1 Existing macOS frontends
+
+| Project | Status | Licence | Graphics for Direct3D 11 | Lesson for us |
+|---|---|---|---|---|
+| [CrossOver](https://www.codeweavers.com/crossover/changelog) (CodeWeavers) | Commercial, active. 26.3.0 (July 2026), based on Wine 11.0 | Proprietary product; Wine source published, mostly LGPL/GPL ([source](https://www.codeweavers.com/crossover/source)) | DXMT (since 25.0, March 2025), D3DMetal (since 23.5, 2023), DXVK with MoltenVK | The proven recipe is Wine plus an extra graphics layer, chosen per game |
+| [Whisky](https://github.com/Whisky-App/Whisky) | **Archived** May 2025 | GPL 3.0 | D3DMetal, DXVK macOS, on CrossOver 22.1.1 Wine | Ended by sole maintainer burnout, a frozen Wine base and no contribution upstream. Maintainer called it harmful to Wine on Mac ([heise, April 2025](https://www.heise.de/en/news/Damages-Wine-on-the-Mac-Open-source-tool-Whisky-stops-further-development-10355657.html)) |
+| [frankea/Whisky](https://github.com/frankea/Whisky) | Active fork, v3.0.1 | GPL 3.0 | DXMT first, DXVK fallback; Wine 11.0; macOS 15 or later | Someone revived it on current Wine with DXMT |
+| [Sikarugir](https://github.com/Sikarugir-App/Sikarugir) (formerly Kegworks, Wineskin) | Active | Mixed; no single licence declared | DXMT default for Direct3D 10 and 11, D3DMetal and DXVK as options, wined3d for very old games | Per game renderer choice with DXMT as default is the norm |
+| [Heroic Games Launcher](https://github.com/Heroic-Games-Launcher/HeroicGamesLauncher) | Active, 2.22.3 (September 2026) | GPL 3.0 | Uses CrossOver or Gcenx Wine builds; DXMT support since 2.19 | Even a large project leans on CrossOver on Mac and has scaled back its own Wine management there |
+| [Mythic](https://github.com/MythicApp/Mythic) | Active | GPL 3.0 | Built around Apple's Game Porting Toolkit | Native Swift app, the closest in spirit to ours; worth studying in detail |
+
+### 5.2 Direct3D translation layers
+
+| Layer | What it does | Licence | Status on macOS | Can an open source app ship it? |
+|---|---|---|---|---|
+| wined3d (part of Wine) | Direct3D to OpenGL or Vulkan | LGPL | Works for old games; cannot reach Direct3D 11 feature level 11_0 on macOS (section 3) | Yes |
+| [DXMT](https://github.com/3Shain/dxmt) | Direct3D 10 and 11 straight to Metal | MIT up to v0.80; LGPL 2.1 for later code (rechecked: `LICENSE` and v0.80 release notes). Copyright line reads "Feifan He for CodeWeavers" | Active, v0.80 (April 2026), shipped in CrossOver | Yes, under LGPL terms (publish source) |
+| [DXVK macOS](https://github.com/Gcenx/DXVK-macOS) | Direct3D 10 and 11 to Vulkan, run on Metal through MoltenVK | zlib | Frozen at 1.10.3 (2023). Current DXVK needs Vulkan features MoltenVK lacks | Yes, but stale |
+| [Apple D3DMetal](https://developer.apple.com/games/game-porting-toolkit/) (Game Porting Toolkit) | Direct3D 11 and 12 to Metal | Apple proprietary. Redistribution terms unclear even to other developers ([UTM asked Apple, August 2026](https://developer.apple.com/forums/thread/841547)) | Game Porting Toolkit 4 announced June 2026; CrossOver ships D3DMetal 3.0 | **No.** At most, users download it from Apple themselves |
+| vkd3d (part of Wine) | Direct3D 12 to Vulkan | LGPL | Works with MoltenVK in principle; CrossOver ships it | Yes |
+| [MoltenVK](https://github.com/KhronosGroup/MoltenVK) | Vulkan on Metal | Apache 2.0 | Active, 1.4.2. No geometry shaders, transform feedback or pipeline statistics queries | Yes |
+
+Unconfirmed: whether DXMT works with the WineHQ macOS build we tested. Its guide says self built Wine needs a small patch to `winemac.drv`, while CrossOver's published Wine source works as is ([guide](https://github.com/3Shain/dxmt/wiki/DXMT-Installation-Guide-for-Geeks)).
+
+### 5.3 Platform risks
+
+* **Rosetta 2.** Every Wine build we can use today is Intel code running under Rosetta 2. Apple has said Rosetta 2 stays fully available through macOS 27, and from macOS 28 (due 2027) only a reduced version remains, aimed at older games. Seen in news reports only; Apple's own wording is unconfirmed ([report](https://thenote.app/post/en/apple-to-phase-out-rosetta-2-starting-with-macos-28-as-intel-era-ends-bq8cly9ksg)). CodeWeavers says it is working on a native ARM64 build ([blog, June 2026](https://www.codeweavers.com/blog/orudge/2026/6/19/portjump-update-upcoming-changes-to-macos-support-for-intel-based-applications)).
+* **32 bit games.** CrossOver 27 (announced June 2026) drops separate 32 bit bottles and runs 32 bit programs inside 64 bit ones. Whether 27 has shipped is unconfirmed.
+* **Signing.** Unsigned Wine builds are blocked by Gatekeeper (section 3).
+
+### 5.4 Lessons for this project
+
+1. **Graphics.** Direct3D 11 on Apple Silicon comes from DXMT or D3DMetal, not from plain Wine. DXMT is the only open source, actively developed option we could ship.
+2. **Sustainability.** Track current Wine, contribute fixes upstream, avoid depending on one maintainer, and position the project as complementary to CrossOver rather than a free copy of it.
+3. **Time horizon.** Plan for the Rosetta 2 change in 2027 and for 64 bit only prefixes from the start.
 
 ---
 
