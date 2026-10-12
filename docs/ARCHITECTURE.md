@@ -101,7 +101,7 @@ As built in P1.6: `ProcessCommand` (named `LaunchCommand` in early drafts) is us
 
 ### 4.3 Prefix manager (`PrefixKit`)
 
-* One prefix per game by default under `Application Support/<bundle id>/Prefixes/<prefix id>/`.
+* One prefix per game by default under `Application Support/<bundle id>/Prefixes/<prefix id>/`, with Wine's files in a `wine/` subfolder (the `WINEPREFIX`) beside `prefix.json`.
 * `prefix.json` records: id, created with runtime version, last used runtime version, owning game id, created date.
 * Backups are compressed copies of registry files and selected configuration, stored beside the prefix with timestamps.
 * Destructive operations require an explicit confirmation token from the UI.

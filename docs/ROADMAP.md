@@ -31,7 +31,7 @@ Planning estimates, not deadlines. Each phase ends with a gate. Do not start a p
 * [x] P1.4 `PersistenceKit`: atomic JSON store with schema versions (NFR-REL-03).
 * [x] P1.5 `ProfileKit`: schema v1 types, JSON Schema file, validator with malicious input tests (FR-PRF-01, 04, 05).
 * [x] P1.6 `RuntimeKit`: detector, Rosetta check, adapter for the chosen runtime, health check (FR-RT-01 to 04).
-* [ ] P1.7 `PrefixKit`: create and track prefixes, one per game (FR-PFX-01 to 03, 05).
+* [x] P1.7 `PrefixKit`: create and track prefixes, one per game (FR-PFX-01 to 03, 05).
 * [ ] P1.8 `LaunchKit`: launch pipeline, supervisor, stop and cleanup (FR-LCH-01 to 06).
 * [ ] P1.9 App shell: Library, Add Game (existing executable), Game Details, Diagnostics basics, Settings (FR-APP-01 to 06).
 * [ ] P1.10 Installer flow for a fixture installer (FR-INS-01 to 05).
