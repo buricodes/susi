@@ -95,7 +95,7 @@ Run with `Spikes/runtime-evaluation/run-fixtures.sh`; see its README.
 * Two Wine 11 differences from CrossOver had to be bridged:
   1. DXMT expects CrossOver's older window data layout; the patch hands it a copy in that layout.
   2. Wine 11 only creates a window's drawable client view when a graphics surface (Vulkan or OpenGL) is made for it; the patch creates one with Wine's own `macdrv_client_surface_create` when it is missing.
-* Reproducible: a clean rebuild from scratch (8 minutes on the M5) followed by the same tests gave the same results.
+* Reproducible: a clean rebuild from scratch (8 minutes on the M5) followed by the same tests gave the same results, and the maintainer saw the triangle again.
 * Known limitation, acceptable for a spike: the client surface created for DXMT is never released, so a small amount of memory leaks per window until the window is destroyed.
 * This is a strong candidate for the first runtime ADR: upstream Wine plus a small, documented patch plus DXMT. The patch should be offered upstream to Wine or DXMT rather than carried forever.
 
