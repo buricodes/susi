@@ -22,7 +22,7 @@ The app's screens and the logic behind them (roadmap item P1.9; FR-APP-02 to FR-
 | `LibraryEntry`, `LibraryDocument` | The user's games, saved with `PersistenceKit` as `State/library.json` |
 | `AppSettings` | Runtime search folders and the preferred runtime, saved as `State/settings.json` (FR-APP-04) |
 | `UserProfileBuilder` | Turns a game name into a profile identifier, and a library entry into a profile that is validated before use |
-| `GameActivity` | Ready, starting, running, stopping, closed, crashed, stopped or could not start, each with distinct text and an icon (FR-APP-03, NFR-ACC-02) |
+| `GameActivity` | Ready, setting up or updating the Windows environment, starting, running, stopping, closed, crashed, stopped or could not start, each with distinct text and an icon (FR-APP-03, NFR-ACC-02). Finished states can carry a plain English explanation |
 | `LogTail` | Reads the end of a log file off the main thread |
 | `RuntimeNaming` | Readable runtime names: the folder name, or the app name for Wine inside an app bundle |
 
@@ -38,9 +38,6 @@ The app's screens and the logic behind them (roadmap item P1.9; FR-APP-02 to FR-
 * A String Catalog for localisation (`docs/ARCHITECTURE.md` section 4.1): strings are UK English literals for now.
 * A full VoiceOver and keyboard review (NFR-ACC-01): controls use labelled buttons and `Label`s, and Add Game, Refresh and Play have keyboard shortcuts, but no audit has been done.
 * An app icon.
-* **Prefix updates look like running.** Seen in the first hands on test (2026-10-12): switching runtimes makes Wine update the game's prefix on the next launch, with a slow progress window, while the app already shows Running. The app should detect this and show "Updating Windows environment…".
-* **Mono and Gecko prompts at launch.** `WINEDLLOVERRIDES=mscoree,mshtml=` is only set when a prefix is created, so a prefix update during launch can ask to install Wine Mono or Gecko. Launches should merge the same overrides with the profile's own.
-* **Exit code 3** means a component aborted (for example DXMT on a Wine build without patch 0001). The app could explain this instead of showing only the code.
 
 ## Tests
 

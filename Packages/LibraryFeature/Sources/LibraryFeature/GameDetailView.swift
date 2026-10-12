@@ -13,6 +13,9 @@ struct GameDetailView: View {
             Form {
                 Section {
                     LabeledContent("Status") { StatusLabel(activity: model.activity(of: game)) }
+                    if let explanation = model.activity(of: game).explanation {
+                        Text(explanation)
+                    }
                     if case .failed(let message, let suggestions) = model.activity(of: game) {
                         Text(message)
                         ForEach(suggestions, id: \.self) { Label($0, systemImage: "lightbulb") }

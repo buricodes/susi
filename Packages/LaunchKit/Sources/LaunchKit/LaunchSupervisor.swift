@@ -21,6 +21,7 @@ public actor LaunchSupervisor {
     private let startupPeriod: Duration
     private let now: @Sendable () -> Date
     private var sessions: [GameID: Session] = [:]
+    private var launching: Set<GameID> = []
     private var stopRequests: Set<GameID> = []
     private var startupOutcomes: [GameID: LaunchOutcome] = [:]
     private var inStartup: Set<GameID> = []
@@ -45,10 +46,18 @@ public actor LaunchSupervisor {
     }
 
     public func launch(_ request: LaunchRequest) async throws -> LaunchStart {
+        try await launch(request) { _ in }
+    }
+
+    public func launch(_ request: LaunchRequest, onPhase: @Sendable (LaunchPhase) async -> Void) async throws
+        -> LaunchStart
+    {
         let game = request.gameID
-        guard sessions[game] == nil else {
+        guard sessions[game] == nil, !launching.contains(game) else {
             throw LaunchError.alreadyRunning(game)
         }
+        launching.insert(game)
+        defer { launching.remove(game) }
         let info: RuntimeInfo
         switch await runtime.healthCheck() {
         case .healthy(let healthy):
@@ -57,7 +66,8 @@ public actor LaunchSupervisor {
             throw LaunchError.runtimeUnavailable(error)
         }
         let program = try LaunchPreparation.program(for: request)
-        let prefix = try await prefixes.ensurePrefix(for: game, runtime: runtime, runtimeVersion: info.version)
+        let prefix = try await preparePrefix(for: game, runtimeVersion: info.version, onPhase: onPhase)
+        await onPhase(.startingGame)
         let command = runtime.makeCommand(running: program, prefix: prefix.wineprefix)
         let logs = try LaunchLogDirectory.create(in: logsRoot, for: game, at: now())
         let record = makeRecord(request, command: command, runtimeVersion: info.version)
@@ -87,6 +97,21 @@ public actor LaunchSupervisor {
 
     public func waitForCompletion(of game: GameID) async -> LaunchOutcome? {
         await sessions[game]?.completion.value
+    }
+
+    private func preparePrefix(for game: GameID, runtimeVersion: String, onPhase: (LaunchPhase) async -> Void)
+        async throws -> Prefix
+    {
+        guard try await prefixes.prefix(for: game) != nil else {
+            await onPhase(.creatingEnvironment)
+            return try await prefixes.ensurePrefix(for: game, runtime: runtime, runtimeVersion: runtimeVersion)
+        }
+        let prefix = try await prefixes.ensurePrefix(for: game, runtime: runtime, runtimeVersion: runtimeVersion)
+        if runtime.prefixNeedsUpdate(prefix.wineprefix) {
+            await onPhase(.updatingEnvironment)
+            try await runtime.updatePrefix(at: prefix.wineprefix)
+        }
+        return prefix
     }
 
     private func makeRecord(_ request: LaunchRequest, command: ProcessCommand, runtimeVersion: String) -> LaunchRecord {

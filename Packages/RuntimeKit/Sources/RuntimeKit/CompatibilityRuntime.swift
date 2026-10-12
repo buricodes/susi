@@ -7,6 +7,8 @@ public protocol CompatibilityRuntime: Sendable {
     func healthCheck() async -> RuntimeHealth
     func makeCommand(running program: WindowsProgram, prefix: URL) -> ProcessCommand
     func initialisePrefix(at prefix: URL) async throws
+    func prefixNeedsUpdate(_ prefix: URL) -> Bool
+    func updatePrefix(at prefix: URL) async throws
     func terminateProcesses(in prefix: URL) async throws
 }
 

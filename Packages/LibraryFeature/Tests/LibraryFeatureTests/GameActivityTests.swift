@@ -5,7 +5,8 @@ import Testing
 
 struct GameActivityTests {
     static let all: [GameActivity] = [
-        .idle, .preparing, .running, .stopping, .finished(.exited(code: 0)), .finished(.exited(code: 3)),
+        .idle, .preparing, .settingUpEnvironment, .updatingEnvironment, .running, .stopping,
+        .finished(.exited(code: 0)), .finished(.exited(code: 3)),
         .finished(.crashed(signal: 11)), .finished(.stoppedByUser), .failed(message: "x", suggestions: []),
     ]
 
@@ -19,7 +20,10 @@ struct GameActivityTests {
         #expect(Set(Self.all.map(\.title)).count == Self.all.count)
     }
 
-    @Test func onlyStartingRunningAndStoppingAreActive() {
-        #expect(Self.all.filter(\.isActive) == [.preparing, .running, .stopping])
+    @Test func onlyBusyStatesAreActive() {
+        #expect(
+            Self.all.filter(\.isActive) == [
+                .preparing, .settingUpEnvironment, .updatingEnvironment, .running, .stopping,
+            ])
     }
 }

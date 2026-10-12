@@ -4,6 +4,8 @@ import LaunchKit
 public enum GameActivity: Sendable, Equatable {
     case idle
     case preparing
+    case settingUpEnvironment
+    case updatingEnvironment
     case running
     case stopping
     case finished(LaunchOutcome)
@@ -15,6 +17,10 @@ public enum GameActivity: Sendable, Equatable {
             "Ready"
         case .preparing:
             "Starting…"
+        case .settingUpEnvironment:
+            "Setting up Windows environment…"
+        case .updatingEnvironment:
+            "Updating Windows environment…"
         case .running:
             "Running"
         case .stopping:
@@ -38,6 +44,8 @@ public enum GameActivity: Sendable, Equatable {
             "circle"
         case .preparing, .stopping:
             "hourglass"
+        case .settingUpEnvironment, .updatingEnvironment:
+            "gearshape.2"
         case .running:
             "play.circle.fill"
         case .finished(.exited(code: 0)), .finished(.stoppedByUser):
@@ -49,9 +57,16 @@ public enum GameActivity: Sendable, Equatable {
         }
     }
 
+    public var explanation: String? {
+        if case .finished(let outcome) = self {
+            return outcome.explanation
+        }
+        return nil
+    }
+
     public var isActive: Bool {
         switch self {
-        case .preparing, .running, .stopping:
+        case .preparing, .settingUpEnvironment, .updatingEnvironment, .running, .stopping:
             true
         case .idle, .finished, .failed:
             false

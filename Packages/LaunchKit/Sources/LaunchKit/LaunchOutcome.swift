@@ -18,6 +18,18 @@ public enum LaunchOutcome: Sendable, Equatable, Codable {
         }
     }
 
+    public var explanation: String? {
+        switch self {
+        case .exited(code: 3):
+            "A part of the game or of Wine stopped itself on purpose (exit code 3). This often means the runtime "
+                + "cannot provide something the game needs, such as its graphics."
+        case .crashed(let signal):
+            "The game crashed (signal \(signal))."
+        default:
+            nil
+        }
+    }
+
     public var failureCategory: FailureCategory? {
         switch self {
         case .exited(code: 0), .stoppedByUser:
@@ -28,6 +40,12 @@ public enum LaunchOutcome: Sendable, Equatable, Codable {
             .crash
         }
     }
+}
+
+public enum LaunchPhase: Sendable, Equatable {
+    case creatingEnvironment
+    case updatingEnvironment
+    case startingGame
 }
 
 public enum LaunchStart: Sendable, Equatable {

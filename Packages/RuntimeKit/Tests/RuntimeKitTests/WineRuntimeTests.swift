@@ -59,7 +59,10 @@ struct WineRuntimeTests {
         let command = runtime.makeCommand(running: program, prefix: URL(filePath: "/Prefixes/example"))
         #expect(command.executable == fixture.installation.appending(path: "bin/wine"))
         #expect(command.arguments == ["/Games/Example/Game.exe", "-windowed", "; rm -rf ~"])
-        #expect(command.environment == ["WINEESYNC": "1", "WINEPREFIX": "/Prefixes/example"])
+        #expect(
+            command.environment == [
+                "WINEESYNC": "1", "WINEPREFIX": "/Prefixes/example", "WINEDLLOVERRIDES": "mscoree,mshtml=",
+            ])
         #expect(command.workingDirectory == URL(filePath: "/Games/Example"))
     }
 
@@ -70,6 +73,22 @@ struct WineRuntimeTests {
         #expect(runner.commands.map(\.arguments) == [["wineboot", "--init"], ["-w"]])
         #expect(runner.commands.allSatisfy { $0.environment["WINEPREFIX"] == "/Prefixes/example" })
         #expect(runner.commands.first?.environment["WINEDLLOVERRIDES"] == "mscoree,mshtml=")
+    }
+
+    @Test func keepsTheProgramsOwnDLLOverrides() {
+        let runtime = WineRuntime(installation: fixture.installation, runner: FakeProcessRunner.healthyWine())
+        let program = WindowsProgram(
+            executable: URL(filePath: "/Games/Game.exe"), environment: ["WINEDLLOVERRIDES": "d3d11=b;dxgi=n,b"])
+        let command = runtime.makeCommand(running: program, prefix: URL(filePath: "/Prefixes/example"))
+        #expect(command.environment["WINEDLLOVERRIDES"] == "mscoree,mshtml=;d3d11=b;dxgi=n,b")
+    }
+
+    @Test func updatesPrefixesWithWinebootThenWaitsForWineserver() async throws {
+        let runner = FakeProcessRunner.healthyWine()
+        let runtime = WineRuntime(installation: fixture.installation, runner: runner)
+        try await runtime.updatePrefix(at: URL(filePath: "/Prefixes/example"))
+        #expect(runner.commands.map(\.arguments) == [["wineboot", "--update"], ["-w"]])
+        #expect(runner.commands.allSatisfy { $0.environment["WINEDLLOVERRIDES"] == "mscoree,mshtml=" })
     }
 
     @Test func stopsEveryWineProcessInAPrefix() async throws {

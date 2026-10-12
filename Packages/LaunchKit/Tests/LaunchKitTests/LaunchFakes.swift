@@ -9,10 +9,20 @@ final class FakeRuntime: CompatibilityRuntime {
     let id = RuntimeID("wine")
     let installation = URL(filePath: "/Fake/Wine")
     private let health: RuntimeHealth
+    private let needsUpdate: Bool
     private let terminated = Mutex<[URL]>([])
+    private let updated = Mutex<[URL]>([])
 
-    init(health: RuntimeHealth = .healthy(RuntimeInfo(version: "11.0", architectures: [.intel]))) {
+    init(
+        health: RuntimeHealth = .healthy(RuntimeInfo(version: "11.0", architectures: [.intel])),
+        needsUpdate: Bool = false
+    ) {
         self.health = health
+        self.needsUpdate = needsUpdate
+    }
+
+    var updatedPrefixes: [URL] {
+        updated.withLock { $0 }
     }
 
     var terminatedPrefixes: [URL] {
@@ -32,6 +42,14 @@ final class FakeRuntime: CompatibilityRuntime {
     }
 
     func initialisePrefix(at prefix: URL) async throws {}
+
+    func prefixNeedsUpdate(_ prefix: URL) -> Bool {
+        needsUpdate
+    }
+
+    func updatePrefix(at prefix: URL) async throws {
+        updated.withLock { $0.append(prefix) }
+    }
 
     func terminateProcesses(in prefix: URL) async throws {
         terminated.withLock { $0.append(prefix) }

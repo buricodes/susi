@@ -161,7 +161,9 @@ public final class AppModel {
             let profile = try UserProfileBuilder.validatedProfile(for: entry, runtimeID: runtime.id)
             let supervisor = try supervisor(for: runtime)
             let request = LaunchRequest(gameID: entry.id, profile: profile, gameFolder: entry.gameFolder)
-            switch try await supervisor.launch(request) {
+            let game = entry.id
+            let start = try await supervisor.launch(request) { [weak self] phase in await self?.show(phase, for: game) }
+            switch start {
             case .finished(let outcome, let logs):
                 finish(entry.id, outcome: outcome, logs: logs)
             case .running(let logs):
@@ -177,6 +179,17 @@ public final class AppModel {
             activities[entry.id] = .failed(message: error.userMessage, suggestions: error.suggestedActions.map(\.title))
         } catch {
             activities[entry.id] = .failed(message: "\(error)", suggestions: [])
+        }
+    }
+
+    private func show(_ phase: LaunchPhase, for game: GameID) {
+        switch phase {
+        case .creatingEnvironment:
+            activities[game] = .settingUpEnvironment
+        case .updatingEnvironment:
+            activities[game] = .updatingEnvironment
+        case .startingGame:
+            activities[game] = .preparing
         }
     }
 

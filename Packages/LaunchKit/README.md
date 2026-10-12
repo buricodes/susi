@@ -9,7 +9,8 @@ Launches a game, supervises it, captures its output and stops it cleanly (roadma
 | `LaunchSupervisor` | Actor that runs the launch pipeline and owns every running session |
 | `LaunchRequest` | A game ID, its `ValidatedProfile` and the game folder |
 | `LaunchStart` | What `launch` returns after the startup period: `running` or `finished` with an outcome, plus the log folder |
-| `LaunchOutcome` | `exited(code:)`, `crashed(signal:)` or `stoppedByUser`, with a basic `FailureCategory` |
+| `LaunchOutcome` | `exited(code:)`, `crashed(signal:)` or `stoppedByUser`, with a basic `FailureCategory` and, for aborts (exit code 3) and crashes, a plain English explanation |
+| `LaunchPhase` | `creatingEnvironment`, `updatingEnvironment` or `startingGame`, reported while launching |
 | `LaunchRecord` | `launch.json` in the launch's log folder |
 | `ProcessLauncher`, `RunningProcess`, `FoundationProcessLauncher` | Starts a long running process and streams its output into redacted log files |
 | `LaunchError` | Errors with plain English messages, conforming to `UserFacingError` |
@@ -18,10 +19,10 @@ Launches a game, supervises it, captures its output and stops it cleanly (roadma
 
 `LaunchSupervisor.launch(_:)` follows `docs/ARCHITECTURE.md` section 4.5:
 
-1. Refuse if the game is already running.
+1. Refuse if the game is already running or still being launched (a second Play during setup is refused too).
 2. Health check the runtime; an unhealthy runtime stops here with its own error and suggestions. Nothing is created.
 3. Build the Windows program from the profile: executable and working directory resolved inside the game folder (default working directory: the executable's folder, as Windows games expect), arguments, allowlisted environment, and DLL overrides turned into Wine's `WINEDLLOVERRIDES` format (`d3d11=b;dxgi=n,b`, sorted). A missing executable stops here.
-4. Ensure the game's prefix exists and belongs to this runtime (`PrefixKit`).
+4. Ensure the game's prefix exists and belongs to this runtime (`PrefixKit`). A new prefix is reported as the `creatingEnvironment` phase. An existing prefix that Wine would update (for example after switching Wine builds) is updated now, reported as `updatingEnvironment`, so the slow update never counts towards the game's startup period. Then `startingGame` is reported. Phases go to the optional `onPhase` callback of `launch(_:onPhase:)`.
 5. Ask the runtime for the command (`wine <executable> …` with `WINEPREFIX`).
 6. Create the launch log folder and save `launch.json` with the redacted command.
 7. Start the process, streaming standard output and error line by line through the `Redactor` into `stdout.log` and `stderr.log` (FR-LCH-04).

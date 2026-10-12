@@ -4,7 +4,9 @@ import Foundation
 public struct WineRuntime: CompatibilityRuntime {
     static let versionTimeout = Duration.seconds(30)
     static let prefixTimeout = Duration.seconds(300)
-    static let prefixEnvironment = ["WINEDLLOVERRIDES": "mscoree,mshtml="]
+    static let disabledAddOns = "mscoree,mshtml="
+    static let updateTimestampFile = ".update-timestamp"
+    static let disabledUpdatesMarker = "disable"
 
     public static let runtimeID = RuntimeID("wine")
 
@@ -36,18 +38,41 @@ public struct WineRuntime: CompatibilityRuntime {
     }
 
     public func makeCommand(running program: WindowsProgram, prefix: URL) -> ProcessCommand {
-        ProcessCommand(
-            executable: wine,
-            arguments: [program.executable.path] + program.arguments,
-            environment: program.environment.merging(["WINEPREFIX": prefix.path]) { _, prefixValue in prefixValue },
+        var environment = program.environment
+        environment["WINEDLLOVERRIDES"] = Self.dllOverrides(adding: program.environment["WINEDLLOVERRIDES"])
+        environment["WINEPREFIX"] = prefix.path
+        return ProcessCommand(
+            executable: wine, arguments: [program.executable.path] + program.arguments, environment: environment,
             workingDirectory: program.workingDirectory)
     }
 
     public func initialisePrefix(at prefix: URL) async throws {
-        let environment = Self.prefixEnvironment.merging(["WINEPREFIX": prefix.path]) { _, prefixValue in prefixValue }
-        try await runSuccessfully(
-            ProcessCommand(executable: wine, arguments: ["wineboot", "--init"], environment: environment))
-        try await runSuccessfully(ProcessCommand(executable: wineserver, arguments: ["-w"], environment: environment))
+        try await runWineboot("--init", prefix: prefix)
+    }
+
+    public func updatePrefix(at prefix: URL) async throws {
+        try await runWineboot("--update", prefix: prefix)
+    }
+
+    public func prefixNeedsUpdate(_ prefix: URL) -> Bool {
+        let infPath = installation.appending(path: "share/wine/wine.inf").path
+        guard let modified = (try? FileManager.default.attributesOfItem(atPath: infPath))?[.modificationDate] as? Date
+        else {
+            return false
+        }
+        let timestampFile = prefix.appending(path: Self.updateTimestampFile)
+        guard let recorded = try? String(contentsOf: timestampFile, encoding: .utf8) else {
+            return true
+        }
+        if recorded.hasPrefix(Self.disabledUpdatesMarker) {
+            return false
+        }
+        let seconds = recorded.trimmingCharacters(in: .whitespacesAndNewlines)
+        return seconds != String(Int(modified.timeIntervalSince1970))
+    }
+
+    static func dllOverrides(adding programOverrides: String?) -> String {
+        [disabledAddOns, programOverrides].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ";")
     }
 
     public func terminateProcesses(in prefix: URL) async throws {
@@ -58,6 +83,13 @@ public struct WineRuntime: CompatibilityRuntime {
             throw RuntimeError.failed(
                 path: wineserver.path, exitCode: result.exitCode, standardError: result.standardError)
         }
+    }
+
+    private func runWineboot(_ mode: String, prefix: URL) async throws {
+        let environment = ["WINEPREFIX": prefix.path, "WINEDLLOVERRIDES": Self.disabledAddOns]
+        try await runSuccessfully(
+            ProcessCommand(executable: wine, arguments: ["wineboot", mode], environment: environment))
+        try await runSuccessfully(ProcessCommand(executable: wineserver, arguments: ["-w"], environment: environment))
     }
 
     private func inspect() async throws -> RuntimeInfo {

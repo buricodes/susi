@@ -28,6 +28,10 @@ final class FakeRuntime: CompatibilityRuntime {
         ProcessCommand(executable: installation, arguments: [program.executable.path])
     }
 
+    func prefixNeedsUpdate(_ prefix: URL) -> Bool { false }
+
+    func updatePrefix(at prefix: URL) async throws {}
+
     func terminateProcesses(in prefix: URL) async throws {}
 
     func initialisePrefix(at prefix: URL) async throws {

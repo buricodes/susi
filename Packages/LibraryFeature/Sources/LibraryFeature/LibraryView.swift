@@ -43,7 +43,7 @@ struct PlayStopButton: View {
         switch model.activity(of: game) {
         case .running:
             Button("Stop", systemImage: "stop.fill") { model.stop(game) }
-        case .preparing, .stopping:
+        case .preparing, .settingUpEnvironment, .updatingEnvironment, .stopping:
             ProgressView().controlSize(.small).accessibilityLabel("Working")
         default:
             Button("Play", systemImage: "play.fill") { model.play(game) }
