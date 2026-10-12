@@ -1,4 +1,6 @@
-# Project name TBD
+<p align="center"><img src="docs/images/logo.png" width="160" alt="Susi logo: a piece of nigiri sushi orbited by a ring, like a planet"></p>
+
+# Susi (working name)
 
 An open source macOS application that makes it easier to install, configure, launch and troubleshoot selected Windows games on Apple Silicon Macs, by managing existing compatibility technology rather than replacing it.
 

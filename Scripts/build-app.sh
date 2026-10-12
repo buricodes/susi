@@ -12,9 +12,11 @@ output="$repo_root/build/$app_name.app"
 binary="$(/usr/bin/swift build --configuration release --package-path "$app_package" --show-bin-path)/$app_name"
 
 /bin/rm -rf "$output"
-/bin/mkdir -p "$output/Contents/MacOS"
+/bin/mkdir -p "$output/Contents/MacOS" "$output/Contents/Resources"
 /bin/cp "$binary" "$output/Contents/MacOS/$app_name"
 /bin/cp "$app_package/Info.plist" "$output/Contents/Info.plist"
+/usr/bin/swift "$repo_root/Scripts/make-app-icon.swift" "$app_package/Resources/logo.png" \
+  "$output/Contents/Resources/AppIcon.icns"
 /usr/bin/codesign --force --sign - "$output"
 
 echo "Built ${output#"$repo_root"/}"

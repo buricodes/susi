@@ -6,6 +6,8 @@
     <string>en-GB</string>
     <key>CFBundleExecutable</key>
     <string>Susi</string>
+    <key>CFBundleIconFile</key>
+    <string>AppIcon</string>
     <key>CFBundleIdentifier</key>
     <string>dev.susi.app</string>
     <key>CFBundleName</key>

@@ -39,7 +39,6 @@ The app's screens and the logic behind them (roadmap item P1.9; FR-APP-02 to FR-
 
 * A String Catalog for localisation (`docs/ARCHITECTURE.md` section 4.1): strings are UK English literals for now.
 * A full VoiceOver and keyboard review (NFR-ACC-01): controls use labelled buttons and `Label`s, and Add Game, Refresh and Play have keyboard shortcuts, but no audit has been done.
-* An app icon.
 
 ## Tests
 

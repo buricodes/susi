@@ -47,3 +47,11 @@ make app   # build build/Susi.app
 make run   # build it and open it
 ```
 
+## `make-app-icon.swift` (used by `build-app.sh`)
+
+Turns the square logo `App/Resources/logo.png` into `AppIcon.icns` with every size macOS needs (16 to 1024 pixels). Each size uses Apple's icon grid: the artwork sits in a rounded square inset by 100/1024 of the canvas with a corner radius of 185/824 of the square. The logo has a lot of empty space around the sushi, so the centre 66 % is used (`logoCropFraction`); change that constant if the logo changes. Uses only AppKit, Core Graphics and `iconutil`.
+
+```bash
+swift Scripts/make-app-icon.swift App/Resources/logo.png AppIcon.icns
+```
+
