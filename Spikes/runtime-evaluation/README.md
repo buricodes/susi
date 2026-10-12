@@ -18,6 +18,14 @@ Spikes/runtime-evaluation/run-fixtures.sh "$HOME/Wine/Wine Stable.app/Contents/R
 
 The route label names the output folder, so use something like `upstream-wine-11.0` or `crossover-source-25.1`. Letters, digits, dots, dashes and underscores only.
 
+To try a different Wine setting, put it in front of the command and give the run its own label. For example, Wine's Vulkan graphics renderer (Vulkan runs on Apple's Metal through MoltenVK):
+
+```bash
+WINE_D3D_CONFIG=renderer=vulkan Spikes/runtime-evaluation/run-fixtures.sh "$HOME/Wine/Wine Stable.app/Contents/Resources/wine/bin/wine" upstream-wine-11.0-vulkan
+```
+
+The summary records the `WINE_D3D_CONFIG` value used.
+
 Watch the screen while it runs: two windows open for about 10 seconds each, and only you can confirm they looked right.
 
 ## Approving Wine in macOS
@@ -51,7 +59,7 @@ Each run writes to `output/<date and time>-<route label>/`, which Git ignores:
 
 | File | Contents |
 |---|---|
-| `summary.md` | Wine version, prefix result and one line per test program |
+| `summary.md` | Wine version, `WINE_D3D_CONFIG` value, prefix result and one line per test program |
 | `environment.md` | Output of `Scripts/check-environment.sh` |
 | `fixtures.md` | Toolchain version and test program hashes |
 | `prefix.stdout.log`, `prefix.stderr.log` | Output from creating the prefix |
@@ -76,3 +84,4 @@ Record each run here as well as in `docs/FEASIBILITY.md` section 3.
 | Date | Route label | Wine version | How obtained | console-hello | gui-window | d3d11-triangle | Seen by eye | Notes |
 |---|---|---|---|---|---|---|---|---|
 | 2026-10-12 | upstream-wine-11.0 | wine-11.0 | `wine-stable-11.0_1-osx64` from WineHQ's macOS builds | passed | exit 0 | exit 5 (no feature level 11_0 over OpenGL) | GUI window seen | Run twice, identical |
+| 2026-10-12 | upstream-wine-11.0-vulkan | wine-11.0 | As above, with `WINE_D3D_CONFIG=renderer=vulkan` | passed | exit 0 | exit 5 (no feature level 11_0 on Vulkan renderer) | Not watched | Vulkan renderer and MoltenVK confirmed active in log |

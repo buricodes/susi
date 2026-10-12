@@ -118,6 +118,7 @@ done
   echo
   echo "Wine: $wine_version"
   echo "Binary: $wine"
+  echo "WINE_D3D_CONFIG: ${WINE_D3D_CONFIG:-not set}"
   echo "Prefix creation: ${prefix_result:-succeeded}"
   echo
   echo "| Fixture | Result |"
