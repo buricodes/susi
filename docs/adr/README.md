@@ -6,13 +6,13 @@
 | 0002 | Manage existing runtimes rather than build our own | Accepted |
 | 0003 | No bundled proprietary components without confirmed rights | Accepted |
 | 0004 | Game profiles are declarative data | Accepted |
+| 0005 | First runtime route: our own Wine build with a small patch set | Proposed |
+| 0006 | Minimum macOS version: macOS 15 Sequoia on Apple Silicon | Proposed |
+| 0007 | Project licence (Apache 2.0 recommended) | Proposed |
+| 0008 | First graphics path: DXMT for Direct3D 10 and 11 | Proposed |
 
 ## Backlog (to be decided in Phase 0)
 
-* First runtime route (OQ-03)
-* Minimum macOS version (OQ-04)
-* Project licence (OQ-02)
-* First graphics path
 * App Sandbox and Hardened Runtime exceptions
 * Storage: JSON only or JSON plus SQLite
 
