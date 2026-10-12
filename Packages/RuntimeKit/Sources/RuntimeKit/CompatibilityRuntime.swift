@@ -1,0 +1,41 @@
+import CoreModels
+import Foundation
+
+public protocol CompatibilityRuntime: Sendable {
+    var id: RuntimeID { get }
+    var installation: URL { get }
+    func healthCheck() async -> RuntimeHealth
+    func makeCommand(running program: WindowsProgram, prefix: URL) -> ProcessCommand
+    func initialisePrefix(at prefix: URL) async throws
+}
+
+public struct WindowsProgram: Sendable, Equatable {
+    public let executable: URL
+    public let arguments: [String]
+    public let environment: [String: String]
+    public let workingDirectory: URL?
+
+    public init(
+        executable: URL, arguments: [String] = [], environment: [String: String] = [:], workingDirectory: URL? = nil
+    ) {
+        self.executable = executable
+        self.arguments = arguments
+        self.environment = environment
+        self.workingDirectory = workingDirectory
+    }
+}
+
+public enum RuntimeHealth: Sendable, Equatable {
+    case healthy(RuntimeInfo)
+    case unhealthy(RuntimeError)
+}
+
+public struct RuntimeInfo: Sendable, Equatable {
+    public let version: String
+    public let architectures: Set<RuntimeArchitecture>
+
+    public init(version: String, architectures: Set<RuntimeArchitecture>) {
+        self.version = version
+        self.architectures = architectures
+    }
+}

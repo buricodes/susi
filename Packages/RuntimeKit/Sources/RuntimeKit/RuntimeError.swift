@@ -1,0 +1,72 @@
+import CoreModels
+
+public enum RuntimeError: UserFacingError, Equatable {
+    case missingFiles(path: String)
+    case rosettaMissing
+    case blockedByMacOS(path: String)
+    case cannotStart(path: String, reason: String)
+    case timedOut(path: String, timeout: Duration)
+    case failed(path: String, exitCode: Int32, standardError: String)
+    case unexpectedOutput(path: String, output: String)
+    case unreadableExecutable(path: String, reason: String)
+
+    public var category: FailureCategory {
+        switch self {
+        case .missingFiles, .rosettaMissing, .cannotStart:
+            .runtimeMissing
+        case .blockedByMacOS:
+            .configurationError
+        case .failed:
+            .crash
+        case .timedOut, .unexpectedOutput, .unreadableExecutable:
+            .unknown
+        }
+    }
+
+    public var userMessage: String {
+        switch self {
+        case .missingFiles, .cannotStart, .unreadableExecutable:
+            "Wine could not be found or is incomplete."
+        case .rosettaMissing:
+            "Rosetta 2 is not installed. Wine needs it to run on Apple Silicon."
+        case .blockedByMacOS:
+            "macOS stopped Wine from running because it has not been approved yet."
+        case .timedOut:
+            "Wine did not respond in time."
+        case .failed, .unexpectedOutput:
+            "Wine started but did not work as expected."
+        }
+    }
+
+    public var technicalDetail: String {
+        switch self {
+        case .missingFiles(let path):
+            "Missing or not executable: \(path)"
+        case .rosettaMissing:
+            "arch -x86_64 /usr/bin/true failed"
+        case .blockedByMacOS(let path):
+            "\(path) was killed by a signal before producing output, as Gatekeeper does"
+        case .cannotStart(let path, let reason):
+            "Cannot start \(path): \(reason)"
+        case .timedOut(let path, let timeout):
+            "\(path) did not finish within \(timeout)"
+        case .failed(let path, let exitCode, let standardError):
+            "\(path) exited with \(exitCode): \(standardError)"
+        case .unexpectedOutput(let path, let output):
+            "Unexpected output from \(path): \(output)"
+        case .unreadableExecutable(let path, let reason):
+            "Cannot read \(path): \(reason)"
+        }
+    }
+
+    public var suggestedActions: [SuggestedAction] {
+        switch self {
+        case .rosettaMissing:
+            [SuggestedAction(title: "Install Rosetta 2 by running: softwareupdate --install-rosetta")]
+        case .blockedByMacOS:
+            [SuggestedAction(title: "Open System Settings, Privacy & Security, and choose Open Anyway for Wine")]
+        default:
+            []
+        }
+    }
+}

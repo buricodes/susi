@@ -52,34 +52,31 @@ Dependency rule: arrows point one way only. Feature code depends on kits; kits n
 ## 3. Key abstractions
 
 ```swift
-/// A compatibility runtime the app can drive (for example a specific Wine build).
 public protocol CompatibilityRuntime: Sendable {
     var id: RuntimeID { get }
-    var version: String { get }
-    var architecture: RuntimeArchitecture { get }
+    var installation: URL { get }
     func healthCheck() async -> RuntimeHealth
-    func makeLaunchCommand(for request: LaunchRequest, in prefix: Prefix) throws -> LaunchCommand
-    func initialisePrefix(at url: URL) async throws
+    func makeCommand(running program: WindowsProgram, prefix: URL) -> ProcessCommand
+    func initialisePrefix(at prefix: URL) async throws
 }
 
-/// A fully resolved command. Never a shell string.
-public struct LaunchCommand: Sendable, Equatable {
+public struct ProcessCommand: Sendable, Equatable {
     public let executable: URL
     public let arguments: [String]
     public let environment: [String: String]
-    public let workingDirectory: URL
+    public let workingDirectory: URL?
 }
 
-public protocol RuntimeDetector: Sendable {
-    func detectRuntimes() async -> [DetectedRuntime]
-    func rosettaAvailable() async -> Bool
+public protocol ProcessRunner: Sendable {
+    func run(_ command: ProcessCommand, timeout: Duration) async throws -> ProcessResult
 }
-
 
 public protocol Redacting: Sendable {
     func redact(_ text: String) -> String
 }
 ```
+
+As built in P1.6: `ProcessCommand` (named `LaunchCommand` in early drafts) is used for every process the app starts, never a shell string. Version and architecture come from `healthCheck()` because finding them needs to run Wine. Rosetta detection is part of the health check and runtime discovery is the concrete `WineRuntimeDetector`; separate protocols were dropped because nothing needed to fake them (tests fake `ProcessRunner` instead).
 
 `ValidatedProfile` can only be constructed by `ProfileValidator` (a concrete struct in `ProfileKit`), so code that launches a game cannot accidentally accept an unvalidated profile. A protocol for the validator was dropped: no fake could create a `ValidatedProfile` from outside `ProfileKit`, which is the point.
 
