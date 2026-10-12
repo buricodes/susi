@@ -66,6 +66,7 @@ To do. One block per route from `docs/APPROACH.md` section 3.2. Raw output lives
 | Wine from CrossOver sources: Sikarugir engine WineCX 24.0.7 plus DXMT v0.80 | wine-9.0 (SikarugirCX 24.0.7) | Sikarugir `Engines` release v1.0, `WS12WineCX24.0.7_7` | Fail | Fail | Fail | Not self contained: `wineserver` needs `libinotify.0.dylib` from Sikarugir's app wrapper. Abandoned |
 | Wine from CrossOver sources | | | | | | |
 | Game Porting Toolkit / D3DMetal | | | | | | |
+| **Our own Wine build** (`Spikes/wine-build/`): Wine 11.0 plus patch 0001, plus DXMT v0.80 | wine-11.0, built 2026-10-12 | Built from WineHQ source with `build-wine.sh`, DXMT added with `install-dxmt.sh` | Pass | Exit 0 (not watched) | **Exit 0** (window not yet confirmed by eye) | First route where the Direct3D 11 fixture creates a device, compiles shaders and presents frames. Without DXMT the same build gives exit 13, like the WineHQ build |
 | DXVK with MoltenVK | | | | | | |
 
 Run with `Spikes/runtime-evaluation/run-fixtures.sh`; see its README.
@@ -87,6 +88,15 @@ Run with `Spikes/runtime-evaluation/run-fixtures.sh`; see its README.
 * It then aborts with `Failed to create metal view, it seems like your Wine has no exported symbols needed by DXMT.` DXMT looks these functions up in Wine's Mac driver (`winemac.so`) at run time. WineHQ builds hide them; CrossOver based builds export them. The WineHQ build's `winemac.so` exports only its two Wine entry points.
 * No current, self contained, prebuilt Wine with those exports was found: Gcenx no longer publishes CrossOver based builds, and Sikarugir's engines need Sikarugir's wrapper.
 * Next step options: build Wine ourselves (upstream 11.x with the small export change DXMT documents, or CrossOver's published source). Building our own runtime is likely needed anyway, because shipped runtimes must be signed and notarised by us.
+
+### Finding: our own Wine build with DXMT (2026-10-12)
+
+* Building Wine 11.0 ourselves with a small patch (`Spikes/wine-build/patches/0001-*`) lets DXMT run. The Direct3D 11 fixture exits with 0, meaning a feature level 11_0 device was created, shaders compiled and frames presented. Whether the triangle looked right still needs the maintainer's eyes.
+* Two Wine 11 differences from CrossOver had to be bridged:
+  1. DXMT expects CrossOver's older window data layout; the patch hands it a copy in that layout.
+  2. Wine 11 only creates a window's drawable client view when a graphics surface (Vulkan or OpenGL) is made for it; the patch creates one with Wine's own `macdrv_client_surface_create` when it is missing.
+* Known limitation, acceptable for a spike: the client surface created for DXMT is never released, so a small amount of memory leaks per window until the window is destroyed.
+* This is a strong candidate for the first runtime ADR: upstream Wine plus a small, documented patch plus DXMT. The patch should be offered upstream to Wine or DXMT rather than carried forever.
 
 ### Finding: distribution and Gatekeeper (2026-10-12)
 
