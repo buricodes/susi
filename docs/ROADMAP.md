@@ -27,7 +27,7 @@ Planning estimates, not deadlines. Each phase ends with a gate. Do not start a p
 
 * [x] P1.1 Package structure, Makefile, lint and format configuration, CI build (FR-DOC-02, NFR-MNT-04).
 * [x] P1.2 `CoreModels`: IDs, `UserFacingError`, `CompatibilityStatus`, `FailureCategory`.
-* [ ] P1.3 `DiagnosticsKit`: logger, `Redactor` with tests, per launch log directory (FR-LCH-04, FR-DIAG-01).
+* [x] P1.3 `DiagnosticsKit`: logger, `Redactor` with tests, per launch log directory (FR-LCH-04, FR-DIAG-01).
 * [ ] P1.4 `PersistenceKit`: atomic JSON store with schema versions (NFR-REL-03).
 * [ ] P1.5 `ProfileKit`: schema v1 types, JSON Schema file, validator with malicious input tests (FR-PRF-01, 04, 05).
 * [ ] P1.6 `RuntimeKit`: detector, Rosetta check, adapter for the chosen runtime, health check (FR-RT-01 to 04).
