@@ -1,0 +1,99 @@
+import Foundation
+import ProfileKit
+import Testing
+
+struct ProfileRuleTests {
+    private func expectInvalid(_ value: Any, at path: [String], field: String? = nil) {
+        let expectedField = field ?? path.joined(separator: ".")
+        #expect {
+            try ProfileSamples.validate(ProfileSamples.setting(value, at: path))
+        } throws: { error in
+            guard case .invalidValue(let reported, _) = error as? ProfileValidationError else {
+                return false
+            }
+            return reported == expectedField
+        }
+    }
+
+    @Test(arguments: ["Bad_ID", "ab", String(repeating: "a", count: 65), "game id"])
+    func rejectsBadProfileIdentifiers(identifier: String) {
+        expectInvalid(identifier, at: ["profileId"])
+    }
+
+    @Test(arguments: ["", String(repeating: "x", count: 121), "Game\u{0007}Bell", "Line\nBreak"])
+    func rejectsBadDisplayNames(name: String) {
+        expectInvalid(name, at: ["displayName"])
+    }
+
+    @Test func rejectsNegativeSteamAppIDs() {
+        expectInvalid(-1, at: ["identifiers", "steamAppId"])
+    }
+
+    @Test func rejectsMalformedHashes() {
+        expectInvalid(
+            ["not-a-hash"], at: ["identifiers", "executableSHA256"], field: "identifiers.executableSHA256[0]")
+    }
+
+    @Test(arguments: [
+        "/bin/sh.exe", "../outside.exe", "Game/../../escape.exe", #"Game\Win64\Game.exe"#, "C:/Windows/evil.exe",
+        "Game//Game.exe", "./Game.exe", "Game/Game.sh", "",
+    ])
+    func rejectsUnsafeExecutablePaths(path: String) {
+        expectInvalid(path, at: ["installation", "executableRelativePath"])
+    }
+
+    @Test func rejectsUnsupportedRuntimes() {
+        expectInvalid("evil-runtime", at: ["runtime", "runtimeId"])
+    }
+
+    @Test func rejectsMalformedVersions() {
+        expectInvalid("11.0; rm -rf ~", at: ["runtime", "minimumVersion"], field: "runtime")
+    }
+
+    @Test func rejectsDependenciesOutsideTheAllowlist() {
+        expectInvalid(["vcrun2022"], at: ["dependencies"])
+    }
+
+    @Test func rejectsTooManyArguments() {
+        expectInvalid(Array(repeating: "-x", count: 33), at: ["launch", "arguments"])
+    }
+
+    @Test(arguments: ["bad\0argument", String(repeating: "a", count: 257)])
+    func rejectsUnsafeArguments(argument: String) {
+        expectInvalid([argument], at: ["launch", "arguments"], field: "launch.arguments[0]")
+    }
+
+    @Test(arguments: ["DYLD_INSERT_LIBRARIES", "WINEDLLPATH", "PATH"])
+    func rejectsEnvironmentVariablesOutsideTheAllowlist(name: String) {
+        expectInvalid([name: "1"], at: ["launch", "environment"], field: "launch.environment.\(name)")
+    }
+
+    @Test func rejectsOverlongEnvironmentValues() {
+        expectInvalid(
+            ["WINEESYNC": String(repeating: "1", count: 257)], at: ["launch", "environment"],
+            field: "launch.environment.WINEESYNC")
+    }
+
+    @Test func rejectsDLLOverridesOutsideTheAllowlist() {
+        expectInvalid(["kernel32": "native"], at: ["launch", "dllOverrides"], field: "launch.dllOverrides.kernel32")
+    }
+
+    @Test func rejectsVerifiedUntilTestRecordsCanBeChecked() {
+        expectInvalid("verified", at: ["compatibility", "status"])
+    }
+
+    @Test func requiresTestedConfigurationsUnlessUntested() {
+        expectInvalid([[String: Any]](), at: ["compatibility", "testedConfigurations"])
+    }
+
+    @Test func acceptsUntestedProfilesWithoutTestedConfigurations() throws {
+        let untested = ProfileSamples.setting(
+            nil, at: ["compatibility", "testedConfigurations"],
+            in: ProfileSamples.setting("untested", at: ["compatibility", "status"]))
+        #expect(try ProfileSamples.validate(untested).document.compatibility.status == .untested)
+    }
+
+    @Test func rejectsWorkaroundsUntilSomeAreAllowlisted() {
+        expectInvalid(["run-script"], at: ["compatibility", "workarounds"])
+    }
+}

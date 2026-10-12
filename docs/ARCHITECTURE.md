@@ -75,16 +75,13 @@ public protocol RuntimeDetector: Sendable {
     func rosettaAvailable() async -> Bool
 }
 
-public protocol ProfileValidator: Sendable {
-    func validate(_ data: Data) throws -> ValidatedProfile
-}
 
 public protocol Redacting: Sendable {
     func redact(_ text: String) -> String
 }
 ```
 
-`ValidatedProfile` can only be constructed by the validator, so code that launches a game cannot accidentally accept an unvalidated profile.
+`ValidatedProfile` can only be constructed by `ProfileValidator` (a concrete struct in `ProfileKit`), so code that launches a game cannot accidentally accept an unvalidated profile. A protocol for the validator was dropped: no fake could create a `ValidatedProfile` from outside `ProfileKit`, which is the point.
 
 ---
 

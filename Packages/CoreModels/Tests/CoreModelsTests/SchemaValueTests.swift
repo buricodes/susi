@@ -7,6 +7,10 @@ struct SchemaValueTests {
         #expect(values == ["verified", "partiallyWorking", "knownIssues", "untested", "incompatible"])
     }
 
+    @Test func graphicsBackendsMatchProfileSchema() {
+        #expect(GraphicsBackend.allCases.map(\.rawValue) == ["wined3d", "dxmt", "d3dmetal", "dxvk"])
+    }
+
     @Test func failureCategoriesMatchRequirementFRDIAG02() {
         let values = FailureCategory.allCases.map(\.rawValue)
         #expect(

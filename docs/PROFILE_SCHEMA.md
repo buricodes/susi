@@ -1,8 +1,8 @@
 # Game Profile Schema
 
-**Schema version:** 1 (draft)
+**Schema version:** 1
 
-A profile describes how to run one game on one configuration. Profiles are **data only**. They can never contain shell commands or scripts. The machine readable schema lives in `Schemas/profile.v1.schema.json` (to be created in Phase 1 from this document).
+A profile describes how to run one game on one configuration. Profiles are **data only**. They can never contain shell commands or scripts. The machine readable schema lives in `Schemas/profile.v1.schema.json`. The Swift validator in `Packages/ProfileKit` is authoritative; its tests fail if the schema file or allowlists drift from it.
 
 ---
 
@@ -29,7 +29,7 @@ A profile describes how to run one game on one configuration. Profiles are **dat
     "testedVersions": ["10.0"]
   },
   "graphics": {
-    "backend": "d3dmetal"
+    "backend": "dxmt"
   },
   "dependencies": ["vcrun2022"],
   "launch": {
@@ -79,11 +79,11 @@ Values above are illustrative, not tested results.
 | `runtime.runtimeId` | string | yes | Must match an adapter the app has |
 | `runtime.minimumVersion` | string | no | Version string |
 | `runtime.testedVersions` | array of string | no | Version strings |
-| `graphics.backend` | enum | yes | Values defined by supported adapters (for example `wined3d`, `d3dmetal`, `dxvk`) |
+| `graphics.backend` | enum | yes | `wined3d`, `dxmt`, `d3dmetal`, `dxvk` (`dxmt` added 2026-10-12, ADR 0008) |
 | `dependencies` | array of enum | no | From the reviewed dependency allowlist only |
 | `launch.arguments` | array of string | no | Max 32 entries, max 256 characters each, no NUL characters |
 | `launch.environment` | object | no | Keys from the environment allowlist only |
-| `launch.dllOverrides` | object | no | Keys from the DLL allowlist; values `native`, `builtin`, `native,builtin`, `builtin,native`, `disabled` |
+| `launch.dllOverrides` | object | no | Keys from the DLL allowlist (`Schemas/allowlists/dlls.json`); values `native`, `builtin`, `native,builtin`, `builtin,native`, `disabled` |
 | `compatibility.status` | enum | yes | `verified`, `partiallyWorking`, `knownIssues`, `untested`, `incompatible` |
 | `compatibility.testedConfigurations` | array | required if status is not `untested` | Each entry links to a test record |
 | `compatibility.knownIssues` | array | no | `summary` (max 200 characters), `severity` (`minor`, `major`, `blocker`) |
@@ -100,6 +100,19 @@ Values above are illustrative, not tested results.
 5. Environment keys must be on the allowlist (`Schemas/allowlists/environment.json`). Values max 256 characters.
 6. Dependencies must be on the allowlist (`Schemas/allowlists/dependencies.json`), each mapped to a reviewed, checksummed installer source.
 7. There are no fields for commands, scripts, URLs to execute, registry files to import from arbitrary locations, or hooks. Adding any such field requires a security review and an ADR.
+
+---
+
+## 3a. Current restrictions (schema version 1)
+
+These follow from the rules above while parts of the system do not exist yet:
+
+* **`verified` is rejected.** Rule 4 needs passing test records, which arrive with the test protocol in Phase 2 (P2.9). Until the validator can check them, it refuses `verified` rather than trusting it (`CLAUDE.md` golden rule 1).
+* **Dependencies allowlist is empty.** No installer source has been reviewed and checksummed yet, so any dependency is rejected.
+* **Workarounds must be empty.** No declarative workaround settings are allowlisted yet.
+* **Environment allowlist:** `WINEESYNC`, `WINEMSYNC`. **DLL allowlist:** `d3d9`, `d3d10core`, `d3d11`, `dxgi`. Additions need review.
+* **Text fields** (`displayName`, `macModel`, `chip`, issue summaries) reject control characters.
+* **Paths** must not contain backslashes or colons, so Windows style and drive letter paths are rejected. Test records must be inside `test-records/`.
 
 ---
 
