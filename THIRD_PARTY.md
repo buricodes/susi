@@ -5,9 +5,23 @@ Every third party component that the project depends on, builds, downloads or in
 | Component | Version or commit | Licence | How used (linked, bundled, downloaded at runtime, user installed) | Redistribution confirmed | Notice required | Source link | Added in |
 |---|---|---|---|---|---|---|---|
 | _example: Wine_ | _x.y_ | _LGPL 2.1 or later_ | _downloaded at runtime_ | _pending review_ | _yes_ | _url_ | _PR #_ |
-| Wine (spike only) | 11.0, plus patch `Spikes/wine-build/patches/0001-*` | LGPL 2.1 or later | Built from source in `Spikes/wine-build/`, not shipped | pending review | yes, if ever shipped (source and patches must be published) | https://dl.winehq.org/wine/source/11.0/ | P0.4 |
-| FreeType (spike only) | 2.14.3 | FreeType Licence or GPL 2.0, at the user's choice (pending review) | Built from source for the Wine build, not shipped | pending review | yes, if ever shipped | https://freetype.org/ | P0.4 |
-| DXMT (spike only) | v0.80 | MIT (v0.80 is the last MIT release; later releases are LGPL 2.1) | Downloaded release copied into test Wine builds, not shipped | pending review | yes, if ever shipped | https://github.com/3Shain/dxmt | P0.4 |
+| Wine (spike only) | 11.0, plus patch `Spikes/wine-build/patches/0001-*` | LGPL 2.1 or later (checked: `LICENSE` in the 11.0 source) | Built from source in `Spikes/wine-build/`, not shipped | pending review | yes, if ever shipped (source and patches must be published) | https://dl.winehq.org/wine/source/11.0/ | P0.4 |
+| FreeType (spike only) | 2.14.3 | Dual: FreeType Licence or GPL 2.0, user's choice (checked in `LICENSE.TXT` of the 2.14.3 source) | Built from source for the Wine build, not shipped | pending review | yes, if ever shipped | https://freetype.org/ | P0.4 |
+| DXMT (spike only) | v0.80 | MIT (checked: `LICENSE` at tag v0.80). Later releases are LGPL 2.1 or later | Downloaded release copied into test Wine builds, not shipped | pending review | yes, if ever shipped | https://github.com/3Shain/dxmt | P0.4 |
+
+## Candidate components (not used yet)
+
+Licences checked against each project's own licence file on 2026-10-12 (engineering review, not legal advice; see `docs/LICENSING.md`).
+
+| Component | Licence (as checked) | Source checked | Can an open source app ship it? |
+|---|---|---|---|
+| MoltenVK | Apache 2.0 | `LICENSE` in KhronosGroup/MoltenVK | Yes, with notice |
+| vkd3d | LGPL 2.1 or later | `COPYING` in wine/vkd3d (WineHQ GitLab) | Yes, with source obligations |
+| vkd3d-proton | LGPL 2.1 | `LICENSE` in HansKristian-Work/vkd3d-proton | Yes, with source obligations; not viable on MoltenVK today |
+| DXVK macOS | zlib/libpng | `LICENSE` in Gcenx/DXVK-macOS | Yes, with notice |
+| DXMT after v0.80 | LGPL 2.1 or later, copyright "Feifan He for CodeWeavers" | `LICENSE` on DXMT `main` | Yes, with source obligations |
+| Apple D3DMetal (Game Porting Toolkit) | Apple proprietary; licence text not retrievable without an Apple developer download | Not checked directly; MacPorts marks it restrictive | **No.** Treat as user installed and optional only (`docs/LICENSING.md` rule 2) |
+| Sparkle | MIT | `LICENSE` on sparkle-project/Sparkle `2.x` | Yes, with notice |
 
 ## Swift package dependencies
 

@@ -172,7 +172,25 @@ Unconfirmed: whether DXMT works with the WineHQ macOS build we tested. Its guide
 
 ## 6. Licences (P0.7)
 
-To do. Summary only; the inventory lives in `THIRD_PARTY.md`.
+Engineering review on 2026-10-12, reading each component's own licence file. Not legal advice; a qualified review is still needed before any release (`docs/LICENSING.md`). Full inventory in `THIRD_PARTY.md`.
+
+| Component | Licence | What it means if we ship it |
+|---|---|---|
+| Wine | LGPL 2.1 or later | Publish the exact source and our patches for every release; users may replace it |
+| DXMT v0.80 | MIT | Keep the copyright notice |
+| DXMT after v0.80 | LGPL 2.1 or later | Same obligations as Wine |
+| FreeType | FreeType Licence or GPL 2.0 (our choice) | Choose the FreeType Licence: notice and credit in documentation |
+| MoltenVK | Apache 2.0 | Notice; keep licence text |
+| DXVK macOS | zlib | Notice recommended; very permissive |
+| vkd3d | LGPL 2.1 or later | Same as Wine |
+| D3DMetal | Apple proprietary | **Cannot ship.** Optional, user installed only |
+| Build tools (MinGW w64, Bison) | Various, not shipped | No obligations for the app itself |
+
+Implications for the project licence (input to the licence ADR):
+
+* Everything we would ship is compatible with a permissive project licence (MIT or Apache 2.0), because LGPL components are separate libraries that users can replace, and our app talks to Wine as a separate program.
+* If we ship our own Wine builds, we take on the LGPL source publication duty for those builds: publish the Wine source, our patches and the build scripts for each release. `Spikes/wine-build/` already keeps patches and a reproducible build script, which is most of that work.
+* DXMT's move to LGPL means pinning to v0.80 (MIT) is not a long term option; plan for LGPL obligations either way.
 
 ---
 

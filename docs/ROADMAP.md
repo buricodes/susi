@@ -14,7 +14,7 @@ Planning estimates, not deadlines. Each phase ends with a gate. Do not start a p
 * [ ] P0.4 Spike each candidate runtime route from `APPROACH.md` 3.2. Run each fixture. Record results.
 * [ ] P0.5 Spike: does the Windows Steam client start and show its login screen in the best runtime? (Do not log in during automated runs.)
 * [x] P0.6 Survey prior art (status, licence, approach) and summarise.
-* [ ] P0.7 Licence review of every candidate component. Fill in `THIRD_PARTY.md`.
+* [x] P0.7 Licence review of every candidate component. Fill in `THIRD_PARTY.md`.
 * [ ] P0.8 Write `docs/FEASIBILITY.md` and draft ADRs: first runtime, minimum macOS, project licence, first graphics path.
 
 **Gate:** at least one runtime route runs the console and GUI fixtures reproducibly on target hardware; licence implications are documented; ADRs accepted.
