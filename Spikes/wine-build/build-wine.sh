@@ -11,7 +11,7 @@ readonly freetype_sha256="36bc4f1cc413335368ee656c42afca65c5a3987e8768cc28cf11ba
 readonly deployment_target="14.0"
 
 spike_dir="$(cd "$(dirname "$0")" && pwd)"
-source "$spike_dir/common.sh"
+source "$spike_dir/../lib/common.sh"
 
 [ "$#" -eq 2 ] || fail "Usage: $0 <work directory> <install directory>"
 [ "$(/usr/bin/uname -m)" = "arm64" ] || fail "This script targets Apple Silicon Macs."

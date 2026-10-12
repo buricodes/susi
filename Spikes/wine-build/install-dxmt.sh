@@ -8,7 +8,7 @@ readonly dxmt_sha256="8f260e36b5739e68f3bad613381441385c4dc7b85b78ba8de653d5a6a2
 readonly windows_dlls=(d3d10core d3d11 dxgi winemetal)
 
 spike_dir="$(cd "$(dirname "$0")" && pwd)"
-source "$spike_dir/common.sh"
+source "$spike_dir/../lib/common.sh"
 
 [ "$#" -eq 2 ] || fail "Usage: $0 <wine install directory> <work directory>"
 wine_lib_dir="$1/lib/wine"

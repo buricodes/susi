@@ -20,7 +20,7 @@ Functions in the table that Wine 11 does not have (`init_display_devices`, `on_m
 
 ## Scripts
 
-Shared helpers (`fail`, `download_verified`) live in `common.sh`.
+Shared helpers live in `Spikes/lib/common.sh`.
 
 ### `build-wine.sh`
 

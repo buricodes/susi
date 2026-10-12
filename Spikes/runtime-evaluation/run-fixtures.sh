@@ -4,28 +4,17 @@ set -euo pipefail
 
 readonly prefix_timeout_seconds=300
 readonly fixture_timeout_seconds=60
-readonly timed_out_status=124
 readonly console_marker="FIXTURE console-hello OK"
 readonly fixtures=(console-hello gui-window d3d11-triangle)
 
-fail() {
-  echo "$1" >&2
-  exit 64
-}
+spike_dir="$(cd "$(dirname "$0")" && pwd)"
+source "$spike_dir/../lib/common.sh"
 
 [ "$#" -eq 2 ] || fail "Usage: $0 <path to wine binary> <route label, for example upstream-wine-10.0>"
-[[ "$2" =~ ^[A-Za-z0-9._-]+$ ]] || fail "The route label may only contain letters, digits, dots, dashes and underscores."
-[ -f "$1" ] && [ -x "$1" ] || fail "Not an executable file: $1"
-
-wine_dir="$(cd "$(dirname "$1")" && pwd)"
-wine="$wine_dir/$(basename "$1")"
-wineserver="$wine_dir/wineserver"
+require_label "$2"
+use_wine "$1"
 label="$2"
-[ -x "$wineserver" ] || fail "wineserver was not found next to $wine"
-wine_version="$("$wine" --version 2>&1 | /usr/bin/head -n 1)" ||
-  fail "macOS stopped Wine before it could run, usually because Gatekeeper has not approved it. See \"Approving Wine in macOS\" in Spikes/runtime-evaluation/README.md."
 
-spike_dir="$(cd "$(dirname "$0")" && pwd)"
 repo_root="$(cd "$spike_dir/../.." && pwd)"
 build_dir="$repo_root/TestFixtures/WindowsPrograms/build"
 output_dir="$spike_dir/output/$(/bin/date '+%Y%m%d-%H%M%S')-$label"
@@ -34,35 +23,11 @@ work_dir="$(/usr/bin/mktemp -d)"
 export WINEPREFIX="$work_dir/prefix"
 export WINEDLLOVERRIDES="mscoree,mshtml="
 
-stop_wine() {
-  "$wineserver" -k >/dev/null 2>&1 || true
-}
-
 cleanup() {
   stop_wine
   /bin/rm -rf "$work_dir"
 }
 trap cleanup EXIT
-
-run_with_timeout() {
-  local seconds="$1" stdout_file="$2" stderr_file="$3"
-  shift 3
-  "$@" >"$stdout_file" 2>"$stderr_file" &
-  local pid=$!
-  local waited=0
-  while kill -0 "$pid" 2>/dev/null; do
-    if [ "$waited" -ge "$seconds" ]; then
-      /usr/bin/pkill -TERM -P "$pid" 2>/dev/null || true
-      kill "$pid" 2>/dev/null || true
-      { wait "$pid"; } 2>/dev/null || true
-      stop_wine
-      return "$timed_out_status"
-    fi
-    /bin/sleep 1
-    waited=$((waited + 1))
-  done
-  { wait "$pid"; } 2>/dev/null
-}
 
 describe_status() {
   local seconds="$1" status="$2"
