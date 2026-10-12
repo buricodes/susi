@@ -75,3 +75,4 @@ Record each run here as well as in `docs/FEASIBILITY.md` section 3.
 
 | Date | Route label | Wine version | How obtained | console-hello | gui-window | d3d11-triangle | Seen by eye | Notes |
 |---|---|---|---|---|---|---|---|---|
+| 2026-10-12 | upstream-wine-11.0 | wine-11.0 | `wine-stable-11.0_1-osx64` from WineHQ's macOS builds | passed | exit 0 | exit 5 (no feature level 11_0 over OpenGL) | GUI window seen | Run twice, identical |

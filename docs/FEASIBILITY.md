@@ -60,12 +60,19 @@ To do. One block per route from `docs/APPROACH.md` section 3.2. Raw output lives
 
 | Route | Version or commit | How obtained | Console | GUI | D3D11 | Notes |
 |---|---|---|---|---|---|---|
-| Upstream Wine (macOS build) | | | | | | |
+| Upstream Wine (macOS build), default settings | wine-11.0 (`wine-stable-11.0_1-osx64`) | WineHQ macOS build from `Gcenx/macOS_Wine_builds` 11.0_1, approved in Gatekeeper by the maintainer | Pass | Pass (seen by eye) | Fail, exit 5 | Two identical runs, 2026-10-12. D3D11 failure explained below |
 | Wine from CrossOver sources | | | | | | |
 | Game Porting Toolkit / D3DMetal | | | | | | |
 | DXVK with MoltenVK | | | | | | |
 
 Run with `Spikes/runtime-evaluation/run-fixtures.sh`; see its README.
+
+### Finding: upstream Wine 11.0, default settings (2026-10-12)
+
+* Console and GUI fixtures work, reproducibly (two runs, identical results; GUI window confirmed by eye). This meets the console and GUI part of the Phase 0 gate on the maintainer's Mac.
+* The Direct3D 11 fixture cannot create a device (exit code 5). Wine logs: `wined3d_select_feature_level None of the requested D3D feature levels is supported on this GPU with the current shader backend.`
+* Cause: by default Wine translates Direct3D to OpenGL, and macOS OpenGL is frozen at an old version that cannot provide Direct3D feature level 11_0.
+* The build bundles MoltenVK 1.4.1 (Vulkan on Metal), so Wine's Vulkan renderer is the next route to test.
 
 ### Finding: distribution and Gatekeeper (2026-10-12)
 
