@@ -2,7 +2,7 @@
 
 An open source macOS application that makes it easier to install, configure, launch and troubleshoot selected Windows games on Apple Silicon Macs, by managing existing compatibility technology rather than replacing it.
 
-> Status: Phase 1 (core prototype). Feasibility proven: Windows console, GUI and Direct3D 11 programs run on Apple Silicon through our own Wine build with DXMT. Nothing here is ready for players yet.
+> Status: Phase 2 (first gaming MVP). The core prototype is complete: the app installs and launches Windows programs, including Direct3D 11, on Apple Silicon through our own Wine build with DXMT. Nothing here is ready for players yet.
 
 ## What this is
 
@@ -26,16 +26,13 @@ An open source macOS application that makes it easier to install, configure, lau
 
 ## Building from source
 
-Requirements: an Apple Silicon Mac with macOS 15 or later, Xcode 16 or later, and [Homebrew](https://brew.sh).
+See [docs/BUILDING.md](docs/BUILDING.md). In short, on an Apple Silicon Mac with macOS 15, Xcode 16 and Homebrew:
 
 ```bash
-make bootstrap   # checks Xcode, installs SwiftLint
-make build       # builds every Swift package
-make test        # runs the tests
-make lint        # checks formatting and style
+make bootstrap && make build && make test && make run
 ```
 
-The Wine runtime is built separately; see [Spikes/wine-build/README.md](Spikes/wine-build/README.md).
+The Wine runtime the app uses is built separately; the guide covers it.
 
 ## Documentation
 
@@ -44,6 +41,7 @@ The Wine runtime is built separately; see [Spikes/wine-build/README.md](Spikes/w
 * Architecture: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 * Security policy and threat model: [SECURITY.md](SECURITY.md)
 * Roadmap: [docs/ROADMAP.md](docs/ROADMAP.md)
+* Building from source: [docs/BUILDING.md](docs/BUILDING.md)
 * Contributing: [CONTRIBUTING.md](CONTRIBUTING.md)
 * Getting started with Claude Code: [docs/GETTING_STARTED_WITH_CLAUDE_CODE.md](docs/GETTING_STARTED_WITH_CLAUDE_CODE.md)
 

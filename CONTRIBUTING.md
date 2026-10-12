@@ -17,7 +17,7 @@ Thank you for helping. This project succeeds through careful, reproducible work,
 
 ## Development setup
 
-See "Building from source" in `README.md`. Run `make build`, `make test` and `make lint` before opening a pull request; CI runs the same commands.
+See `docs/BUILDING.md`. Run `make build`, `make test` and `make lint` before opening a pull request; CI runs the same commands.
 
 ## Pull requests
 

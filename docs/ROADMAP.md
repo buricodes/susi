@@ -35,9 +35,23 @@ Planning estimates, not deadlines. Each phase ends with a gate. Do not start a p
 * [x] P1.8 `LaunchKit`: launch pipeline, supervisor, stop and cleanup (FR-LCH-01 to 06).
 * [x] P1.9 App shell: Library, Add Game (existing executable), Game Details, Diagnostics basics, Settings (FR-APP-01 to 06).
 * [x] P1.10 Installer flow for a fixture installer (FR-INS-01 to 05).
-* [ ] P1.11 Build from source documentation.
+* [x] P1.11 Build from source documentation.
 
 **Gate:** MVP acceptance criteria 1 to 7 in `PRD.md` section 10 are met with fixture executables.
+
+**Gate result (2026-10-12): passed.**
+
+| Criterion | Evidence |
+|---|---|
+| 1. Build from documented instructions | `docs/BUILDING.md`; `make clean` then `make build`, `make test` and `make lint` all pass (56 seconds on an M5). Not yet repeated on a second Mac or in GitHub CI |
+| 2. Runs on a supported Apple Silicon Mac | `build/Susi.app` used by the maintainer on an M5 with macOS 26.5.1 |
+| 3. User can configure a test application | The maintainer added `d3d11-triangle.exe` through Add Game; the installer flow is covered by `RealInstallTests` |
+| 4. Launches it through its runtime | Triangle shown and closed with exit code 0 through the app (launch records 2026-10-12 17:50 and 18:05 UTC), plus `RealLaunchTests` |
+| 5. Records diagnostic information | Per launch `stdout.log`, `stderr.log` and `launch.json`, redacted; Diagnostics screen |
+| 6. Configuration survives restarts | Library, launch options, search folders and preferred runtime reload after restart (`AppModelTests`; the maintainer's library survived app restarts) |
+| 7. Nothing proprietary or paid required | Wine (LGPL), DXMT v0.80 (MIT), FreeType, MinGW w64, Homebrew, Xcode |
+
+The test executable exercises the Direct3D 11 graphics path, so the graphics milestone in PRD section 10 is also reached with fixtures. Real games are Phase 2.
 
 ---
 

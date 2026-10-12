@@ -8,7 +8,7 @@ We are building an open source, native macOS application (Swift and SwiftUI) tha
 
 ## Current phase
 
-**Phase 1: Core prototype.** Phase 0 gate passed on 2026-10-12 (`docs/FEASIBILITY.md` section 7). See `docs/ROADMAP.md`.
+**Phase 2: First gaming MVP.** Phase 0 and Phase 1 gates passed on 2026-10-12 (`docs/FEASIBILITY.md` section 7, `docs/ROADMAP.md` Phase 1 gate result). See `docs/ROADMAP.md`.
 
 Do not build features that belong to a later phase. When a phase gate passes, the maintainer updates this line.
 
@@ -27,6 +27,7 @@ Do not build features that belong to a later phase. When a phase gate passes, th
 | Licences and third party components | `docs/LICENSING.md`, `THIRD_PARTY.md` |
 | Architectural decisions | `docs/adr/` |
 | Terminology | `docs/GLOSSARY.md` |
+| Building from source | `docs/BUILDING.md` |
 
 If documents disagree, `SECURITY.md` wins, then `docs/PRD.md`, then accepted ADRs, then everything else. Flag the conflict to the maintainer.
 
