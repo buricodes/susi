@@ -34,7 +34,7 @@ Patterns that fail to compile make `Redactor.init` throw rather than silently dr
 
 * **Line by line writing.** Process output arrives in chunks of any size, so a token can be split across two chunks. `RedactedLogWriter` buffers until a newline and redacts whole lines; the last unfinished line is written by `finish()`.
 * **Non UTF-8 output.** Windows programs can print bytes that are not valid UTF-8. Such lines are read as ISO Latin 1, which accepts every byte, so nothing is lost or crashes.
-* **Safe folder names.** A game ID becomes a folder name, so `LaunchLogDirectory` rejects empty names, `.`, `..`, slashes, backslashes, colons and control characters. That keeps every log inside the chosen root (`SECURITY.md` section 2.8).
+* **Safe folder names.** A game ID becomes a folder name, so `LaunchLogDirectory` only accepts it through `CoreModels.SafePathComponent`, which rejects empty names, `.`, `..`, slashes, backslashes, colons and control characters. That keeps every log inside the chosen root (`SECURITY.md` section 2.8).
 * **No overwriting.** Each launch gets a new folder named to the millisecond; if it already exists, creation fails instead of mixing two launches' logs.
 
 ## Tests

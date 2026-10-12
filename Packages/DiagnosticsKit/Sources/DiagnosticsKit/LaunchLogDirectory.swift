@@ -13,8 +13,10 @@ public struct LaunchLogDirectory: Sendable, Equatable {
     }
 
     public static func create(in root: URL, for game: GameID, at date: Date) throws -> LaunchLogDirectory {
-        let gameFolder = try safeComponent(game.rawValue)
-        let gameDirectory = root.appending(path: gameFolder, directoryHint: .isDirectory)
+        guard let gameFolder = SafePathComponent(game.rawValue) else {
+            throw DiagnosticsError.unsafeDirectoryName(game.rawValue)
+        }
+        let gameDirectory = root.appending(path: gameFolder.value, directoryHint: .isDirectory)
         let launchDirectory = gameDirectory.appending(path: timestamp(date), directoryHint: .isDirectory)
         do {
             try FileManager.default.createDirectory(at: gameDirectory, withIntermediateDirectories: true)
@@ -23,14 +25,6 @@ public struct LaunchLogDirectory: Sendable, Equatable {
             throw DiagnosticsError.logDirectoryUnavailable(path: launchDirectory.path, reason: "\(error)")
         }
         return LaunchLogDirectory(url: launchDirectory)
-    }
-
-    static func safeComponent(_ name: String) throws -> String {
-        let forbidden = CharacterSet(charactersIn: "/\\:").union(.controlCharacters).union(.newlines)
-        guard !name.isEmpty, name != ".", name != "..", name.rangeOfCharacter(from: forbidden) == nil else {
-            throw DiagnosticsError.unsafeDirectoryName(name)
-        }
-        return name
     }
 
     static func timestamp(_ date: Date) -> String {
