@@ -72,6 +72,15 @@ struct WineRuntimeTests {
         #expect(runner.commands.first?.environment["WINEDLLOVERRIDES"] == "mscoree,mshtml=")
     }
 
+    @Test func stopsEveryWineProcessInAPrefix() async throws {
+        let runner = FakeProcessRunner.healthyWine()
+        let runtime = WineRuntime(installation: fixture.installation, runner: runner)
+        try await runtime.terminateProcesses(in: URL(filePath: "/Prefixes/example"))
+        #expect(runner.commands.map(\.arguments) == [["-k"]])
+        #expect(runner.commands.first?.executable == fixture.installation.appending(path: "bin/wineserver"))
+        #expect(runner.commands.first?.environment == ["WINEPREFIX": "/Prefixes/example"])
+    }
+
     @Test func reportsFailedPrefixInitialisation() async {
         let runner = FakeProcessRunner { _ in ProcessResult(exitCode: 1, standardError: "boom") }
         let runtime = WineRuntime(installation: fixture.installation, runner: runner)

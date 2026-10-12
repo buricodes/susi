@@ -48,6 +48,16 @@ public struct WineRuntime: CompatibilityRuntime {
         try await runSuccessfully(ProcessCommand(executable: wineserver, arguments: ["-w"], environment: environment))
     }
 
+    public func terminateProcesses(in prefix: URL) async throws {
+        let command = ProcessCommand(
+            executable: wineserver, arguments: ["-k"], environment: ["WINEPREFIX": prefix.path])
+        let result = try await runner.run(command, timeout: Self.versionTimeout)
+        guard result.exitCode == 0 || result.standardError.isEmpty else {
+            throw RuntimeError.failed(
+                path: wineserver.path, exitCode: result.exitCode, standardError: result.standardError)
+        }
+    }
+
     private func inspect() async throws -> RuntimeInfo {
         for file in [wine, wineserver] where !FileManager.default.isExecutableFile(atPath: file.path) {
             throw RuntimeError.missingFiles(path: file.path)

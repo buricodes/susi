@@ -28,6 +28,8 @@ final class FakeRuntime: CompatibilityRuntime {
         ProcessCommand(executable: installation, arguments: [program.executable.path])
     }
 
+    func terminateProcesses(in prefix: URL) async throws {}
+
     func initialisePrefix(at prefix: URL) async throws {
         initialised.withLock { $0.append(prefix) }
         if fails {

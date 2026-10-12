@@ -31,6 +31,7 @@ Finds Wine installations, checks they work and builds the commands that run Wind
 ## Commands
 
 * **Launching:** `makeCommand(running:prefix:)` returns `wine <executable> <arguments…>` with `WINEPREFIX` set. `WINEPREFIX` always wins over the program's own environment, so nothing can point a game at another game's prefix.
+* **Stopping:** `terminateProcesses(in:)` runs `wineserver -k` for that prefix, ending every Wine process in it, including stuck ones and anything the game started.
 * **New prefixes:** `initialisePrefix(at:)` runs `wine wineboot --init`, then `wineserver -w` to wait until Wine has finished, with Wine's optional .NET and browser installers switched off (`WINEDLLOVERRIDES=mscoree,mshtml=`).
 
 ## Process runner details
