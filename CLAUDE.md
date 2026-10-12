@@ -48,7 +48,7 @@ If documents disagree, `SECURITY.md` wins, then `docs/PRD.md`, then accepted ADR
 * Language: Swift 6 with strict concurrency checking enabled.
 * UI: SwiftUI, with AppKit only where SwiftUI cannot do the job.
 * Minimum OS: macOS 14 Sonoma on Apple Silicon (to be confirmed in Phase 0, see ADR backlog).
-* Modules: Swift Package Manager local packages, with a thin Xcode app target.
+* Modules: Swift Package Manager local packages, with a thin `App` package as the entry point (ADR 0009).
 * Tests: Swift Testing for new tests, XCTest where needed.
 * Formatting and linting: `swift-format` and SwiftLint.
 * Storage: JSON for shareable profiles, SQLite later if indexed data is needed (decision via ADR).
@@ -62,7 +62,7 @@ If documents disagree, `SECURITY.md` wins, then `docs/PRD.md`, then accepted ADR
 ├── SECURITY.md
 ├── CONTRIBUTING.md
 ├── THIRD_PARTY.md
-├── App/                     # Xcode app target (SwiftUI entry point, assets)
+├── App/                     # App package: SwiftUI entry point and Info.plist (ADR 0009)
 ├── Packages/
 │   ├── CoreModels/          # Shared value types, IDs, errors
 │   ├── RuntimeKit/          # Runtime detection and adapters
@@ -87,12 +87,14 @@ Keep this section accurate whenever the `Makefile` changes.
 | Command | What it does |
 |---|---|
 | `make bootstrap` | Checks Xcode and swift-format (bundled with Xcode), installs SwiftLint with Homebrew if missing |
-| `make build` | Builds every package in `Packages/` |
+| `make build` | Builds every package in `Packages/` and the `App` package |
 | `make test` | Runs every package's tests |
 | `make lint` | `swift format lint --strict` and `swiftlint lint --strict`; any warning fails |
 | `make format` | Rewrites Swift files with swift-format |
 | `make fixtures` | Builds the Windows test programs (needs MinGW w64) |
 | `make spike-wine WINE=<path> LABEL=<label>` | Runs the fixtures in a Wine build (`Spikes/runtime-evaluation/`) |
+| `make app` | Builds `build/Susi.app` (ADR 0009) |
+| `make run` | Builds and opens the app |
 | `make clean` | Removes build output |
 
 The Wine runtime build lives in `Spikes/wine-build/` until it moves to `Scripts/` (ADR 0005).

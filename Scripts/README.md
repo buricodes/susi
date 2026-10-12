@@ -37,3 +37,13 @@ Scripts/build-fixtures.sh
   * `-static-libgcc`: the programs need no MinGW DLLs at run time.
   * `-Wl,--no-insert-timestamp`: leaves the build time out of the executable, so the same source and toolchain always give the same hash.
 * `console-hello` is built without the shared window code, so it depends on as little as possible.
+
+## `build-app.sh` (roadmap item P1.9)
+
+Builds the app in release mode and assembles `build/Susi.app` from the `App` package (ADR 0009): the binary goes in `Contents/MacOS`, `App/Info.plist` in `Contents`, and the bundle is signed ad hoc (`codesign --sign -`) so macOS will run it locally. Developer ID signing and notarisation come later (Phase 4).
+
+```bash
+make app   # build build/Susi.app
+make run   # build it and open it
+```
+

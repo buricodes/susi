@@ -1,0 +1,72 @@
+import AppKit
+import CoreModels
+import SwiftUI
+
+struct GameDetailView: View {
+    @Environment(AppModel.self) private var model
+    let game: GameID
+    @State private var arguments = ""
+    @State private var removal: AppModel.PendingRemoval?
+
+    var body: some View {
+        if let entry = model.entries.first(where: { $0.id == game }) {
+            Form {
+                Section {
+                    LabeledContent("Status") { StatusLabel(activity: model.activity(of: game)) }
+                    if case .failed(let message, let suggestions) = model.activity(of: game) {
+                        Text(message)
+                        ForEach(suggestions, id: \.self) { Label($0, systemImage: "lightbulb") }
+                    }
+                    PlayStopButton(game: game)
+                }
+                Section("Game") {
+                    LabeledContent("Program", value: entry.executable.path)
+                    TextField("Launch options", text: $arguments, prompt: Text("for example -windowed"))
+                        .onSubmit {
+                            model.updateArguments(of: game, to: arguments.split(separator: " ").map(String.init))
+                        }
+                }
+                Section {
+                    if let logs = model.lastLaunches[game]?.logs {
+                        Button("Show Logs in Finder") { NSWorkspace.shared.activateFileViewerSelecting([logs]) }
+                    }
+                    Button("Remove from Library…", role: .destructive) {
+                        Task { removal = await model.prepareRemoval(of: game) }
+                    }
+                    .disabled(model.activity(of: game).isActive)
+                }
+            }
+            .formStyle(.grouped)
+            .navigationTitle(entry.displayName)
+            .onAppear { arguments = entry.arguments.joined(separator: " ") }
+            .confirmationDialog(
+                "Remove \(entry.displayName)?", isPresented: .constant(removal != nil), presenting: removal
+            ) { pending in
+                Button("Remove from Library") { confirm(pending, deletingPrefix: false) }
+                if pending.prefixDeletion != nil {
+                    Button("Remove and Delete Its Windows Environment", role: .destructive) {
+                        confirm(pending, deletingPrefix: true)
+                    }
+                }
+                Button("Cancel", role: .cancel) { removal = nil }
+            } message: { pending in
+                Text(removalMessage(for: pending))
+            }
+        } else {
+            ContentUnavailableView("Game not found", systemImage: "questionmark")
+        }
+    }
+
+    private func removalMessage(for pending: AppModel.PendingRemoval) -> String {
+        guard let deletion = pending.prefixDeletion else {
+            return "The game's files are not touched."
+        }
+        return "Deleting the Windows environment removes \(deletion.folder.path) and any saves stored there. "
+            + "This cannot be undone."
+    }
+
+    private func confirm(_ pending: AppModel.PendingRemoval, deletingPrefix: Bool) {
+        removal = nil
+        Task { await model.confirmRemoval(pending, deletingPrefix: deletingPrefix) }
+    }
+}

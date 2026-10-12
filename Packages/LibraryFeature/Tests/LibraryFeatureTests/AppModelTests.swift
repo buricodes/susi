@@ -1,0 +1,96 @@
+import CoreModels
+import Foundation
+import Testing
+
+@testable import LibraryFeature
+
+@MainActor
+struct AppModelTests {
+    private let root: URL
+    private let environment: AppEnvironment
+
+    init() {
+        root = FileManager.default.temporaryDirectory.appending(path: "LibraryFeatureTests-\(UUID().uuidString)")
+        environment = AppEnvironment(
+            supportFolder: root.appending(path: "Support"), homeFolder: root.appending(path: "Home"),
+            userName: "testuser")
+    }
+
+    @Test func addsGamesAndRemembersThemAfterRestart() async {
+        let model = AppModel(environment: environment)
+        await model.load()
+        let entry = model.addGame(executable: URL(filePath: "/Games/Example/Game.exe"), displayName: "Example Game")
+        #expect(entry?.id == GameID("example-game"))
+        #expect(entry?.gameFolder.path == "/Games/Example")
+
+        let restarted = AppModel(environment: environment)
+        await restarted.load()
+        #expect(restarted.entries == model.entries)
+    }
+
+    @Test func refusesGamesWithInvalidNames() async {
+        let model = AppModel(environment: environment)
+        await model.load()
+        #expect(model.addGame(executable: URL(filePath: "/Games/Game.exe"), displayName: "Bad\u{0007}Name") == nil)
+        #expect(model.entries.isEmpty)
+        #expect(model.problem != nil)
+    }
+
+    @Test func remembersLaunchOptions() async {
+        let model = AppModel(environment: environment)
+        await model.load()
+        let entry = model.addGame(executable: URL(filePath: "/Games/Game.exe"), displayName: "Example")
+        model.updateArguments(of: entry?.id ?? GameID(""), to: ["-windowed"])
+        let restarted = AppModel(environment: environment)
+        await restarted.load()
+        #expect(restarted.entries.first?.arguments == ["-windowed"])
+    }
+
+    @Test func removesGamesWithoutAPrefix() async throws {
+        let model = AppModel(environment: environment)
+        await model.load()
+        let entry = try #require(model.addGame(executable: URL(filePath: "/Games/Game.exe"), displayName: "Example"))
+        let removal = try #require(await model.prepareRemoval(of: entry.id))
+        #expect(removal.prefixDeletion == nil)
+        await model.confirmRemoval(removal, deletingPrefix: false)
+        #expect(model.entries.isEmpty)
+    }
+
+    @Test func remembersRuntimeSearchFolders() async {
+        let model = AppModel(environment: environment)
+        await model.load()
+        await model.setRuntimeSearchFolders([URL(filePath: "/Custom/Wine")])
+        let restarted = AppModel(environment: environment)
+        await restarted.load()
+        #expect(restarted.settings.runtimeSearchFolders == [URL(filePath: "/Custom/Wine")])
+    }
+
+    @Test func remembersThePreferredRuntime() async {
+        let model = AppModel(environment: environment)
+        await model.load()
+        model.preferRuntime(URL(filePath: "/Wine/own-build"))
+        let restarted = AppModel(environment: environment)
+        await restarted.load()
+        #expect(restarted.settings.preferredRuntime == URL(filePath: "/Wine/own-build"))
+    }
+
+    @Test func startsWithDefaultSearchFolders() async {
+        let model = AppModel(environment: environment)
+        await model.load()
+        #expect(model.settings.runtimeSearchFolders.contains(root.appending(path: "Home/Wine")))
+    }
+
+    @Test func reportsAMissingRuntimeWhenPlaying() async throws {
+        let model = AppModel(environment: environment)
+        await model.load()
+        let entry = try #require(model.addGame(executable: URL(filePath: "/Games/Game.exe"), displayName: "Example"))
+        model.play(entry.id)
+        for _ in 0..<100 where model.activity(of: entry.id) == .preparing {
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        guard case .failed = model.activity(of: entry.id) else {
+            Issue.record("Expected a failure, got \(model.activity(of: entry.id))")
+            return
+        }
+    }
+}

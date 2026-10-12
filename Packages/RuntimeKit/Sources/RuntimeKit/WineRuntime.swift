@@ -6,7 +6,9 @@ public struct WineRuntime: CompatibilityRuntime {
     static let prefixTimeout = Duration.seconds(300)
     static let prefixEnvironment = ["WINEDLLOVERRIDES": "mscoree,mshtml="]
 
-    public let id = RuntimeID("wine")
+    public static let runtimeID = RuntimeID("wine")
+
+    public let id = runtimeID
     public let installation: URL
     private let runner: any ProcessRunner
 

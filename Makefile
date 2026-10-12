@@ -4,7 +4,7 @@ SHELL := /bin/bash
 PACKAGES := $(patsubst %/Package.swift,%,$(wildcard Packages/*/Package.swift))
 SWIFT_DIRECTORIES := $(wildcard Packages App)
 
-.PHONY: bootstrap build test lint format fixtures spike-wine clean
+.PHONY: bootstrap build test lint format app run fixtures spike-wine clean
 
 bootstrap:
 	xcode-select -p >/dev/null || { echo "Install Xcode first."; exit 1; }
@@ -13,6 +13,7 @@ bootstrap:
 
 build:
 	for package in $(PACKAGES); do swift build --package-path "$$package"; done
+	swift build --package-path App
 
 test:
 	for package in $(PACKAGES); do swift test --package-path "$$package"; done
@@ -24,6 +25,12 @@ lint:
 format:
 	swift format format --in-place --recursive --parallel $(SWIFT_DIRECTORIES)
 
+app:
+	Scripts/build-app.sh
+
+run: app
+	open build/Susi.app
+
 fixtures:
 	Scripts/build-fixtures.sh
 
@@ -33,4 +40,5 @@ spike-wine:
 
 clean:
 	for package in $(PACKAGES); do rm -rf "$$package/.build"; done
+	rm -rf App/.build build
 	rm -rf TestFixtures/WindowsPrograms/build

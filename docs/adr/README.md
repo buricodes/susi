@@ -10,10 +10,11 @@
 | 0006 | Minimum macOS version: macOS 15 Sequoia on Apple Silicon | Accepted |
 | 0007 | Project licence: Apache 2.0 | Accepted |
 | 0008 | First graphics path: DXMT for Direct3D 10 and 11 | Accepted |
+| 0009 | The app is a Swift package, packaged by a script | Accepted |
+| 0010 | No App Sandbox | Proposed |
 
 ## Backlog (to be decided in Phase 0)
 
-* App Sandbox and Hardened Runtime exceptions
 * Storage: JSON only or JSON plus SQLite
 
 Copy `0000-template.md` to create a new ADR with the next number.

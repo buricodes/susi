@@ -1,0 +1,36 @@
+import CoreModels
+import Foundation
+import PersistenceKit
+
+public struct LibraryEntry: Codable, Sendable, Equatable, Identifiable {
+    public let id: GameID
+    public var displayName: String
+    public let gameFolder: URL
+    public let executableName: String
+    public var arguments: [String]
+
+    public var executable: URL {
+        gameFolder.appending(path: executableName)
+    }
+}
+
+struct LibraryDocument: VersionedDocument, Equatable {
+    static let schemaVersion = 1
+    static let name = "library"
+
+    var entries: [LibraryEntry]
+}
+
+public struct AppSettings: VersionedDocument, Equatable {
+    public static let schemaVersion = 1
+    static let name = "settings"
+
+    public var runtimeSearchFolders: [URL]
+    public var preferredRuntime: URL?
+
+    static func defaults(for environment: AppEnvironment) -> AppSettings {
+        AppSettings(
+            runtimeSearchFolders: [environment.runtimesFolder, environment.homeFolder.appending(path: "Wine")],
+            preferredRuntime: nil)
+    }
+}
