@@ -53,6 +53,7 @@ Phase 0 answers questions; it does not build product.
 | Wine built from CodeWeavers' published CrossOver sources | Source is published under LGPL; check build effort and patches relevant to macOS gaming |
 | Apple Game Porting Toolkit / D3DMetal | Check current licence terms carefully; likely cannot be redistributed by us; may be usable as a user installed component |
 | DXVK with MoltenVK | Check macOS support status and feature limitations of Vulkan over Metal |
+| DXMT (Direct3D 10 and 11 to Metal) | Added 2026-10-12 after the prior art survey (`docs/FEASIBILITY.md` section 5). MIT up to v0.80, LGPL 2.1 after; check which Wine builds it works with |
 
 ### 3.3 Prior art to study (check current status and licences first)
 

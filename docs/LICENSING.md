@@ -17,6 +17,7 @@ The table below lists what to check, not final conclusions. Verify each against 
 | Wine | LGPL 2.1 or later | If we ship Wine builds, we must provide corresponding source and our modifications |
 | CrossOver's published Wine source | LGPL (as published by CodeWeavers) | Same as Wine; check which parts are published and which are not |
 | DXVK | zlib | Notice requirements; macOS support status |
+| DXMT | MIT up to v0.80, LGPL 2.1 for later releases | Which version we use decides MIT notice only or LGPL source obligations |
 | VKD3D Proton | LGPL 2.1 | Source obligations if shipped |
 | MoltenVK | Apache 2.0 | Notice requirements |
 | Apple Game Porting Toolkit / D3DMetal | Apple proprietary licence | Almost certainly not redistributable by us; can users install it separately and can we integrate with it on Apple's terms? |
