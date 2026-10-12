@@ -1,8 +1,8 @@
 # ADR 0006: Minimum macOS version: macOS 15 Sequoia on Apple Silicon
 
-* **Status:** Proposed
+* **Status:** Accepted
 * **Date:** 2026 10 12
-* **Deciders:** maintainer
+* **Deciders:** maintainer (accepted the recommendations on 2026 10 12)
 * **Related requirements:** OQ-04, NFR compatibility requirements in `docs/PRD.md`
 
 ## Context

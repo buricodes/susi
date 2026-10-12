@@ -1,8 +1,8 @@
 # ADR 0007: Project licence
 
-* **Status:** Proposed (the maintainer chooses)
+* **Status:** Accepted
 * **Date:** 2026 10 12
-* **Deciders:** maintainer
+* **Deciders:** maintainer (accepted the recommendations on 2026 10 12)
 * **Related requirements:** OQ-02, `docs/LICENSING.md` section 4
 
 ## Context
@@ -21,11 +21,11 @@
 
 ## Decision
 
-Recommended: **Apache 2.0**. It lets anyone learn from and reuse the code, protects contributors with a patent grant, works with every component we plan to ship, and suits a project meant to be showcased and contributed to.
+**Apache 2.0**. It lets anyone learn from and reuse the code, protects contributors with a patent grant, works with every component we plan to ship, and suits a project meant to be showcased and contributed to.
 
-Choose GPL 3.0 instead if keeping every derivative open source matters more than the widest reuse.
+GPL 3.0 was the alternative, if keeping every derivative open source had mattered more than the widest reuse.
 
-The maintainer makes the final choice. Add a `LICENSE` file only after this ADR is accepted.
+The maintainer accepted Apache 2.0 on 2026 10 12; `LICENSE` and `NOTICE` were added the same day.
 
 ## Consequences
 

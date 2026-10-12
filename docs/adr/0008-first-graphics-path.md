@@ -1,8 +1,8 @@
 # ADR 0008: First graphics path: DXMT for Direct3D 10 and 11
 
-* **Status:** Proposed
+* **Status:** Accepted
 * **Date:** 2026 10 12
-* **Deciders:** maintainer
+* **Deciders:** maintainer (accepted the recommendations on 2026 10 12)
 * **Related requirements:** PRD graphics requirements, ADR 0003, ADR 0005
 
 ## Context

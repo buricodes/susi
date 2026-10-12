@@ -1,8 +1,8 @@
 # ADR 0005: First runtime route: our own Wine build with a small patch set
 
-* **Status:** Proposed
+* **Status:** Accepted
 * **Date:** 2026 10 12
-* **Deciders:** maintainer
+* **Deciders:** maintainer (accepted the recommendations on 2026 10 12)
 * **Related requirements:** FR-RT-01 to FR-RT-06, OQ-03, ADR 0002, ADR 0003
 
 ## Context

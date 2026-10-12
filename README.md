@@ -36,7 +36,7 @@ An open source macOS application that makes it easier to install, configure, lau
 
 ## Licence
 
-To be decided after the licence review described in [docs/LICENSING.md](docs/LICENSING.md). Third party components are listed in [THIRD_PARTY.md](THIRD_PARTY.md).
+[Apache License 2.0](LICENSE), chosen in [ADR 0007](docs/adr/0007-project-licence.md). Third party components are listed in [THIRD_PARTY.md](THIRD_PARTY.md); some, such as Wine, are under the LGPL, and their source is published as `docs/LICENSING.md` requires.
 
 ## Acknowledgements
 
