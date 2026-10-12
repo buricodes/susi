@@ -24,6 +24,19 @@ An open source macOS application that makes it easier to install, configure, lau
 * Rosetta 2 installed.
 * Legally obtained copies of any games you want to play.
 
+## Building from source
+
+Requirements: an Apple Silicon Mac with macOS 15 or later, Xcode 16 or later, and [Homebrew](https://brew.sh).
+
+```bash
+make bootstrap   # checks Xcode, installs SwiftLint
+make build       # builds every Swift package
+make test        # runs the tests
+make lint        # checks formatting and style
+```
+
+The Wine runtime is built separately; see [Spikes/wine-build/README.md](Spikes/wine-build/README.md).
+
 ## Documentation
 
 * Product requirements: [docs/PRD.md](docs/PRD.md)

@@ -82,15 +82,20 @@ If documents disagree, `SECURITY.md` wins, then `docs/PRD.md`, then accepted ADR
 
 ## Commands
 
-These are created in Phase 1. Update this section as soon as they exist, and keep it accurate.
+Keep this section accurate whenever the `Makefile` changes.
 
-```bash
-make bootstrap     # install tools (swift-format, SwiftLint)
-make build         # build all packages and the app
-make test          # run unit and integration tests
-make lint          # formatting and lint checks
-make spike-wine    # Phase 0: run the runtime feasibility script
-```
+| Command | What it does |
+|---|---|
+| `make bootstrap` | Checks Xcode and swift-format (bundled with Xcode), installs SwiftLint with Homebrew if missing |
+| `make build` | Builds every package in `Packages/` |
+| `make test` | Runs every package's tests |
+| `make lint` | `swift format lint --strict` and `swiftlint lint --strict`; any warning fails |
+| `make format` | Rewrites Swift files with swift-format |
+| `make fixtures` | Builds the Windows test programs (needs MinGW w64) |
+| `make spike-wine WINE=<path> LABEL=<label>` | Runs the fixtures in a Wine build (`Spikes/runtime-evaluation/`) |
+| `make clean` | Removes build output |
+
+The Wine runtime build lives in `Spikes/wine-build/` until it moves to `Scripts/` (ADR 0005).
 
 ## Coding standards
 

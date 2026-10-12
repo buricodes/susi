@@ -25,7 +25,7 @@ Planning estimates, not deadlines. Each phase ends with a gate. Do not start a p
 
 **Goal:** an app that launches a configured Windows executable end to end.
 
-* [ ] P1.1 Package structure, Makefile, lint and format configuration, CI build (FR-DOC-02, NFR-MNT-04).
+* [x] P1.1 Package structure, Makefile, lint and format configuration, CI build (FR-DOC-02, NFR-MNT-04).
 * [ ] P1.2 `CoreModels`: IDs, `UserFacingError`, `CompatibilityStatus`, `FailureCategory`.
 * [ ] P1.3 `DiagnosticsKit`: logger, `Redactor` with tests, per launch log directory (FR-LCH-04, FR-DIAG-01).
 * [ ] P1.4 `PersistenceKit`: atomic JSON store with schema versions (NFR-REL-03).

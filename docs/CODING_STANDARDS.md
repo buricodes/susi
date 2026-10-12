@@ -106,6 +106,8 @@ The maintainer reviews code without comments, so **code files contain no comment
 
 ### 5.6 Formatting
 
+Enforced by `.swift-format` and `.swiftlint.yml`. SwiftLint also has project rules that turn parts of this document into automatic checks: `no_comments` (section 5.4, except the `swift-tools-version` line every `Package.swift` needs), `no_unchecked_sendable` (section 5.1) and `no_shell_process` (`SECURITY.md`).
+
 * `swift-format` and SwiftLint, configured in the repository. Code must pass `make lint` with no new warnings. Do not disable lint rules inline; if a rule is wrong for the project, change the configuration with the maintainer's approval.
 
 ---

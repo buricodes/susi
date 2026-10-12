@@ -32,5 +32,7 @@ Licences checked against each project's own licence file on 2026-10-12 (engineer
 
 | Tool | Version | Licence | Purpose |
 |---|---|---|---|
+| SwiftLint (via Homebrew `swiftlint`) | 0.65.1 | MIT (as reported by Homebrew) | Style and safety checks in `make lint` and CI |
+| swift-format (bundled with Xcode) | 6.3.0 | Apache 2.0 | Formatting checks in `make lint` and CI |
 | GNU Bison (via Homebrew `bison`) | 3.8.2 | GPL 3.0 or later, with an exception for generated parsers (pending review) | Generates Wine's parsers during the Wine build spike |
 | MinGW w64 (via Homebrew `mingw-w64`) | 14.0.0 (Homebrew 14.0.0_3, GCC 16.2.0) | Mixed: ZPL 2.1, GPL 2.0 or later, GPL 3.0 or later, LGPL, GCC Runtime Library Exception 3.1 (as reported by Homebrew; pending review against https://www.mingw-w64.org/) | Cross compiles the Windows test programs in `TestFixtures/WindowsPrograms/`. Parts of its runtime and libgcc are linked into those test programs, which are not shipped |

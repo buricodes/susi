@@ -17,7 +17,7 @@ Thank you for helping. This project succeeds through careful, reproducible work,
 
 ## Development setup
 
-Documented in `README.md` once Phase 1 creates the build system. In short: Apple Silicon Mac, current Xcode, Rosetta 2, then `make bootstrap`, `make build` and `make test`.
+See "Building from source" in `README.md`. Run `make build`, `make test` and `make lint` before opening a pull request; CI runs the same commands.
 
 ## Pull requests
 

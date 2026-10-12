@@ -1,0 +1,36 @@
+SHELL := /bin/bash
+.SHELLFLAGS := -euo pipefail -c
+
+PACKAGES := $(patsubst %/Package.swift,%,$(wildcard Packages/*/Package.swift))
+SWIFT_DIRECTORIES := $(wildcard Packages App)
+
+.PHONY: bootstrap build test lint format fixtures spike-wine clean
+
+bootstrap:
+	xcode-select -p >/dev/null || { echo "Install Xcode first."; exit 1; }
+	swift format --version >/dev/null
+	command -v swiftlint >/dev/null || brew install swiftlint
+
+build:
+	for package in $(PACKAGES); do swift build --package-path "$$package"; done
+
+test:
+	for package in $(PACKAGES); do swift test --package-path "$$package"; done
+
+lint:
+	swift format lint --strict --recursive --parallel $(SWIFT_DIRECTORIES)
+	swiftlint lint --strict --quiet
+
+format:
+	swift format format --in-place --recursive --parallel $(SWIFT_DIRECTORIES)
+
+fixtures:
+	Scripts/build-fixtures.sh
+
+spike-wine:
+	test -n "$(WINE)" -a -n "$(LABEL)" || { echo "Usage: make spike-wine WINE=<path to wine> LABEL=<route label>"; exit 64; }
+	Spikes/runtime-evaluation/run-fixtures.sh "$(WINE)" "$(LABEL)"
+
+clean:
+	for package in $(PACKAGES); do rm -rf "$$package/.build"; done
+	rm -rf TestFixtures/WindowsPrograms/build

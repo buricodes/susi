@@ -13,4 +13,6 @@ Local Swift Package Manager packages, one per module. See `docs/ARCHITECTURE.md`
 | `PersistenceKit` | Local storage |
 | `LibraryFeature` | View models and SwiftUI views per feature |
 
-Created in Phase 1 (roadmap item P1.1). Empty during Phase 0.
+Each package is a separate Swift package with its own `Package.swift`, platform macOS 15 (ADR 0006) and Swift 6 language mode. The `Makefile` finds packages automatically, so a new package needs no Makefile change.
+
+Created so far: none.
