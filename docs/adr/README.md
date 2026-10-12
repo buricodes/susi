@@ -11,7 +11,7 @@
 | 0007 | Project licence: Apache 2.0 | Accepted |
 | 0008 | First graphics path: DXMT for Direct3D 10 and 11 | Accepted |
 | 0009 | The app is a Swift package, packaged by a script | Accepted |
-| 0010 | No App Sandbox | Proposed |
+| 0010 | No App Sandbox | Accepted |
 
 ## Backlog (to be decided in Phase 0)
 

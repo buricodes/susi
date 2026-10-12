@@ -1,8 +1,8 @@
 # ADR 0010: No App Sandbox
 
-* **Status:** Proposed
+* **Status:** Accepted
 * **Date:** 2026 10 12
-* **Deciders:** maintainer
+* **Deciders:** maintainer (accepted 2026 10 12)
 * **Related requirements:** `SECURITY.md` section 2.5, FR-LCH-01, FR-INS-01
 
 ## Context
