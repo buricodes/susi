@@ -89,3 +89,4 @@ Record each run here as well as in `docs/FEASIBILITY.md` section 3.
 | 2026-10-12 | winecx-24.0.7-dxmt-0.80 | wine-9.0 (SikarugirCX 24.0.7) | Sikarugir engine `WS12WineCX24.0.7_7` with DXMT v0.80 | exit 1 | exit 1 | exit 1 | n/a | Engine needs Sikarugir's wrapper libraries; abandoned |
 | 2026-10-12 | own-wine-11.0 | wine-11.0 | Own build, `Spikes/wine-build/build-wine.sh`, no DXMT | passed | exit 0 | exit 13 (no device) | Not watched | Matches the WineHQ build |
 | 2026-10-12 | own-wine-11.0-dxmt-0.80 | wine-11.0 | Own build with patch 0001 and DXMT v0.80 | passed | exit 0 | **exit 0** | Triangle seen, clean | First Direct3D 11 success |
+| 2026-10-12 | own-wine-11.0-dxmt-0.80-clean-build | wine-11.0 | Clean rebuild from scratch with `build-wine.sh` (8 minutes) and `install-dxmt.sh` | passed | exit 0 | exit 0 | Not watched | Scripts reproduce the result |
