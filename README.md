@@ -2,7 +2,7 @@
 
 An open source macOS application that makes it easier to install, configure, launch and troubleshoot selected Windows games on Apple Silicon Macs, by managing existing compatibility technology rather than replacing it.
 
-> Status: Phase 0 (feasibility). Nothing here is ready for players yet.
+> Status: Phase 1 (core prototype). Feasibility proven: Windows console, GUI and Direct3D 11 programs run on Apple Silicon through our own Wine build with DXMT. Nothing here is ready for players yet.
 
 ## What this is
 

@@ -4,7 +4,7 @@ The output of Phase 0. It answers the questions in `docs/APPROACH.md` section 3.
 
 Every claim here must be reproducible. Record exact versions. A reproducible failure is a valid result.
 
-Status: in progress.
+Status: Phase 0 complete, 2026-10-12.
 
 ---
 
@@ -115,14 +115,14 @@ Tested with `Spikes/steam-client/run-steam.sh` on the WineHQ 11.0 build (our own
 | Run | Install | Self update | Login window created | Login window rendered |
 |---|---|---|---|---|
 | Default settings | Silent install succeeded | Two updates: 32 bit client, then 64 bit client (about 570 MB in total); downloads work | Yes: `SP DesktopLoginWindow`, titled "Sign in to", 700 × 440 | **No, black.** Seen by the maintainer (screenshot, 2026-10-12 21:28) |
-| `-cef-disable-gpu -cef-disable-gpu-compositing` | Succeeded | Succeeded | Yes | Unknown, not watched |
+| `-cef-disable-gpu -cef-disable-gpu-compositing` | Succeeded | Succeeded | Yes | **No, black.** First run not watched; repeated and seen by the maintainer |
 
 Findings:
 
 * Steam's built in browser (CEF, Chrome 126) starts with five or six processes. It disables GPU acceleration on its own ("runtime detect"), logs `Requested GLES version (3.0) is greater than max supported (2, 0)` and `Browser requested transparent background, but it is not supported`.
 * The login window is created and shown, but draws black with default settings. Likely areas: software compositing output or the transparent window the login screen asks for. Not yet diagnosed.
 * Steam now updates itself to a 64 bit client, so 32 bit support in Wine is less of a blocker for Steam itself.
-* Next step: repeat the second run while watching; if still black, look at the transparent window request.
+* Disabling the browser's GPU features makes no difference, so the cause is not GPU acceleration. Next lead for Phase 3: the transparent window the login screen requests, which Wine's Mac driver reports it cannot provide.
 
 Phase 3 (Steam integration) stays contingent on getting the login window to render.
 
@@ -194,6 +194,29 @@ Implications for the project licence (input to the licence ADR):
 
 ---
 
-## 7. Conclusions and proposed ADRs (P0.8)
+## 7. Conclusions and decisions (P0.8)
 
-To do once sections 1 to 6 have evidence.
+Answers to the questions in `docs/APPROACH.md` section 3.1, on the maintainer's M5 Mac with macOS 26.5.1:
+
+| Question | Answer |
+|---|---|
+| Which runtime options work, and how are they obtained? | WineHQ's macOS build (unsigned, community built) and our own build of WineHQ source. No current self contained CrossOver based build exists |
+| Console program? GUI program? | **Yes**, reproducibly, on every Wine build tested |
+| Direct3D 11? | **Yes** with our own Wine build plus DXMT (triangle seen twice). Not possible with plain Wine on macOS |
+| Direct3D 12? | Not tested; no open route proven on macOS (D3DMetal only) |
+| Requirements | Rosetta 2, Xcode, MinGW w64 and Bison to build. Runtime requires Rosetta 2, which Apple reduces from macOS 28 (2027) |
+| Licences | Section 6: everything we would ship is redistributable; D3DMetal is not |
+| Steam client login screen? | Installs, updates and opens its login window, but the window draws black: **not usable yet** |
+| Prior art | Section 5 |
+
+Phase 0 gate (`docs/ROADMAP.md`):
+
+* At least one runtime route runs the console and GUI fixtures reproducibly on target hardware: **met**.
+* Licence implications documented: **met** (section 6, `THIRD_PARTY.md`).
+* ADRs accepted: **met**. ADR 0005 (runtime), 0006 (minimum macOS 15), 0007 (Apache 2.0) and 0008 (DXMT graphics), all accepted on 2026-10-12.
+
+Carried into later phases:
+
+* Phase 1: harden the Wine build (fix the patch 0001 leak, add GnuTLS and Vulkan, move from `Spikes/` to `Scripts/` with CI). Add `dxmt` to the profile schema's `graphics.backend` values (needs approval).
+* Before relying on ADR 0006: test on a macOS 15 machine and an older chip.
+* Phase 3: Steam is blocked on the black login window.

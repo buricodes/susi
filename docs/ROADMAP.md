@@ -11,11 +11,11 @@ Planning estimates, not deadlines. Each phase ends with a gate. Do not start a p
 * [x] P0.1 Set up development environment: Xcode, command line tools, Rosetta 2, Homebrew (optional). Record versions in `docs/FEASIBILITY.md`.
 * [x] P0.2 Create the repository skeleton (this documentation set, `.gitignore`, empty `Spikes/`).
 * [x] P0.3 Build three fixture executables from source: console hello, GUI window, DirectX 11 triangle. Document toolchain (for example MinGW cross compilation) in `TestFixtures/README.md`.
-* [ ] P0.4 Spike each candidate runtime route from `APPROACH.md` 3.2. Run each fixture. Record results.
-* [ ] P0.5 Spike: does the Windows Steam client start and show its login screen in the best runtime? (Do not log in during automated runs.)
+* [x] P0.4 Spike each candidate runtime route from `APPROACH.md` 3.2. Run each fixture. Record results.
+* [x] P0.5 Spike: does the Windows Steam client start and show its login screen in the best runtime? (Do not log in during automated runs.)
 * [x] P0.6 Survey prior art (status, licence, approach) and summarise.
 * [x] P0.7 Licence review of every candidate component. Fill in `THIRD_PARTY.md`.
-* [ ] P0.8 Write `docs/FEASIBILITY.md` and draft ADRs: first runtime, minimum macOS, project licence, first graphics path.
+* [x] P0.8 Write `docs/FEASIBILITY.md` and draft ADRs: first runtime, minimum macOS, project licence, first graphics path.
 
 **Gate:** at least one runtime route runs the console and GUI fixtures reproducibly on target hardware; licence implications are documented; ADRs accepted.
 

@@ -8,7 +8,7 @@ We are building an open source, native macOS application (Swift and SwiftUI) tha
 
 ## Current phase
 
-**Phase 0: Feasibility.** See `docs/ROADMAP.md`.
+**Phase 1: Core prototype.** Phase 0 gate passed on 2026-10-12 (`docs/FEASIBILITY.md` section 7). See `docs/ROADMAP.md`.
 
 Do not build features that belong to a later phase. When a phase gate passes, the maintainer updates this line.
 
