@@ -41,7 +41,11 @@ final class FakeRuntime: CompatibilityRuntime {
             workingDirectory: program.workingDirectory)
     }
 
-    func initialisePrefix(at prefix: URL) async throws {}
+    func initialisePrefix(at prefix: URL) async throws {
+        let commonFiles = prefix.appending(path: "drive_c/Program Files/Common Files")
+        try FileManager.default.createDirectory(at: commonFiles, withIntermediateDirectories: true)
+        try Data().write(to: commonFiles.appending(path: "builtin-tool.exe"))
+    }
 
     func prefixNeedsUpdate(_ prefix: URL) -> Bool {
         needsUpdate
@@ -70,11 +74,14 @@ final class FakeLauncher: ProcessLauncher {
 
     private let behaviour: Behaviour
     private let output: String
+    private let onLaunch: @Sendable (ProcessCommand) -> Void
     private let launched = Mutex<[ProcessCommand]>([])
 
-    init(_ behaviour: Behaviour, output: String = "") {
+    init(_ behaviour: Behaviour, output: String = "", onLaunch: @escaping @Sendable (ProcessCommand) -> Void = { _ in })
+    {
         self.behaviour = behaviour
         self.output = output
+        self.onLaunch = onLaunch
     }
 
     var commands: [ProcessCommand] {
@@ -85,6 +92,7 @@ final class FakeLauncher: ProcessLauncher {
         -> any RunningProcess
     {
         launched.withLock { $0.append(command) }
+        onLaunch(command)
         let output = output
         let writing = Task { _ = try? await standardOutput.append(Data(output.utf8)) }
         return FakeRunningProcess(behaviour: behaviour, writing: writing)

@@ -1,0 +1,26 @@
+import Foundation
+
+enum InstalledProgramFinder {
+    static let searchFolders = ["drive_c/Program Files", "drive_c/Program Files (x86)"]
+    static let helperPrefixes = ["unins", "uninst", "setup", "install", "vcredist", "vc_redist", "dxsetup", "dotnet"]
+
+    static func programs(in wineprefix: URL) -> Set<URL> {
+        Set(searchFolders.flatMap { executables(under: wineprefix.appending(path: $0)) }.map(\.standardizedFileURL))
+    }
+
+    static func candidates(in wineprefix: URL, excluding existing: Set<URL>) -> [URL] {
+        programs(in: wineprefix).subtracting(existing)
+            .filter(isGameProgram)
+            .sorted { ($0.pathComponents.count, $0.path) < ($1.pathComponents.count, $1.path) }
+    }
+
+    private static func executables(under folder: URL) -> [URL] {
+        let enumerator = FileManager.default.enumerator(at: folder, includingPropertiesForKeys: nil)
+        return (enumerator?.allObjects as? [URL] ?? []).filter { $0.pathExtension.lowercased() == "exe" }
+    }
+
+    private static func isGameProgram(_ url: URL) -> Bool {
+        let name = url.lastPathComponent.lowercased()
+        return !helperPrefixes.contains { name.hasPrefix($0) }
+    }
+}

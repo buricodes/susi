@@ -15,9 +15,7 @@ public actor LaunchSupervisor {
 
     private let runtime: any CompatibilityRuntime
     private let prefixes: PrefixManager
-    private let logsRoot: URL
-    private let redactor: any Redacting
-    private let launcher: any ProcessLauncher
+    private let starter: ProcessStarter
     private let startupPeriod: Duration
     private let now: @Sendable () -> Date
     private var sessions: [GameID: Session] = [:]
@@ -34,9 +32,7 @@ public actor LaunchSupervisor {
     ) {
         self.runtime = runtime
         self.prefixes = prefixes
-        self.logsRoot = logsRoot
-        self.redactor = redactor
-        self.launcher = launcher
+        self.starter = ProcessStarter(logsRoot: logsRoot, redactor: redactor, launcher: launcher)
         self.startupPeriod = startupPeriod
         self.now = now
     }
@@ -69,20 +65,15 @@ public actor LaunchSupervisor {
         let prefix = try await preparePrefix(for: game, runtimeVersion: info.version, onPhase: onPhase)
         await onPhase(.startingGame)
         let command = runtime.makeCommand(running: program, prefix: prefix.wineprefix)
-        let logs = try LaunchLogDirectory.create(in: logsRoot, for: game, at: now())
+        let logged = try starter.start(command, for: game, at: now())
         let record = makeRecord(request, command: command, runtimeVersion: info.version)
-        let store = JSONDocumentStore(directory: logs.url)
+        let store = JSONDocumentStore(directory: logged.logs.url)
         try store.save(record, named: LaunchRecord.documentName)
-        let output = try RedactedLogWriter(creating: logs.standardOutput, redactor: redactor)
-        let errors = try RedactedLogWriter(creating: logs.standardError, redactor: redactor)
-        let process = try launcher.launch(command, standardOutput: output, standardError: errors)
         try await prefixes.recordUse(of: game, runtimeVersion: info.version)
         inStartup.insert(game)
-        let completion = Task {
-            await self.finish(game, process: process, writers: [output, errors], record: record, store: store)
-        }
-        sessions[game] = Session(prefix: prefix.wineprefix, process: process, completion: completion)
-        return await startupResult(of: game, logs: logs.url)
+        let completion = Task { await self.finish(game, logged: logged, record: record, store: store) }
+        sessions[game] = Session(prefix: prefix.wineprefix, process: logged.process, completion: completion)
+        return await startupResult(of: game, logs: logged.logs.url)
     }
 
     public func stop(_ game: GameID) async throws -> LaunchOutcome {
@@ -119,8 +110,10 @@ public actor LaunchSupervisor {
             gameID: request.gameID, profileID: request.profile.profileID,
             profileVersion: request.profile.document.profileVersion, runtimeID: runtime.id,
             runtimeVersion: runtimeVersion,
-            executable: redactor.redact(command.executable.path), arguments: command.arguments.map(redactor.redact),
-            environment: command.environment.mapValues(redactor.redact), startedAt: now(), endedAt: nil, outcome: nil)
+            executable: starter.redactor.redact(command.executable.path),
+            arguments: command.arguments.map(starter.redactor.redact),
+            environment: command.environment.mapValues(starter.redactor.redact), startedAt: now(), endedAt: nil,
+            outcome: nil)
     }
 
     private func startupResult(of game: GameID, logs: URL) async -> LaunchStart {
@@ -135,14 +128,10 @@ public actor LaunchSupervisor {
         return .finished(outcome, logs: logs)
     }
 
-    private func finish(
-        _ game: GameID, process: any RunningProcess, writers: [RedactedLogWriter], record: LaunchRecord,
-        store: JSONDocumentStore
-    ) async -> LaunchOutcome {
-        let exit = await process.waitForExit()
-        for writer in writers {
-            try? await writer.finish()
-        }
+    private func finish(_ game: GameID, logged: LoggedProcess, record: LaunchRecord, store: JSONDocumentStore) async
+        -> LaunchOutcome
+    {
+        let exit = await logged.waitForExit()
         let outcome = LaunchOutcome(exit, stoppedByUser: stopRequests.remove(game) != nil)
         var finished = record
         finished.endedAt = now()

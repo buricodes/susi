@@ -30,6 +30,8 @@ compile() {
 
 compile console-hello -mconsole \
   "$programs_dir/console-hello/main.c"
+compile fixture-installer -mconsole \
+  "$programs_dir/fixture-installer/main.c"
 compile gui-window -mwindows \
   "$programs_dir/gui-window/main.c" "$common_dir/fixture.c"
 compile d3d11-triangle -mwindows \

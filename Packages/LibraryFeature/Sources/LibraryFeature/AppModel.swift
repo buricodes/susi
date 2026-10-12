@@ -20,19 +20,34 @@ public final class AppModel {
         public let prefixDeletion: PrefixManager.DeletionRequest?
     }
 
-    public private(set) var entries: [LibraryEntry] = []
-    public private(set) var activities: [GameID: GameActivity] = [:]
-    public private(set) var lastLaunches: [GameID: LaunchSummary] = [:]
-    public private(set) var runtimeStatuses: [RuntimeManager.Status] = []
-    public private(set) var settings: AppSettings
-    public private(set) var problem: String?
+    public struct InstallProgress: Sendable, Equatable {
+        public enum Stage: Sendable, Equatable {
+            case settingUp
+            case installing
+            case choosingProgram(candidates: [URL], driveC: URL)
+            case failed(message: String)
+        }
+
+        public let gameID: GameID
+        public let displayName: String
+        public var stage: Stage
+    }
+
+    public internal(set) var entries: [LibraryEntry] = []
+    public internal(set) var installProgress: InstallProgress?
+    public internal(set) var activities: [GameID: GameActivity] = [:]
+    public internal(set) var lastLaunches: [GameID: LaunchSummary] = [:]
+    public internal(set) var runtimeStatuses: [RuntimeManager.Status] = []
+    public internal(set) var settings: AppSettings
+    public internal(set) var problem: String?
     public let host = HostInfo.current()
 
-    private let environment: AppEnvironment
-    private let store: JSONDocumentStore
-    private let prefixes: PrefixManager
-    private var supervisors: [URL: LaunchSupervisor] = [:]
-    private var runningSupervisors: [GameID: LaunchSupervisor] = [:]
+    let environment: AppEnvironment
+    let store: JSONDocumentStore
+    let prefixes: PrefixManager
+    var supervisors: [URL: LaunchSupervisor] = [:]
+    var runningSupervisors: [GameID: LaunchSupervisor] = [:]
+    var activeInstaller: GameInstaller?
 
     public init(environment: AppEnvironment) {
         self.environment = environment
@@ -131,107 +146,11 @@ public final class AppModel {
         saveLibrary()
     }
 
-    public func play(_ game: GameID) {
-        guard let entry = entries.first(where: { $0.id == game }), !activity(of: game).isActive else {
-            return
-        }
-        activities[game] = .preparing
-        Task {
-            await run(entry)
-        }
-    }
-
-    public func stop(_ game: GameID) {
-        guard activity(of: game) == .running, let supervisor = runningSupervisors[game] else {
-            return
-        }
-        activities[game] = .stopping
-        Task {
-            do {
-                _ = try await supervisor.stop(game)
-            } catch {
-                report(error)
-            }
-        }
-    }
-
-    private func run(_ entry: LibraryEntry) async {
-        do {
-            let runtime = try await healthyRuntime()
-            let profile = try UserProfileBuilder.validatedProfile(for: entry, runtimeID: runtime.id)
-            let supervisor = try supervisor(for: runtime)
-            let request = LaunchRequest(gameID: entry.id, profile: profile, gameFolder: entry.gameFolder)
-            let game = entry.id
-            let start = try await supervisor.launch(request) { [weak self] phase in await self?.show(phase, for: game) }
-            switch start {
-            case .finished(let outcome, let logs):
-                finish(entry.id, outcome: outcome, logs: logs)
-            case .running(let logs):
-                runningSupervisors[entry.id] = supervisor
-                defer { runningSupervisors[entry.id] = nil }
-                activities[entry.id] = .running
-                lastLaunches[entry.id] = LaunchSummary(logs: logs, outcome: nil)
-                if let outcome = await supervisor.waitForCompletion(of: entry.id) {
-                    finish(entry.id, outcome: outcome, logs: logs)
-                }
-            }
-        } catch let error as any UserFacingError {
-            activities[entry.id] = .failed(message: error.userMessage, suggestions: error.suggestedActions.map(\.title))
-        } catch {
-            activities[entry.id] = .failed(message: "\(error)", suggestions: [])
-        }
-    }
-
-    private func show(_ phase: LaunchPhase, for game: GameID) {
-        switch phase {
-        case .creatingEnvironment:
-            activities[game] = .settingUpEnvironment
-        case .updatingEnvironment:
-            activities[game] = .updatingEnvironment
-        case .startingGame:
-            activities[game] = .preparing
-        }
-    }
-
-    private func finish(_ game: GameID, outcome: LaunchOutcome, logs: URL) {
-        activities[game] = .finished(outcome)
-        lastLaunches[game] = LaunchSummary(logs: logs, outcome: outcome)
-    }
-
-    private func healthyRuntime() async throws -> WineRuntime {
-        await refreshRuntimes()
-        let isPreferred = { (status: RuntimeManager.Status) in status.installation == self.settings.preferredRuntime }
-        let preferredFirst = runtimeStatuses.filter(isPreferred) + runtimeStatuses.filter { !isPreferred($0) }
-        for status in preferredFirst {
-            if case .healthy = status.health {
-                return WineRuntime(installation: status.installation)
-            }
-        }
-        if case .unhealthy(let error) = runtimeStatuses.first?.health {
-            throw LaunchError.runtimeUnavailable(error)
-        }
-        throw LaunchError.runtimeUnavailable(
-            .missingFiles(path: settings.runtimeSearchFolders.map(\.path).joined(separator: ", ")))
-    }
-
-    private func supervisor(for runtime: WineRuntime) throws -> LaunchSupervisor {
-        if let existing = supervisors[runtime.installation] {
-            return existing
-        }
-        let redactor = try Redactor(
-            homeDirectory: environment.homeFolder, userName: environment.userName,
-            environment: ProcessInfo.processInfo.environment)
-        let supervisor = LaunchSupervisor(
-            runtime: runtime, prefixes: prefixes, logsRoot: environment.logsFolder, redactor: redactor)
-        supervisors[runtime.installation] = supervisor
-        return supervisor
-    }
-
-    private func saveLibrary() {
+    func saveLibrary() {
         save(LibraryDocument(entries: entries), named: LibraryDocument.name)
     }
 
-    private func save(_ document: some VersionedDocument, named name: String) {
+    func save(_ document: some VersionedDocument, named name: String) {
         do {
             try store.save(document, named: name)
         } catch {
@@ -239,7 +158,7 @@ public final class AppModel {
         }
     }
 
-    private func report(_ error: any Error) {
+    func report(_ error: any Error) {
         problem = (error as? any UserFacingError)?.userMessage ?? "\(error)"
     }
 }

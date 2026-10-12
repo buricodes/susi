@@ -93,4 +93,20 @@ struct AppModelTests {
             return
         }
     }
+
+    @Test func reportsAFailedInstallAndClosesIt() async throws {
+        let model = AppModel(environment: environment)
+        await model.load()
+        model.installGame(installer: URL(filePath: "/Downloads/setup.exe"), displayName: "Example")
+        for _ in 0..<100 where model.installProgress?.stage == .settingUp {
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        guard case .failed = model.installProgress?.stage else {
+            Issue.record("Expected a failed install, got \(String(describing: model.installProgress))")
+            return
+        }
+        await model.cancelInstall()
+        #expect(model.installProgress == nil)
+        #expect(model.entries.isEmpty)
+    }
 }

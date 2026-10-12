@@ -1,0 +1,107 @@
+import CoreModels
+import DiagnosticsKit
+import Foundation
+import LaunchKit
+import PrefixKit
+import RuntimeKit
+
+extension AppModel {
+    public func play(_ game: GameID) {
+        guard let entry = entries.first(where: { $0.id == game }), !activity(of: game).isActive else {
+            return
+        }
+        activities[game] = .preparing
+        Task {
+            await run(entry)
+        }
+    }
+
+    public func stop(_ game: GameID) {
+        guard activity(of: game) == .running, let supervisor = runningSupervisors[game] else {
+            return
+        }
+        activities[game] = .stopping
+        Task {
+            do {
+                _ = try await supervisor.stop(game)
+            } catch {
+                report(error)
+            }
+        }
+    }
+
+    func run(_ entry: LibraryEntry) async {
+        do {
+            let runtime = try await healthyRuntime()
+            let profile = try UserProfileBuilder.validatedProfile(for: entry, runtimeID: runtime.id)
+            let supervisor = try supervisor(for: runtime)
+            let request = LaunchRequest(gameID: entry.id, profile: profile, gameFolder: entry.gameFolder)
+            let game = entry.id
+            let start = try await supervisor.launch(request) { [weak self] phase in await self?.show(phase, for: game) }
+            switch start {
+            case .finished(let outcome, let logs):
+                finish(entry.id, outcome: outcome, logs: logs)
+            case .running(let logs):
+                runningSupervisors[entry.id] = supervisor
+                defer { runningSupervisors[entry.id] = nil }
+                activities[entry.id] = .running
+                lastLaunches[entry.id] = LaunchSummary(logs: logs, outcome: nil)
+                if let outcome = await supervisor.waitForCompletion(of: entry.id) {
+                    finish(entry.id, outcome: outcome, logs: logs)
+                }
+            }
+        } catch let error as any UserFacingError {
+            activities[entry.id] = .failed(message: error.userMessage, suggestions: error.suggestedActions.map(\.title))
+        } catch {
+            activities[entry.id] = .failed(message: "\(error)", suggestions: [])
+        }
+    }
+
+    func show(_ phase: LaunchPhase, for game: GameID) {
+        switch phase {
+        case .creatingEnvironment:
+            activities[game] = .settingUpEnvironment
+        case .updatingEnvironment:
+            activities[game] = .updatingEnvironment
+        case .startingGame:
+            activities[game] = .preparing
+        }
+    }
+
+    func finish(_ game: GameID, outcome: LaunchOutcome, logs: URL) {
+        activities[game] = .finished(outcome)
+        lastLaunches[game] = LaunchSummary(logs: logs, outcome: outcome)
+    }
+
+    func healthyRuntime() async throws -> WineRuntime {
+        await refreshRuntimes()
+        let isPreferred = { (status: RuntimeManager.Status) in status.installation == self.settings.preferredRuntime }
+        let preferredFirst = runtimeStatuses.filter(isPreferred) + runtimeStatuses.filter { !isPreferred($0) }
+        for status in preferredFirst {
+            if case .healthy = status.health {
+                return WineRuntime(installation: status.installation)
+            }
+        }
+        if case .unhealthy(let error) = runtimeStatuses.first?.health {
+            throw LaunchError.runtimeUnavailable(error)
+        }
+        throw LaunchError.runtimeUnavailable(
+            .missingFiles(path: settings.runtimeSearchFolders.map(\.path).joined(separator: ", ")))
+    }
+
+    func supervisor(for runtime: WineRuntime) throws -> LaunchSupervisor {
+        if let existing = supervisors[runtime.installation] {
+            return existing
+        }
+        let supervisor = LaunchSupervisor(
+            runtime: runtime, prefixes: prefixes, logsRoot: environment.logsFolder, redactor: try makeRedactor())
+        supervisors[runtime.installation] = supervisor
+        return supervisor
+    }
+
+    func makeRedactor() throws -> Redactor {
+        try Redactor(
+            homeDirectory: environment.homeFolder, userName: environment.userName,
+            environment: ProcessInfo.processInfo.environment)
+    }
+}

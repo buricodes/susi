@@ -7,7 +7,7 @@ The app's screens and the logic behind them (roadmap item P1.9; FR-APP-02 to FR-
 | Screen | What it shows |
 |---|---|
 | Library | Each game with its name, its state as text and an icon, and Play or Stop. Add Game is in the toolbar (⌘N) |
-| Add Game | Choose an existing `.exe` and a name. The entry is checked by the same `ProfileValidator` as any profile before it is added |
+| Add Game | Either choose an already installed `.exe`, or run an installer: a new Windows environment is created, the installer runs in it with a Cancel button, and the installed program is found automatically (or chosen from a list, or picked by hand starting in the environment's `C:` drive). Every entry is checked by `ProfileValidator` before it is added (FR-INS-01 to FR-INS-05) |
 | Game Details | State, failure message and suggestions, program path, launch options, logs in Finder, Remove from Library |
 | Runtimes | Every Wine installation found, by a readable name, with its health; selecting one shows its location, version, architecture, suggested fixes and a button to use it for games, plus this Mac's chip, macOS version and architecture |
 | Diagnostics | Games that have been launched, the last outcome and problem type, and the last 200 lines of output and errors |
@@ -17,7 +17,7 @@ The app's screens and the logic behind them (roadmap item P1.9; FR-APP-02 to FR-
 
 | Type | Purpose |
 |---|---|
-| `AppModel` | `@MainActor @Observable` model for every screen. Slow work (health checks, prefixes, launches, log reading) runs in the kits' actors or detached tasks, so the interface never blocks (FR-APP-06) |
+| `AppModel` | `@MainActor @Observable` model for every screen, split by concern: `AppModel.swift` (library and settings), `AppModel+Launching.swift` and `AppModel+Installing.swift`. Slow work (health checks, prefixes, launches, log reading) runs in the kits' actors or detached tasks, so the interface never blocks (FR-APP-06) |
 | `AppEnvironment` | Where state, prefixes, logs and runtimes live: `~/Library/Application Support/<bundle id>/` |
 | `LibraryEntry`, `LibraryDocument` | The user's games, saved with `PersistenceKit` as `State/library.json` |
 | `AppSettings` | Runtime search folders and the preferred runtime, saved as `State/settings.json` (FR-APP-04) |
@@ -30,6 +30,8 @@ The app's screens and the logic behind them (roadmap item P1.9; FR-APP-02 to FR-
 
 * **Profiles for added games** use `existingFolder`, the executable's own folder as the game folder, the DXMT graphics backend and status `untested`. They are rebuilt and validated on every launch, so a hand edited `library.json` cannot bypass validation.
 * **Choosing a runtime.** Play uses the preferred runtime if it is healthy, otherwise the first healthy one found. Phase 0 left several experimental Wine copies in `~/Wine`, so choosing the one you want on the Runtimes screen matters.
+* **Installed games live inside their prefix**, so deleting the Windows environment also deletes the game; the confirmation dialog says so.
+* **Abandoning an install** at the program choice step deletes the new environment too.
 * **Removing a game** asks `PrefixManager` for a deletion request first; the confirmation dialog shows the folder that would be deleted, and only that request can delete it.
 * **Launch options** are split on spaces, so a single option containing a space is not yet possible.
 

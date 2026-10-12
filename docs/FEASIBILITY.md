@@ -48,6 +48,8 @@ Toolchain: MinGW w64 14.0.0 (Homebrew `mingw-w64` 14.0.0_3), `x86_64-w64-mingw32
 | gui-window.exe | ce7b5a2f5c4f74f108676fce7d40d93fa0c24014b13e876f42c3856e131ecd85 | KERNEL32, USER32, UCRT |
 | d3d11-triangle.exe | 39af83ab8bc3c8e70547aa8d6e812bd1c34805aa21b9586267a6a8aa40dfb65f | KERNEL32, USER32, d3d11, D3DCOMPILER_47, UCRT |
 
+`fixture-installer.exe` was added in Phase 1 (P1.10); the other hashes are unchanged by it.
+
 Rebuilt at 20:40 after the exit codes were renumbered to avoid 1 to 9, which Windows itself uses (3 is `abort()`). The first build's hashes were `beed8ef9…` (console), `c08cc151…` (GUI) and `a6352116…` (D3D11); runs before 20:40 used those builds and the old codes.
 
 Open question: many older games are 32 bit. A 32 bit build of each fixture may be needed to test that path (WoW64) once a runtime is chosen.

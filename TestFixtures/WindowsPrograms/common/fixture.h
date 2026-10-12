@@ -14,6 +14,7 @@ enum fixture_exit_code {
     FIXTURE_EXIT_SHADER_FAILED = 14,
     FIXTURE_EXIT_RESOURCE_FAILED = 15,
     FIXTURE_EXIT_PRESENT_FAILED = 16,
+    FIXTURE_EXIT_INSTALL_FAILED = 17,
 };
 
 HWND fixture_create_window(HINSTANCE instance, const char *title,

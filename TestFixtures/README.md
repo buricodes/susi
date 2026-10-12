@@ -6,13 +6,14 @@ Never commit compiled binaries or anything we did not write ourselves.
 
 ## Windows test programs (roadmap item P0.3)
 
-Three tiny 64 bit Windows programs, linked against the Universal C Runtime (UCRT), each testing one capability of a compatibility runtime. Each exits on its own and reports what happened through its exit code.
+Four tiny 64 bit Windows programs, linked against the Universal C Runtime (UCRT), each testing one capability of a compatibility runtime. Each exits on its own and reports what happened through its exit code.
 
 | Program | Tests | Success means |
 |---|---|---|
 | `console-hello` | Starting a console program; passing output and exit code back | Prints `FIXTURE console-hello OK` and exits with 0 |
 | `gui-window` | Opening a window and drawing text with Win32 and GDI | Window shows "Hello from a Windows GUI program" for 10 seconds, then exits with 0 |
 | `d3d11-triangle` | Hardware Direct3D 11: device, run time shader compilation, presenting frames | Window shows a red, green and blue triangle for 10 seconds, then exits with 0 |
+| `fixture-installer` | Behaving like a game installer (roadmap item P1.10) | Copies `console-hello.exe` from its own folder to `C:\Program Files\Fixture Game\fixture-game.exe`, prints `FIXTURE installer OK` and exits with 0 |
 
 A zero exit code is necessary but not sufficient. When testing by hand, also confirm with your own eyes that the window shows what the table says (`docs/TESTING.md`).
 
@@ -31,6 +32,7 @@ Defined once in `WindowsPrograms/common/fixture.h`. Keep this table in step with
 | 14 | Shader compilation or shader object creation failed (details on standard error) |
 | 15 | Could not create a Direct3D resource (render target or vertex buffer) |
 | 16 | Presenting a frame failed, or no frame was presented |
+| 17 | The installer could not find `console-hello.exe` beside itself, create the install folder or copy the program |
 
 Runs recorded before 2026-10-12 20:40 used codes 2 to 8 for the same meanings (for example 5 for no Direct3D 11 device).
 
@@ -42,6 +44,7 @@ WindowsPrograms/
 ├── console-hello/
 ├── gui-window/
 ├── d3d11-triangle/
+├── fixture-installer/
 └── build/           # Build output, ignored by Git
 ```
 

@@ -64,8 +64,8 @@ struct GameDetailView: View {
         guard let deletion = pending.prefixDeletion else {
             return "The game's files are not touched."
         }
-        return "Deleting the Windows environment removes \(deletion.folder.path) and any saves stored there. "
-            + "This cannot be undone."
+        return "Deleting the Windows environment removes \(deletion.folder.path) and everything in it, including games "
+            + "installed there and their saves. This cannot be undone."
     }
 
     private func confirm(_ pending: AppModel.PendingRemoval, deletingPrefix: Bool) {

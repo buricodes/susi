@@ -1,6 +1,6 @@
 # LaunchKit
 
-Launches a game, supervises it, captures its output and stops it cleanly (roadmap item P1.8; FR-LCH-01 to FR-LCH-06). Depends on every kit.
+Launches a game, supervises it, captures its output and stops it cleanly (roadmap item P1.8; FR-LCH-01 to FR-LCH-06), and runs game installers (roadmap item P1.10; FR-INS-01 to FR-INS-05). Depends on every kit.
 
 ## Types
 
@@ -14,6 +14,9 @@ Launches a game, supervises it, captures its output and stops it cleanly (roadma
 | `LaunchRecord` | `launch.json` in the launch's log folder |
 | `ProcessLauncher`, `RunningProcess`, `FoundationProcessLauncher` | Starts a long running process and streams its output into redacted log files |
 | `LaunchError` | Errors with plain English messages, conforming to `UserFacingError` |
+| `GameInstaller` | Actor that runs a Windows installer in a new prefix, finds what it installed, and cleans up on failure or cancellation |
+| `InstallPhase`, `InstallError` | Installer progress and errors |
+| `LoggedProcess`, `ProcessStarter` | Shared by launches and installs: create the log folder, start the process with redacted logging, flush the logs when it ends |
 
 ## Pipeline
 
@@ -37,6 +40,20 @@ Launches a game, supervises it, captures its output and stops it cleanly (roadma
 * When the process ends for any reason, the supervisor flushes the logs, updates `launch.json` with the end time and outcome, and removes the session, so nothing is left behind (FR-LCH-06).
 * Finishing must always complete, even if the disk is full, so failures to flush logs or update `launch.json` at that point are ignored rather than leaving a session stuck. Failures earlier in the pipeline are reported.
 
+## Installing
+
+`GameInstaller.install(_:for:onPhase:)`:
+
+1. Refuses a second install of the same game and a missing installer file; checks the runtime is healthy.
+2. Creates a **new** prefix for the game (`creatingEnvironment`). If the game already has a prefix this fails, and the existing prefix is never touched.
+3. Lists every `.exe` already in the prefix's `Program Files` folders, then runs the installer (`runningInstaller`) with its own folder as the working directory, logging its output like a launch. Installers are interactive, so there is no time limit.
+4. On exit code 0, ends any processes the installer left behind and returns the programs that are **new** since step 3, without uninstallers or setup helpers (`unins…`, `setup…`, `vcredist…` and similar), shallowest first.
+5. On any failure, a non zero exit or cancellation, deletes the new prefix through `PrefixManager`'s confirmation flow, so nothing half installed is left (FR-INS-05).
+
+`cancel(_:)` works at any point: before the installer starts it stops it from starting; while it runs it ends every process in the prefix.
+
+**Why compare before and after rather than file dates.** Wine's `CopyFile`, like many installers, keeps the source file's dates, including its creation date, so a freshly installed game can look years old. The first real install test found this.
+
 ## Design notes
 
 * **Why polling for the startup period.** Racing "process ended" against "timer fired" in a task group does not work: a task group waits for all its tasks, and "process ended" never finishes while the game runs. `launch` would hang for the whole game. The supervisor instead polls a small table of outcomes that is only filled while a launch is in its startup period, so an old result can never be mistaken for a new launch's.
@@ -44,10 +61,10 @@ Launches a game, supervises it, captures its output and stops it cleanly (roadma
 
 ## Tests
 
-Unit tests use `FakeRuntime` and `FakeLauncher`, which can act out a game that exits at once, crashes or runs until stopped. `FoundationProcessLauncherTests` use real `echo` and `sleep`. `RealLaunchTests` runs the whole pipeline with real Wine and the Direct3D 11 triangle fixture when `RUNTIMEKIT_WINE` is set (after `make fixtures`):
+Unit tests use `FakeRuntime` and `FakeLauncher`, which can act out a game that exits at once, crashes or runs until stopped. `FoundationProcessLauncherTests` use real `echo` and `sleep`. `RealLaunchTests` runs the whole pipeline with real Wine and the Direct3D 11 triangle fixture, and `RealInstallTests` installs `fixture-installer.exe` and launches what it installed, when `RUNTIMEKIT_WINE` is set (after `make fixtures`):
 
 ```bash
-RUNTIMEKIT_WINE="$HOME/Wine/wine-11.0-dxmt-exports" swift test --package-path Packages/LaunchKit --filter RealLaunchTests
+RUNTIMEKIT_WINE="$HOME/Wine/wine-11.0-dxmt-exports" swift test --package-path Packages/LaunchKit --filter 'RealLaunchTests|RealInstallTests'
 ```
 
-On 2026-10-12 it passed in 29 seconds: prefix created, triangle running after startup, exit code 0.
+On 2026-10-12 both passed: the triangle ran after startup and exited with 0 (about 30 seconds); the fixture installer installed exactly one program, which launched and printed its marker (about 22 seconds).
