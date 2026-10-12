@@ -1,0 +1,59 @@
+# Steam client spike (roadmap item P0.5)
+
+Answers one question: does the Windows Steam client install, start and reach its login screen in a given Wine build? Throwaway spike code (`docs/APPROACH.md` section 3.4).
+
+## Rules
+
+From `CLAUDE.md` golden rules 2 and 3 and `SECURITY.md`:
+
+* Nobody logs in during this spike, automated or by hand.
+* The script never reads, copies or stores any Steam credentials, session files or the maintainer's own Steam installation. Every run uses a brand new, empty Windows prefix in a temporary folder, deleted at the end.
+* Only the official installer from Valve's CDN is used. It is downloaded fresh each run and never committed.
+
+## Running it
+
+```bash
+Spikes/steam-client/run-steam.sh <path to wine binary> <route label>
+```
+
+Example with the WineHQ build:
+
+```bash
+Spikes/steam-client/run-steam.sh "$HOME/Wine/Wine Stable.app/Contents/Resources/wine/bin/wine" upstream-wine-11.0
+```
+
+Anything after the label is passed to Steam unchanged, for example settings for its built in browser:
+
+```bash
+Spikes/steam-client/run-steam.sh "$HOME/Wine/Wine Stable.app/Contents/Resources/wine/bin/wine" upstream-wine-11.0-cef-no-gpu -cef-disable-gpu -cef-disable-gpu-compositing
+```
+
+The summary records the arguments used. Process names are matched ignoring case, because Steam restarts itself as `Steam.exe` after its first update.
+
+Watch the screen while it runs. Only a person can confirm whether the login window appeared and looked right.
+
+## What it does
+
+1. Downloads `SteamSetup.exe` from Valve and records its SHA 256. The installer changes over time, so the hash is recorded rather than pinned.
+2. Creates a fresh Windows prefix (up to 5 minutes).
+3. Runs the installer silently with `/S` (up to 10 minutes).
+4. If `steam.exe` was installed, starts it and watches for the full 15 minutes, even if the first Steam process exits: after downloading its update, Steam restarts itself as a new process. Every 30 seconds it prints whether Steam is still running and how many `steamwebhelper.exe` processes exist. `steamwebhelper.exe` is Steam's built in web browser, which draws the login screen and most of the interface, so its presence is a useful sign.
+5. Stops all Wine processes, copies Steam's own `logs` folder into the output, and deletes the prefix.
+
+Optional .NET and browser add ons for Wine are switched off (`WINEDLLOVERRIDES="mscoree,mshtml="`) for the same reason as in the runtime evaluation spike.
+
+## Output
+
+Each run writes to `output/<date and time>-<route label>/`, which Git ignores:
+
+| File | Contents |
+|---|---|
+| `summary.md` | Wine version, installer hash and the result of each step |
+| `prefix.*.log`, `installer.*.log`, `steam.*.log` | Wine output for each step |
+| `steam-logs/` | Steam's own logs (bootstrap, web helper, connection) |
+
+## Results log
+
+| Date | Route label | Wine version | Installer | steam.exe present | Web helper seen | Login window seen | Notes |
+|---|---|---|---|---|---|---|---|
+| 2026-10-12 | upstream-wine-11.0 | wine-11.0 | SHA 256 `7d365453…` | yes | yes, up to 6 processes | **Window created but black** | Two self updates (32 bit, then 64 bit client, about 570 MB). `webhelper.txt` shows `SP DesktopLoginWindow` titled "Sign in to" at 700 × 440, matching the black window the maintainer saw. Steam's browser disabled GPU acceleration by runtime detection |
