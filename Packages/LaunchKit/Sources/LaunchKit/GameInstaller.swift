@@ -6,6 +6,7 @@ import RuntimeKit
 
 public enum InstallPhase: Sendable, Equatable {
     case creatingEnvironment
+    case unpacking
     case runningInstaller
 }
 
@@ -13,7 +14,7 @@ public actor GameInstaller {
     public struct Installation: Sendable, Equatable {
         public let prefix: Prefix
         public let candidates: [URL]
-        public let logs: URL
+        public let logs: URL?
     }
 
     private struct Running {
@@ -24,6 +25,7 @@ public actor GameInstaller {
     private let runtime: any CompatibilityRuntime
     private let prefixes: PrefixManager
     private let starter: ProcessStarter
+    private let unpacker: InnoSetupUnpacker?
     private let now: @Sendable () -> Date
     private var installing: Set<GameID> = []
     private var running: [GameID: Running] = [:]
@@ -31,8 +33,10 @@ public actor GameInstaller {
 
     public init(
         runtime: any CompatibilityRuntime, prefixes: PrefixManager, logsRoot: URL, redactor: any Redacting,
-        launcher: any ProcessLauncher = FoundationProcessLauncher(), now: @escaping @Sendable () -> Date = { Date() }
+        launcher: any ProcessLauncher = FoundationProcessLauncher(), unpacker: InnoSetupUnpacker? = .installed(),
+        now: @escaping @Sendable () -> Date = { Date() }
     ) {
+        self.unpacker = unpacker
         self.runtime = runtime
         self.prefixes = prefixes
         self.starter = ProcessStarter(logsRoot: logsRoot, redactor: redactor, launcher: launcher)
@@ -54,6 +58,10 @@ public actor GameInstaller {
         await onPhase(.creatingEnvironment)
         let prefix = try await prefixes.createPrefix(for: game, runtime: runtime, runtimeVersion: version)
         do {
+            if let unpacker, await unpacker.canUnpack(installer) {
+                await onPhase(.unpacking)
+                return try await unpack(installer, with: unpacker, for: game, in: prefix)
+            }
             await onPhase(.runningInstaller)
             return try await runInstaller(installer, for: game, in: prefix)
         } catch {
@@ -94,6 +102,18 @@ public actor GameInstaller {
         try await runtime.terminateProcesses(in: prefix.wineprefix)
         let candidates = InstalledProgramFinder.candidates(in: prefix.wineprefix, excluding: existingPrograms)
         return Installation(prefix: prefix, candidates: candidates, logs: logged.logs.url)
+    }
+
+    private func unpack(_ installer: URL, with unpacker: InnoSetupUnpacker, for game: GameID, in prefix: Prefix)
+        async throws -> Installation
+    {
+        let existingPrograms = InstalledProgramFinder.programs(in: prefix.wineprefix)
+        let destination = prefix.wineprefix.appending(path: "drive_c/Program Files/\(game.rawValue)")
+        let scratch = FileManager.default.temporaryDirectory.appending(path: "innoextract-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: scratch) }
+        try await unpacker.unpack(installer, into: destination, scratch: scratch)
+        let candidates = InstalledProgramFinder.candidates(in: prefix.wineprefix, excluding: existingPrograms)
+        return Installation(prefix: prefix, candidates: candidates, logs: nil)
     }
 
     private func healthyVersion() async throws -> String {

@@ -6,12 +6,13 @@ public enum InstallError: UserFacingError, Equatable {
     case notInstalling(GameID)
     case cancelled
     case installerFailed(LaunchOutcome)
+    case unpackingFailed(reason: String)
 
     public var category: FailureCategory {
         switch self {
         case .installerMissing, .alreadyInstalling, .notInstalling:
             .configurationError
-        case .cancelled:
+        case .cancelled, .unpackingFailed:
             .unknown
         case .installerFailed(let outcome):
             outcome.failureCategory ?? .unknown
@@ -30,6 +31,8 @@ public enum InstallError: UserFacingError, Equatable {
             "The installation was cancelled and everything it created was removed."
         case .installerFailed:
             "The installer did not finish successfully, so everything it created was removed."
+        case .unpackingFailed:
+            "The installer could not be unpacked, so everything created for it was removed."
         }
     }
 
@@ -45,6 +48,8 @@ public enum InstallError: UserFacingError, Equatable {
             "Installation cancelled by the user"
         case .installerFailed(let outcome):
             "Installer ended with \(outcome)"
+        case .unpackingFailed(let reason):
+            "innoextract failed: \(reason)"
         }
     }
 }

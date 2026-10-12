@@ -21,6 +21,8 @@ struct InstallProgressView: View {
         switch progress.stage {
         case .settingUp:
             busy("Setting up a new Windows environment…")
+        case .unpacking:
+            busy("Unpacking the installer’s files. Large games can take a minute or two.")
         case .installing:
             busy("The installer is running. Follow its steps in its own window.")
         case .choosingProgram(let candidates, let driveC):

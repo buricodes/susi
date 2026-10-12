@@ -23,6 +23,7 @@ public final class AppModel {
     public struct InstallProgress: Sendable, Equatable {
         public enum Stage: Sendable, Equatable {
             case settingUp
+            case unpacking
             case installing
             case choosingProgram(candidates: [URL], driveC: URL)
             case failed(message: String)

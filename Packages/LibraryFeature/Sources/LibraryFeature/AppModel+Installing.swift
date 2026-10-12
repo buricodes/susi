@@ -41,7 +41,7 @@ extension AppModel {
             return
         }
         switch progress.stage {
-        case .settingUp, .installing:
+        case .settingUp, .unpacking, .installing:
             try? await activeInstaller?.cancel(progress.gameID)
         case .choosingProgram:
             await deletePrefix(of: progress.gameID)
@@ -74,7 +74,14 @@ extension AppModel {
     }
 
     func showInstall(_ phase: InstallPhase) {
-        installProgress?.stage = phase == .creatingEnvironment ? .settingUp : .installing
+        switch phase {
+        case .creatingEnvironment:
+            installProgress?.stage = .settingUp
+        case .unpacking:
+            installProgress?.stage = .unpacking
+        case .runningInstaller:
+            installProgress?.stage = .installing
+        }
     }
 
     func deletePrefix(of game: GameID) async {

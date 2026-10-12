@@ -12,7 +12,7 @@ Rules for candidates (`docs/LICENSING.md`, `CLAUDE.md` golden rule 2):
 
 | Title | Source | Graphics | Kind | Status |
 |---|---|---|---|---|
-| Unigine Superposition (free edition) | Unigine, official site | Direct3D 11, OpenGL | Benchmark, installer | **Installer crashes** (see results) |
+| Unigine Superposition (free edition) | Unigine, official site | Direct3D 11, OpenGL | Benchmark, installer | Installer crashes; unpacked instead, renders (see results) |
 | Unigine Heaven 4.0 | Unigine, official site | Direct3D 9, Direct3D 11, OpenGL | Benchmark, installer | Suggested |
 | Unigine Valley 1.0 | Unigine, official site | Direct3D 9, Direct3D 11, OpenGL | Benchmark, installer | Suggested |
 | Small free Unity games (2 or 3) | itch.io, developers' pages | Usually Direct3D 11 | Games, zip | To be chosen |
@@ -41,4 +41,6 @@ Adapted from `docs/TESTING.md` section 2.1. Benchmarks have no saves, so steps 5
 * Step 3 failed: the installer crashed while installing (`err:virtual:virtual_setup_exception stack overflow … addr 0x0`). The app reported "The installer did not finish successfully" and removed the environment, as designed (FR-INS-05).
 * Same crash, run silently (`/VERYSILENT`) in scratch prefixes, with the WineHQ 11.0 build and with WineHQ development 11.18. So it is not caused by our build or patch.
 * Likely area, unconfirmed: 32 bit Inno Setup code running through Wine's WoW64 mode, which is the only way to run 32 bit Windows code on macOS today.
-* Proposed workaround: unpack Inno Setup installers with innoextract instead of running them. Needs maintainer approval as a new dependency.
+* Workaround approved and added: the app unpacks Inno Setup installers with innoextract 1.9 instead of running them. Unpacking Superposition takes about 40 seconds and gives 2.7 GB. The programs are 64 bit (only the installer was 32 bit) and bundle their own Microsoft runtime DLLs.
+* Scratch run of `bin/superposition.exe` with Direct3D 11: the world loaded and rendered for about 20 seconds through DXMT (`Using feature level D3D_FEATURE_LEVEL_11_0`), then stopped with `Benchmark failed (incorrect settings)` because of guessed command line options, not a graphics failure. DXMT logged `CreateGeometryShaderWithStreamOutput: not supported, expect problem` 21 times, so some effects may be missing.
+* Next: install through the app and run the benchmark from its own launcher.

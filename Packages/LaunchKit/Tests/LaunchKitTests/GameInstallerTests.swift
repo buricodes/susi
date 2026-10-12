@@ -32,10 +32,12 @@ struct GameInstallerTests {
         }
     }
 
-    private func gameInstaller(_ launcher: FakeLauncher, runtime: FakeRuntime = FakeRuntime()) -> GameInstaller {
+    private func gameInstaller(
+        _ launcher: FakeLauncher, runtime: FakeRuntime = FakeRuntime(), unpacker: InnoSetupUnpacker? = nil
+    ) -> GameInstaller {
         GameInstaller(
             runtime: runtime, prefixes: fixture.prefixes, logsRoot: fixture.logsRoot, redactor: SecretRedactor(),
-            launcher: launcher)
+            launcher: launcher, unpacker: unpacker)
     }
 
     @Test func runsTheInstallerInANewPrefixAndFindsTheGame() async throws {
@@ -46,7 +48,8 @@ struct GameInstallerTests {
         #expect(installation.candidates.map(\.lastPathComponent) == ["Example.exe"])
         #expect(installation.candidates.first?.path.hasPrefix(installation.prefix.wineprefix.path) == true)
         #expect(launcher.commands.first?.arguments.first == installer.path)
-        #expect(FileManager.default.fileExists(atPath: installation.logs.appending(path: "stdout.log").path))
+        let logs = try #require(installation.logs)
+        #expect(FileManager.default.fileExists(atPath: logs.appending(path: "stdout.log").path))
     }
 
     @Test func ignoresProgramsThatExistedBeforeTheInstaller() async throws {
@@ -96,6 +99,44 @@ struct GameInstallerTests {
         }
         await #expect(throws: InstallError.cancelled) {
             try await installation.value
+        }
+        #expect(try await fixture.prefixes.prefix(for: game) == nil)
+    }
+
+    @Test func unpacksInnoSetupInstallersInsteadOfRunningThem() async throws {
+        let runner = FakeInnoExtract(unpacks: ["Superposition.exe", "bin/launcher.exe", "unins000.exe"])
+        let launcher = FakeLauncher(.exits(.exited(code: 0)))
+        let installation = try await gameInstaller(
+            launcher, unpacker: InnoSetupUnpacker(tool: FakeInnoExtract.tool, runner: runner)
+        )
+        .install(installer, for: game)
+        #expect(launcher.commands.isEmpty)
+        #expect(installation.candidates.map(\.lastPathComponent) == ["Superposition.exe", "launcher.exe"])
+        #expect(
+            installation.candidates.first?.path.hasSuffix("drive_c/Program Files/installed-game/Superposition.exe")
+                == true)
+    }
+
+    @Test func runsInstallersThatAreNotInnoSetup() async throws {
+        let runner = FakeInnoExtract(unpacks: [], recognises: false)
+        let launcher = FakeLauncher(
+            .exits(.exited(code: 0)), onLaunch: Self.installs(["Program Files/Example/Example.exe"]))
+        let installation = try await gameInstaller(
+            launcher, unpacker: InnoSetupUnpacker(tool: FakeInnoExtract.tool, runner: runner)
+        )
+        .install(installer, for: game)
+        #expect(launcher.commands.count == 1)
+        #expect(installation.candidates.map(\.lastPathComponent) == ["Example.exe"])
+    }
+
+    @Test func removesEverythingWhenUnpackingFails() async throws {
+        let runner = FakeInnoExtract(unpacks: [], extractExitCode: 1)
+        await #expect(throws: InstallError.self) {
+            try await gameInstaller(
+                FakeLauncher(.exits(.exited(code: 0))),
+                unpacker: InnoSetupUnpacker(tool: FakeInnoExtract.tool, runner: runner)
+            )
+            .install(installer, for: game)
         }
         #expect(try await fixture.prefixes.prefix(for: game) == nil)
     }

@@ -16,6 +16,7 @@ Launches a game, supervises it, captures its output and stops it cleanly (roadma
 | `LaunchError` | Errors with plain English messages, conforming to `UserFacingError` |
 | `GameInstaller` | Actor that runs a Windows installer in a new prefix, finds what it installed, and cleans up on failure or cancellation |
 | `InstallPhase`, `InstallError` | Installer progress and errors |
+| `InnoSetupUnpacker` | Unpacks Inno Setup installers with innoextract instead of running them |
 | `LoggedProcess`, `ProcessStarter` | Shared by launches and installs: create the log folder, start the process with redacted logging, flush the logs when it ends |
 
 ## Pipeline
@@ -49,6 +50,8 @@ Launches a game, supervises it, captures its output and stops it cleanly (roadma
 3. Lists every `.exe` already in the prefix's `Program Files` folders, then runs the installer (`runningInstaller`) with its own folder as the working directory, logging its output like a launch. Installers are interactive, so there is no time limit.
 4. On exit code 0, ends any processes the installer left behind and returns the programs that are **new** since step 3, without uninstallers or setup helpers (`unins…`, `setup…`, `vcredist…` and similar), shallowest first.
 5. On any failure, a non zero exit or cancellation, deletes the new prefix through `PrefixManager`'s confirmation flow, so nothing half installed is left (FR-INS-05).
+
+**Inno Setup installers are unpacked, not run**, when innoextract is installed (`/opt/homebrew/bin` or `/usr/local/bin`). Wine crashes partway through some 32 bit Inno Setup installers on macOS, in every Wine build we tried (`docs/GAME_TESTS.md`), and Inno Setup is what GOG and many free games use. After step 2, `innoextract --info` decides; for an Inno Setup installer the files of its main component (`app`) are extracted to a scratch folder and moved to `C:\Program Files\<game id>` in the new prefix (the `unpacking` phase), and step 4's detection runs as usual. Anything the installer would have done beyond copying those files, such as installing Microsoft runtimes, is skipped. Other installers, or no innoextract, use the normal path. A failed unpack removes the prefix like a failed installer.
 
 `cancel(_:)` works at any point: before the installer starts it stops it from starting; while it runs it ends every process in the prefix.
 
