@@ -18,6 +18,18 @@ Wine 11 also leaves a window's drawable client view empty until a graphics surfa
 
 Functions in the table that Wine 11 does not have (`init_display_devices`, `on_main_thread`) are left empty; DXMT does not call them.
 
+## Patch 0002: mouse pointer messages
+
+`patches/0002-win32u-emulate-pointer-messages-for-mouse.patch` makes the mouse work in recent Unity games, which switch to Windows pointer input (`EnableMouseInPointer`) and then ignore ordinary mouse messages. It is attachment 80323 on [Wine bug 53847](https://bugs.winehq.org/show_bug.cgi?id=53847), posted on 2026-02-05 as a trimmed version, for Wine 11.1, of the pointer emulation Rémi Bernon attached in 2022 (attachment 73717). It is used unchanged; Wine patches are LGPL like Wine. SHA 256 of the downloaded file: `f63b7ac058d89886d184c3a01632ada86405de2aa71018278807fbea90dee862`.
+
+What it changes:
+
+* `EnableMouseInPointer(TRUE)` now succeeds once per process and switches emulation on.
+* While on, every mouse move, button and wheel message also sends the matching `WM_POINTER…` message to the window, and `GetPointerInfo` returns the latest pointer frame, kept in the thread's `ntuser_thread_info` (168 of the 496 bytes available, measured).
+* Programs that never call `EnableMouseInPointer` behave exactly as before.
+
+Known limits from the bug reports: dragging in at least one game (Gemporium) still fails. Not yet upstream; following the Wine bug rather than carrying our own variant (ADR 0005 patch rules).
+
 ## Scripts
 
 Shared helpers live in `Spikes/lib/common.sh`.
