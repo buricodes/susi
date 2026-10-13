@@ -12,7 +12,7 @@ Rules for candidates (`docs/LICENSING.md`, `CLAUDE.md` golden rule 2):
 
 | Title | Source | Graphics | Kind | Status |
 |---|---|---|---|---|
-| Unigine Superposition (free edition) | Unigine, official site | Direct3D 11, OpenGL | Benchmark, installer | **Runs end to end** with per program backends: about 160 to 170 FPS average at 720p Low (see results) |
+| Unigine Superposition (free edition) | Unigine, official site | Direct3D 11, OpenGL | Benchmark, installer | **Runs end to end through the app**: launcher on wined3d, benchmark on DXMT; about 60 to 65 FPS at 1080p Medium, 160 to 170 FPS at 720p Low (see results) |
 | Unigine Heaven 4.0 | Unigine, official site | Direct3D 9, Direct3D 11, OpenGL | Benchmark, installer | Suggested |
 | Unigine Valley 1.0 | Unigine, official site | Direct3D 9, Direct3D 11, OpenGL | Benchmark, installer | Suggested |
 | A Game About Literally Doing Your Taxes | itch.io (free) | Direct3D 11, Unity 2018.2, **32 bit** | Game, zip | **Hangs or crashes** (32 bit, see results) |
@@ -61,6 +61,13 @@ Adapted from `docs/TESTING.md` section 2.1. Benchmarks have no saves, so steps 5
   * `HKCU\Software\Wine\AppDefaults\superposition.exe\DllOverrides`: the same three = `native` (DXMT for the benchmark only).
 * Result, seen by the maintainer: the launcher opened (wined3d); after choosing DirectX and Run, both screens went black for a second or two (switching to full screen), then the benchmark ran on the second monitor through several scenes at **about 160 to 170 FPS average, over 200 at times, smooth with no lag**.
 * Next: build this into the runtime, profiles and app (DXMT stored beside Wine's own Direct3D; the app writes the overrides before each launch).
+
+#### Through the app, 2026-10-13
+
+* Installed earlier through the app (unpacked by innoextract), launched from the app with the Graphics settings in Game Details: default DXMT, `launcher.exe` set to Wine's own (wined3d). The app wrote the `DllOverrides` and `AppDefaults` settings itself before launching.
+* Without the `launcher.exe` setting (first two launches) the launcher crashed with the known DXMT page fault and Wine showed its crash dialog; the app reported "Closed" because the starter program exits normally even when the launcher it started crashes.
+* With the setting, the launcher opened, and the maintainer ran the benchmark at **1080p Medium, DirectX: about 60 to 65 FPS**, smooth.
+* App improvements found: switch off Wine's crash dialog in prefixes, and notice crashes in programs a game's starter launches.
 
 ### A Game About Literally Doing Your Taxes, 2026-10-13
 
