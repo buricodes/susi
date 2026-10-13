@@ -74,6 +74,25 @@ struct AppModelTests {
         #expect(restarted.settings.preferredRuntime == URL(filePath: "/Wine/own-build"))
     }
 
+    @Test func remembersGraphicsSettings() async throws {
+        let model = AppModel(environment: environment)
+        await model.load()
+        let entry = try #require(model.addGame(executable: URL(filePath: "/Games/Game.exe"), displayName: "Example"))
+        model.updateGraphics(of: entry.id, backend: .dxmt, programBackends: ["launcher.exe": .wined3d])
+        let restarted = AppModel(environment: environment)
+        await restarted.load()
+        #expect(restarted.entries.first?.programBackends == ["launcher.exe": .wined3d])
+    }
+
+    @Test func refusesUnsafeProgramNamesInGraphicsSettings() async throws {
+        let model = AppModel(environment: environment)
+        await model.load()
+        let entry = try #require(model.addGame(executable: URL(filePath: "/Games/Game.exe"), displayName: "Example"))
+        model.updateGraphics(of: entry.id, backend: .dxmt, programBackends: ["../evil.exe": .wined3d])
+        #expect(model.entries.first?.programBackends == nil)
+        #expect(model.problem != nil)
+    }
+
     @Test func startsWithDefaultSearchFolders() async {
         let model = AppModel(environment: environment)
         await model.load()

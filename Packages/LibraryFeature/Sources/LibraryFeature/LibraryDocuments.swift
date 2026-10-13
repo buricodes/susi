@@ -8,6 +8,12 @@ public struct LibraryEntry: Codable, Sendable, Equatable, Identifiable {
     public let gameFolder: URL
     public let executableName: String
     public var arguments: [String]
+    public var graphicsBackend: GraphicsBackend?
+    public var programBackends: [String: GraphicsBackend]?
+
+    public var effectiveGraphicsBackend: GraphicsBackend {
+        graphicsBackend ?? .dxmt
+    }
 
     public var executable: URL {
         gameFolder.appending(path: executableName)

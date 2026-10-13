@@ -26,12 +26,20 @@ enum UserProfileBuilder {
             "displayName": entry.displayName,
             "installation": ["method": "existingFolder", "executableRelativePath": entry.executableName],
             "runtime": ["runtimeId": runtimeID.rawValue],
-            "graphics": ["backend": GraphicsBackend.dxmt.rawValue],
+            "graphics": graphics(for: entry),
             "launch": ["arguments": entry.arguments],
             "compatibility": ["status": CompatibilityStatus.untested.rawValue],
         ]
         let data = try JSONSerialization.data(withJSONObject: profile)
         return try ProfileValidator(supportedRuntimes: [runtimeID]).validate(data)
+    }
+
+    private static func graphics(for entry: LibraryEntry) -> [String: Any] {
+        var graphics: [String: Any] = ["backend": entry.effectiveGraphicsBackend.rawValue]
+        if let overrides = entry.programBackends, !overrides.isEmpty {
+            graphics["programOverrides"] = overrides.mapValues(\.rawValue)
+        }
+        return graphics
     }
 
     private static func slug(for name: String) -> String {

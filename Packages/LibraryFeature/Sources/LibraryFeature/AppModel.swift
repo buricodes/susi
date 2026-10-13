@@ -118,6 +118,23 @@ public final class AppModel {
         saveLibrary()
     }
 
+    public func updateGraphics(of game: GameID, backend: GraphicsBackend, programBackends: [String: GraphicsBackend]) {
+        guard let index = entries.firstIndex(where: { $0.id == game }) else {
+            return
+        }
+        var changed = entries[index]
+        changed.graphicsBackend = backend
+        changed.programBackends = programBackends.isEmpty ? nil : programBackends
+        do {
+            _ = try UserProfileBuilder.validatedProfile(for: changed, runtimeID: WineRuntime.runtimeID)
+        } catch {
+            report(error)
+            return
+        }
+        entries[index] = changed
+        saveLibrary()
+    }
+
     public func prepareRemoval(of game: GameID) async -> PendingRemoval? {
         guard let entry = entries.first(where: { $0.id == game }), !activity(of: game).isActive else {
             return nil

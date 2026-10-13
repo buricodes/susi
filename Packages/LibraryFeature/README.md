@@ -8,7 +8,7 @@ The app's screens and the logic behind them (roadmap item P1.9; FR-APP-02 to FR-
 |---|---|
 | Library | Each game with its name, its state as text and an icon, and Play or Stop. Add Game is in the toolbar (⌘N) |
 | Add Game | Either choose an already installed `.exe`, or run an installer: a new Windows environment is created, the installer runs in it with a Cancel button, and the installed program is found automatically (or chosen from a list, or picked by hand starting in the environment's `C:` drive). Every entry is checked by `ProfileValidator` before it is added (FR-INS-01 to FR-INS-05). Choosing an already installed game in installer mode switches to Already installed with a note, and 32 bit programs get a warning |
-| Game Details | State, failure message and suggestions, program path, launch options, logs in Finder, Remove from Library |
+| Game Details | State, failure message and suggestions, program path, launch options, **Graphics** (default backend, DXMT or Wine's own, plus per program exceptions such as `launcher.exe`), logs in Finder, Remove from Library |
 | Runtimes | Every Wine installation found, by a readable name, with its health; selecting one shows its location, version, architecture, suggested fixes and a button to use it for games, plus this Mac's chip, macOS version and architecture |
 | Diagnostics | Games that have been launched, the last outcome and problem type, and the last 200 lines of output and errors |
 | Settings | Folders to search for Wine (the macOS Settings window, ⌘,) |
@@ -19,7 +19,7 @@ The app's screens and the logic behind them (roadmap item P1.9; FR-APP-02 to FR-
 |---|---|
 | `AppModel` | `@MainActor @Observable` model for every screen, split by concern: `AppModel.swift` (library and settings), `AppModel+Launching.swift` and `AppModel+Installing.swift`. Slow work (health checks, prefixes, launches, log reading) runs in the kits' actors or detached tasks, so the interface never blocks (FR-APP-06) |
 | `AppEnvironment` | Where state, prefixes, logs and runtimes live: `~/Library/Application Support/<bundle id>/` |
-| `LibraryEntry`, `LibraryDocument` | The user's games, saved with `PersistenceKit` as `State/library.json` |
+| `LibraryEntry`, `LibraryDocument` | The user's games, saved with `PersistenceKit` as `State/library.json`. Graphics settings are optional fields, so libraries saved before they existed still load and use DXMT |
 | `AppSettings` | Runtime search folders and the preferred runtime, saved as `State/settings.json` (FR-APP-04) |
 | `UserProfileBuilder` | Turns a game name into a profile identifier, and a library entry into a profile that is validated before use |
 | `GameActivity` | Ready, setting up or updating the Windows environment, starting, running, stopping, closed, crashed, stopped or could not start, each with distinct text and an icon (FR-APP-03, NFR-ACC-02). Finished states can carry a plain English explanation |

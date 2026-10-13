@@ -43,4 +43,24 @@ struct UserProfileBuilderTests {
             try UserProfileBuilder.validatedProfile(for: entry, runtimeID: RuntimeID("wine"))
         }
     }
+
+    @Test func carriesGraphicsSettingsIntoTheProfile() throws {
+        let entry = LibraryEntry(
+            id: GameID("superposition"), displayName: "Superposition",
+            gameFolder: URL(filePath: "/Games/Superposition"),
+            executableName: "Superposition.exe", arguments: [], graphicsBackend: .dxmt,
+            programBackends: ["launcher.exe": .wined3d])
+        let graphics = try UserProfileBuilder.validatedProfile(for: entry, runtimeID: RuntimeID("wine")).document
+            .graphics
+        #expect(graphics.backend == .dxmt)
+        #expect(graphics.programOverrides == ["launcher.exe": .wined3d])
+    }
+
+    @Test func readsLibrariesSavedBeforeGraphicsSettingsExisted() throws {
+        let json =
+            #"{"id":"g","displayName":"G","gameFolder":"file:///G/","executableName":"G.exe","arguments":[]}"#
+        let entry = try JSONDecoder().decode(LibraryEntry.self, from: Data(json.utf8))
+        #expect(entry.effectiveGraphicsBackend == .dxmt)
+        #expect(entry.programBackends == nil)
+    }
 }

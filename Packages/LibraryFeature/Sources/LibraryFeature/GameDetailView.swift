@@ -29,6 +29,7 @@ struct GameDetailView: View {
                             model.updateArguments(of: game, to: arguments.split(separator: " ").map(String.init))
                         }
                 }
+                GraphicsSettingsView(entry: entry)
                 Section {
                     if let logs = model.lastLaunches[game]?.logs {
                         Button("Show Logs in Finder") { NSWorkspace.shared.activateFileViewerSelecting([logs]) }
