@@ -13,7 +13,7 @@ public struct FoundationProcessRunner: ProcessRunner {
         let process = Process()
         process.executableURL = command.executable
         process.arguments = command.arguments
-        process.environment = ProcessInfo.processInfo.environment.merging(command.environment) { _, new in new }
+        process.environment = ProcessEnvironment.environment(for: command)
         process.currentDirectoryURL = command.workingDirectory
         process.standardInput = FileHandle.nullDevice
         let output = Pipe()
