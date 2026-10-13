@@ -12,7 +12,7 @@ Rules for candidates (`docs/LICENSING.md`, `CLAUDE.md` golden rule 2):
 
 | Title | Source | Graphics | Kind | Status |
 |---|---|---|---|---|
-| Unigine Superposition (free edition) | Unigine, official site | Direct3D 11, OpenGL | Benchmark, installer | Installer crashes; unpacked instead, renders (see results) |
+| Unigine Superposition (free edition) | Unigine, official site | Direct3D 11, OpenGL | Benchmark, installer | **Runs end to end** with per program backends: about 160 to 170 FPS average at 720p Low (see results) |
 | Unigine Heaven 4.0 | Unigine, official site | Direct3D 9, Direct3D 11, OpenGL | Benchmark, installer | Suggested |
 | Unigine Valley 1.0 | Unigine, official site | Direct3D 9, Direct3D 11, OpenGL | Benchmark, installer | Suggested |
 | A Game About Literally Doing Your Taxes | itch.io (free) | Direct3D 11, Unity 2018.2, **32 bit** | Game, zip | **Hangs or crashes** (32 bit, see results) |
@@ -51,6 +51,16 @@ Adapted from `docs/TESTING.md` section 2.1. Benchmarks have no saves, so steps 5
 * GnuTLS 3.8.13 (with Nettle 3.10.2 and GMP 6.3.0) added to our Wine build (2026-10-13, 14 minute build): the encryption errors are gone, fixtures still pass, real install and launch tests pass. **But the launcher still crashed at the same address**, so encryption was not the cause.
 * Real cause, confirmed: **DXMT**. With Wine's own `d3d11.dll`, `dxgi.dll` and `d3d10core.dll` put back in a copy of the same build, the launcher starts and stays running. The launcher's Qt interface draws through ANGLE on Direct3D 11 and asks for an interface DXMT does not provide (`D3D11Resource(tex2d): Unknown interface query 9d8e1289-d7b3-465f-8126-250e349af85d`, `IDXGIKeyedMutex`), then crashes.
 * So the launcher needs Wine's own Direct3D (wined3d) and the benchmark needs DXMT (wined3d cannot reach feature level 11_0 on macOS). Our build replaces Wine's Direct3D files with DXMT's, so one game cannot use both. Next: keep both backends in the runtime and choose per program, using Wine's per program settings (roadmap item P2.2, ADR 0008).
+
+#### Per program backends, 2026-10-13
+
+* The starter's `Failed to run launcher` had a second cause: `NoDefaultCurrentDirectoryInExePath=1` was set in the shell that started Wine (it comes from the development tools, not from the maintainer's setup) and Wine passes it to Windows programs. With it, Wine leaves the current folder out of the program search path (`RtlGetExePath`), so the starter, which changes into `bin` and runs plain `launcher.exe`, cannot find it. Removing the variable fixes it. The app must not pass such host variables to games.
+* Manual test of both backends in one prefix, with a test copy of our build (Wine's own `d3d11`, `dxgi`, `d3d10core` restored as builtin; DXMT's copies with the `Wine builtin DLL` marker at offset 0x40 cleared, so Wine treats them as native):
+  * DXMT's DLLs copied into the prefix's `system32` and `syswow64`.
+  * `HKCU\Software\Wine\DllOverrides`: `d3d11`, `dxgi`, `d3d10core` = `builtin` (Wine's own Direct3D by default).
+  * `HKCU\Software\Wine\AppDefaults\superposition.exe\DllOverrides`: the same three = `native` (DXMT for the benchmark only).
+* Result, seen by the maintainer: the launcher opened (wined3d); after choosing DirectX and Run, both screens went black for a second or two (switching to full screen), then the benchmark ran on the second monitor through several scenes at **about 160 to 170 FPS average, over 200 at times, smooth with no lag**.
+* Next: build this into the runtime, profiles and app (DXMT stored beside Wine's own Direct3D; the app writes the overrides before each launch).
 
 ### A Game About Literally Doing Your Taxes, 2026-10-13
 
