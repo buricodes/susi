@@ -1,4 +1,5 @@
 import CoreModels
+import LaunchKit
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -11,6 +12,10 @@ struct AddGameView: View {
     }
 
     static let windowsProgram = UTType(filenameExtension: "exe") ?? .data
+    static let installedGameNote =
+        "This looks like a game that is already installed, so it will be added directly instead of run as an installer."
+    static let thirtyTwoBitWarning =
+        "This is a 32 bit Windows program. Many of these crash or hang in Wine on macOS today, so it may not work."
 
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
@@ -20,6 +25,8 @@ struct AddGameView: View {
     @State private var name = ""
     @State private var isChoosingFile = false
     @State private var installingGame: GameID?
+    @State private var programInfo: WindowsExecutableInfo?
+    @State private var switchedToInstalled = false
 
     var body: some View {
         Group {
@@ -52,6 +59,12 @@ struct AddGameView: View {
                 Button(program?.lastPathComponent ?? "Choose .exe file…") { isChoosingFile = true }
             }
             TextField("Name", text: $name)
+            if switchedToInstalled, source == .installed {
+                Label(Self.installedGameNote, systemImage: "info.circle")
+            }
+            if programInfo?.architecture == .x86 {
+                Label(Self.thirtyTwoBitWarning, systemImage: "exclamationmark.triangle")
+            }
         }
         .formStyle(.grouped)
         .navigationTitle("Add Game")
@@ -66,8 +79,19 @@ struct AddGameView: View {
         }
         .fileImporter(isPresented: $isChoosingFile, allowedContentTypes: [Self.windowsProgram]) {
             if case .success(let url) = $0 {
-                program = url
+                choose(url)
             }
+        }
+    }
+
+    private func choose(_ url: URL) {
+        program = url
+        let info = WindowsExecutableInspector.inspect(url)
+        programInfo = info
+        switchedToInstalled = false
+        if source == .installer, info.isInstalledGame {
+            source = .installed
+            switchedToInstalled = true
         }
     }
 

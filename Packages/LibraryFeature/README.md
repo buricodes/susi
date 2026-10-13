@@ -7,7 +7,7 @@ The app's screens and the logic behind them (roadmap item P1.9; FR-APP-02 to FR-
 | Screen | What it shows |
 |---|---|
 | Library | Each game with its name, its state as text and an icon, and Play or Stop. Add Game is in the toolbar (⌘N) |
-| Add Game | Either choose an already installed `.exe`, or run an installer: a new Windows environment is created, the installer runs in it with a Cancel button, and the installed program is found automatically (or chosen from a list, or picked by hand starting in the environment's `C:` drive). Every entry is checked by `ProfileValidator` before it is added (FR-INS-01 to FR-INS-05) |
+| Add Game | Either choose an already installed `.exe`, or run an installer: a new Windows environment is created, the installer runs in it with a Cancel button, and the installed program is found automatically (or chosen from a list, or picked by hand starting in the environment's `C:` drive). Every entry is checked by `ProfileValidator` before it is added (FR-INS-01 to FR-INS-05). Choosing an already installed game in installer mode switches to Already installed with a note, and 32 bit programs get a warning |
 | Game Details | State, failure message and suggestions, program path, launch options, logs in Finder, Remove from Library |
 | Runtimes | Every Wine installation found, by a readable name, with its health; selecting one shows its location, version, architecture, suggested fixes and a button to use it for games, plus this Mac's chip, macOS version and architecture |
 | Diagnostics | Games that have been launched, the last outcome and problem type, and the last 200 lines of output and errors |

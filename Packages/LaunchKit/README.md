@@ -17,6 +17,7 @@ Launches a game, supervises it, captures its output and stops it cleanly (roadma
 | `GameInstaller` | Actor that runs a Windows installer in a new prefix, finds what it installed, and cleans up on failure or cancellation |
 | `InstallPhase`, `InstallError` | Installer progress and errors |
 | `InnoSetupUnpacker` | Unpacks Inno Setup installers with innoextract instead of running them |
+| `WindowsExecutableInspector` | Reads a Windows program's architecture from its PE header (32 or 64 bit) and recognises already installed games by engine files beside it: `<name>_Data` or `UnityPlayer.dll` (Unity), `<name>.pck` (Godot), `Engine` (Unreal) |
 | `LoggedProcess`, `ProcessStarter` | Shared by launches and installs: create the log folder, start the process with redacted logging, flush the logs when it ends |
 
 ## Pipeline
