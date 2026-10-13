@@ -43,7 +43,7 @@ Planning estimates, not deadlines. Each phase ends with a gate. Do not start a p
 
 | Criterion | Evidence |
 |---|---|
-| 1. Build from documented instructions | `docs/BUILDING.md`; `make clean` then `make build`, `make test` and `make lint` all pass (56 seconds on an M5). Not yet repeated on a second Mac or in GitHub CI |
+| 1. Build from documented instructions | `docs/BUILDING.md`; `make clean` then `make build`, `make test` and `make lint` all pass (56 seconds on an M5). Also passed in GitHub CI on 2026-10-13 (run 38399310839, macOS 15 runner) |
 | 2. Runs on a supported Apple Silicon Mac | `build/Susi.app` used by the maintainer on an M5 with macOS 26.5.1 |
 | 3. User can configure a test application | The maintainer added `d3d11-triangle.exe` through Add Game; the installer flow is covered by `RealInstallTests` |
 | 4. Launches it through its runtime | Triangle shown and closed with exit code 0 through the app (launch records 2026-10-12 17:50 and 18:05 UTC), plus `RealLaunchTests` |

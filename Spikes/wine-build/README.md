@@ -77,4 +77,7 @@ Downloads DXMT v0.80 (SHA 256 pinned) and installs it **beside** Wine's own Dire
 
 ## Results
 
+On 2026-10-13 a clean run of `build-wine.sh` then `install-dxmt.sh` (14 minutes on an M5) produced a Wine with patches 0001 and 0002, GnuTLS and both Direct3D backends that passed the fixture, prefix, install and launch tests; it replaced the hand assembled build as the maintainer's runtime. Compiled files differ byte for byte between builds (embedded install paths and build IDs), so equivalence is checked by tests, not hashes.
+
+
 Recorded in `docs/FEASIBILITY.md` section 3 and `Spikes/runtime-evaluation/README.md`.
