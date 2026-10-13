@@ -71,7 +71,7 @@ struct InstallProgressView: View {
 
     private func add(_ program: URL?) {
         if let program {
-            model.finishInstall(choosing: program)
+            Task { await model.finishInstall(choosing: program) }
         }
     }
 }

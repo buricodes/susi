@@ -13,6 +13,8 @@ Profiles are untrusted input: they may come from anyone. The only way to get a `
 | `ProfileDocument` | The decoded profile, with nested types for each section |
 | `ProfileRules` | Every limit and allowlist in one place |
 | `ProfileValidationError` | Errors naming the exact field, conforming to `UserFacingError` |
+| `ProfileCatalogue` | Loads every profile in a folder through the validator (invalid files are skipped and listed as rejections) and finds one by executable fingerprint |
+| `ExecutableFingerprint` | SHA 256 of a file, read in 1 MB chunks |
 
 ## How validation works
 

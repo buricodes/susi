@@ -101,8 +101,10 @@ struct AddGameView: View {
         }
         switch source {
         case .installed:
-            if let entry = model.addGame(executable: program, displayName: name) {
-                finish(entry)
+            Task {
+                if let entry = await model.addGame(executable: program, displayName: name) {
+                    finish(entry)
+                }
             }
         case .installer:
             model.installGame(installer: program, displayName: name)

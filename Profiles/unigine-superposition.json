@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "profileId": "unigine-superposition",
+  "profileVersion": 1,
+  "displayName": "Unigine Superposition",
+  "identifiers": {
+    "executableSHA256": ["a006a3ab3103a495486000b17743e74c672c54d6e6c425da62bef1f0e49beb6b"]
+  },
+  "installation": {
+    "method": "localInstaller",
+    "executableRelativePath": "Superposition.exe"
+  },
+  "runtime": {
+    "runtimeId": "wine",
+    "minimumVersion": "11.0",
+    "testedVersions": ["11.0"]
+  },
+  "graphics": {
+    "backend": "dxmt",
+    "programOverrides": { "launcher.exe": "wined3d" }
+  },
+  "compatibility": {
+    "status": "untested",
+    "knownIssues": [
+      { "summary": "The installer crashes under Wine, so the app unpacks it with innoextract instead", "severity": "minor" },
+      { "summary": "The launcher crashes with DXMT, so it uses Wine's own Direct3D", "severity": "minor" }
+    ]
+  }
+}

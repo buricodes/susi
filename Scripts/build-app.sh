@@ -15,6 +15,8 @@ binary="$(/usr/bin/swift build --configuration release --package-path "$app_pack
 /bin/mkdir -p "$output/Contents/MacOS" "$output/Contents/Resources"
 /bin/cp "$binary" "$output/Contents/MacOS/$app_name"
 /bin/cp "$app_package/Info.plist" "$output/Contents/Info.plist"
+/bin/cp -R "$repo_root/Profiles" "$output/Contents/Resources/Profiles"
+/bin/rm -f "$output/Contents/Resources/Profiles/README.md"
 /usr/bin/swift "$repo_root/Scripts/make-app-icon.swift" "$app_package/Resources/logo.png" \
   "$output/Contents/Resources/AppIcon.icns"
 /usr/bin/codesign --force --sign - "$output"

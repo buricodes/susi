@@ -17,22 +17,17 @@ extension AppModel {
     }
 
     @discardableResult
-    public func finishInstall(choosing program: URL) -> LibraryEntry? {
+    public func finishInstall(choosing program: URL) async -> LibraryEntry? {
         guard let progress = installProgress else {
             return nil
         }
-        let entry = LibraryEntry(
-            id: progress.gameID, displayName: progress.displayName, gameFolder: program.deletingLastPathComponent(),
-            executableName: program.lastPathComponent, arguments: [])
-        do {
-            _ = try UserProfileBuilder.validatedProfile(for: entry, runtimeID: WineRuntime.runtimeID)
-        } catch {
-            report(error)
-            return nil
+        let entry = await add(
+            LibraryEntry(
+                id: progress.gameID, displayName: progress.displayName, gameFolder: program.deletingLastPathComponent(),
+                executableName: program.lastPathComponent, arguments: []))
+        if entry != nil {
+            installProgress = nil
         }
-        entries.append(entry)
-        saveLibrary()
-        installProgress = nil
         return entry
     }
 
@@ -62,7 +57,7 @@ extension AppModel {
                 await self?.showInstall(phase)
             }
             if installation.candidates.count == 1, let program = installation.candidates.first {
-                finishInstall(choosing: program)
+                await finishInstall(choosing: program)
             } else {
                 installProgress?.stage = .choosingProgram(
                     candidates: installation.candidates,

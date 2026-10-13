@@ -5,6 +5,7 @@ import LaunchKit
 import Observation
 import PersistenceKit
 import PrefixKit
+import ProfileKit
 import RuntimeKit
 
 @MainActor
@@ -49,6 +50,7 @@ public final class AppModel {
     var supervisors: [URL: LaunchSupervisor] = [:]
     var runningSupervisors: [GameID: LaunchSupervisor] = [:]
     var activeInstaller: GameInstaller?
+    var catalogue = ProfileCatalogue(profiles: [])
 
     public init(environment: AppEnvironment) {
         self.environment = environment
@@ -64,6 +66,12 @@ public final class AppModel {
             entries = try store.load(LibraryDocument.self, named: LibraryDocument.name)?.entries ?? []
         } catch {
             report(error)
+        }
+        if let folder = environment.catalogueFolder {
+            catalogue = await Task.detached {
+                ProfileCatalogue.load(
+                    from: folder, validator: ProfileValidator(supportedRuntimes: [WineRuntime.runtimeID]))
+            }.value
         }
         await refreshRuntimes()
     }
@@ -93,12 +101,22 @@ public final class AppModel {
     }
 
     @discardableResult
-    public func addGame(executable: URL, displayName: String) -> LibraryEntry? {
-        let entry = LibraryEntry(
-            id: UserProfileBuilder.identifier(for: displayName, avoiding: Set(entries.map(\.id))),
-            displayName: displayName.trimmingCharacters(in: .whitespacesAndNewlines),
-            gameFolder: executable.deletingLastPathComponent(), executableName: executable.lastPathComponent,
-            arguments: [])
+    public func addGame(executable: URL, displayName: String) async -> LibraryEntry? {
+        await add(
+            LibraryEntry(
+                id: UserProfileBuilder.identifier(for: displayName, avoiding: Set(entries.map(\.id))),
+                displayName: displayName.trimmingCharacters(in: .whitespacesAndNewlines),
+                gameFolder: executable.deletingLastPathComponent(), executableName: executable.lastPathComponent,
+                arguments: []))
+    }
+
+    func add(_ newEntry: LibraryEntry) async -> LibraryEntry? {
+        var entry = newEntry
+        if let profile = await catalogueProfile(for: entry.executable) {
+            entry.catalogueProfileID = profile.profileID
+            entry.graphicsBackend = profile.document.graphics.backend
+            entry.programBackends = profile.document.graphics.programOverrides
+        }
         do {
             _ = try UserProfileBuilder.validatedProfile(for: entry, runtimeID: WineRuntime.runtimeID)
         } catch {
@@ -108,6 +126,12 @@ public final class AppModel {
         entries.append(entry)
         saveLibrary()
         return entry
+    }
+
+    private func catalogueProfile(for executable: URL) async -> ValidatedProfile? {
+        let catalogue = catalogue
+        let fingerprint = await Task.detached { try? ExecutableFingerprint.sha256(of: executable) }.value
+        return fingerprint.flatMap(catalogue.profile(matchingSHA256:))
     }
 
     public func updateArguments(of game: GameID, to arguments: [String]) {

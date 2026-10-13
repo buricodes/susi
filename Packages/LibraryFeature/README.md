@@ -28,6 +28,7 @@ The app's screens and the logic behind them (roadmap item P1.9; FR-APP-02 to FR-
 
 ## Behaviour worth knowing
 
+* **Catalogue profiles.** When a game is added, its program is fingerprinted off the main thread; if a catalogue profile (`Profiles/`, bundled into the app) matches, its graphics settings are applied and remembered as `catalogueProfileID`.
 * **Profiles for added games** use `existingFolder`, the executable's own folder as the game folder, the DXMT graphics backend and status `untested`. They are rebuilt and validated on every launch, so a hand edited `library.json` cannot bypass validation.
 * **Choosing a runtime.** Play uses the preferred runtime if it is healthy, otherwise the first healthy one found. Phase 0 left several experimental Wine copies in `~/Wine`, so choosing the one you want on the Runtimes screen matters.
 * **Installed games live inside their prefix**, so deleting the Windows environment also deletes the game; the confirmation dialog says so.
