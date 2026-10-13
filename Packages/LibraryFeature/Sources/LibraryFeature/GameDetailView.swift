@@ -25,8 +25,9 @@ struct GameDetailView: View {
                 Section("Game") {
                     LabeledContent("Program", value: entry.executable.path)
                     TextField("Launch options", text: $arguments, prompt: Text("for example -windowed"))
-                        .onSubmit {
-                            model.updateArguments(of: game, to: arguments.split(separator: " ").map(String.init))
+                        .onChange(of: arguments) {
+                            model.updateArguments(
+                                of: game, to: arguments.split(whereSeparator: \.isWhitespace).map(String.init))
                         }
                 }
                 GraphicsSettingsView(entry: entry)
@@ -42,7 +43,7 @@ struct GameDetailView: View {
             }
             .formStyle(.grouped)
             .navigationTitle(entry.displayName)
-            .onAppear { arguments = entry.arguments.joined(separator: " ") }
+            .task(id: game) { arguments = entry.arguments.joined(separator: " ") }
             .confirmationDialog(
                 "Remove \(entry.displayName)?", isPresented: .constant(removal != nil), presenting: removal
             ) { pending in

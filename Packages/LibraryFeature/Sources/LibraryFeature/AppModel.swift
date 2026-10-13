@@ -137,7 +137,7 @@ public final class AppModel {
     }
 
     public func updateArguments(of game: GameID, to arguments: [String]) {
-        guard let index = entries.firstIndex(where: { $0.id == game }) else {
+        guard let index = entries.firstIndex(where: { $0.id == game }), entries[index].arguments != arguments else {
             return
         }
         entries[index].arguments = arguments
