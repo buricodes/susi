@@ -4,8 +4,8 @@ import ProfileKit
 import Testing
 
 struct ProfileCatalogueTests {
-    private static let repositoryProfiles = URL(filePath: #filePath).deletingLastPathComponent()
-        .appending(path: "../../../../Profiles").standardizedFileURL
+    private static let repository = URL(filePath: #filePath).deletingLastPathComponent()
+        .appending(path: "../../../..").standardizedFileURL
     private let folder: URL
 
     init() throws {
@@ -14,8 +14,10 @@ struct ProfileCatalogueTests {
     }
 
     @Test func everyProfileInTheRepositoryIsValid() {
-        let catalogue = ProfileCatalogue.load(from: Self.repositoryProfiles, validator: ProfileSamples.validator)
-        #expect(catalogue.rejections.isEmpty)
+        let validator = ProfileValidator(
+            supportedRuntimes: [RuntimeID("wine")], testRecords: TestRecordLoader(root: Self.repository))
+        let catalogue = ProfileCatalogue.load(from: Self.repository.appending(path: "Profiles"), validator: validator)
+        #expect(catalogue.rejections == [])
         #expect(!catalogue.profiles.isEmpty)
     }
 

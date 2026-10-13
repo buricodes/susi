@@ -1,6 +1,6 @@
 # Game tests (Phase 2)
 
-Candidates and results for the first gaming MVP (`docs/ROADMAP.md` Phase 2). The protocol is `docs/TESTING.md` section 2.1; formal JSON test records under `test-records/` come with roadmap item P2.9, so results are recorded here until then.
+Candidates and results for the first gaming MVP (`docs/ROADMAP.md` Phase 2). The protocol is `docs/TESTING.md` section 2.1; formal JSON test records are in `test-records/` (one per tested configuration); these notes keep the fuller story behind them.
 
 Rules for candidates (`docs/LICENSING.md`, `CLAUDE.md` golden rule 2):
 
@@ -90,5 +90,5 @@ Adapted from `docs/TESTING.md` section 2.1. Benchmarks have no saves, so steps 5
 * The maintainer noted the mouse moved and worked normally in Unigine Superposition in the same Wine build, so ordinary mouse messages work; the problem is specific to games that read pointer input, which supports the `WM_POINTER` explanation.
 * Next: check whether the keyboard works and whether menu items highlight on hover; then evaluate the `WM_POINTER` patch as patch 0002 for our build.
 * **Fixed, 2026-10-13: patch 0002.** Added the patch from Wine bug 53847, attachment 80323 (a trimmed version of Rémi Bernon's mouse pointer emulation, posted for Wine 11.1 as fixing "the mouse in many recent Unity games"). After `EnableMouseInPointer(TRUE)`, Wine sends `WM_POINTERUPDATE`, `WM_POINTERDOWN`, `WM_POINTERUP` and wheel messages alongside the normal mouse messages and answers `GetPointerInfo`. The structure it extends was measured at 168 bytes against a 496 byte limit. With it, the game queried `GetPointerType` 70 times in 20 seconds (it now receives pointer messages) and the maintainer **played the game**: graphics, mouse and sound worked and it was "pretty smooth", with no glitches seen. Keyboard was not tried. Fixtures and the real install and launch tests still pass with the patched build.
-* Status by `docs/TESTING.md` section 2.2: **playable, not yet verified** (no formal test record; keyboard, save and display mode checks not done).
+* Status by `docs/TESTING.md` section 2.2: **partially working**, recorded in `test-records/people-watching/2026-10-13.json` (keyboard, relaunch and display mode checks not done, so not verified).
 * App improvement found again: the installer flow must recognise an already installed game. This is the second time a game was run as an installer by mistake. **Done 2026-10-13**: Add Game switches to Already installed for Unity, Godot and Unreal games and warns about 32 bit programs.

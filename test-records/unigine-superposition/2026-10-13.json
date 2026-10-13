@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "profileId": "unigine-superposition",
+  "profileVersion": 2,
+  "testedOn": "2026-10-13",
+  "tester": "buricodes (maintainer)",
+  "configuration": {
+    "macModel": "Mac17,2",
+    "chip": "M5",
+    "macOSVersion": "26.5.1",
+    "runtimeId": "wine",
+    "runtimeVersion": "11.0",
+    "runtimeBuild": "wine-11.0-dxmt-exports: Wine 11.0 with patches 0001 and 0002, DXMT 0.80 beside Wine's own Direct3D",
+    "graphicsBackend": "dxmt",
+    "programOverrides": { "launcher.exe": "wined3d" },
+    "titleVersion": "1.1 (free edition)",
+    "source": "Unigine official site, Unigine_Superposition-1.1.exe",
+    "executableSHA256": "a006a3ab3103a495486000b17743e74c672c54d6e6c425da62bef1f0e49beb6b"
+  },
+  "steps": [
+    { "step": "configuration", "result": "pass", "notes": "Recorded above." },
+    { "step": "freshPrefix", "result": "pass", "notes": "The app created a new Windows environment for the game." },
+    { "step": "install", "result": "pass", "notes": "The Inno Setup installer crashes under Wine (32 bit, WoW64), so the app unpacked it with innoextract. Superposition.exe chosen from the four programs found." },
+    { "step": "launch", "result": "pass", "notes": "Launched from the app with launcher.exe on Wine's own Direct3D. Without that setting the launcher crashes in DXMT (IDXGIKeyedMutex missing)." },
+    { "step": "play", "result": "pass", "notes": "Benchmark run through several scenes to the end at 1080p Medium, DirectX, seen by the maintainer." },
+    { "step": "relaunch", "result": "notRun", "notes": "Only one full run with the final settings was made through the app." },
+    { "step": "inputAudioDisplay", "result": "notRun", "notes": "Mouse worked in the launcher and full screen switching worked. Audio, windowed mode and switching apps were not checked." },
+    { "step": "performance", "result": "pass", "notes": "About 60 to 65 FPS at 1080p Medium, smooth. Earlier manual run: 160 to 170 FPS average at 720p Low. DXMT reports geometry shader stream output as unsupported, so some effects may be missing." },
+    { "step": "diagnostics", "result": "pass", "notes": "Redacted launch logs kept in the app's Logs folder (launch 20261013-122843-588)." }
+  ],
+  "performance": "About 60 to 65 FPS at 1080p Medium, DirectX, smooth"
+}

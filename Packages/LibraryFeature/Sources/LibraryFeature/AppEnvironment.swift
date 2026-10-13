@@ -4,13 +4,13 @@ public struct AppEnvironment: Sendable {
     public let supportFolder: URL
     public let homeFolder: URL
     public let userName: String
-    public let catalogueFolder: URL?
+    public let catalogueRoot: URL?
 
-    public init(supportFolder: URL, homeFolder: URL, userName: String, catalogueFolder: URL? = nil) {
+    public init(supportFolder: URL, homeFolder: URL, userName: String, catalogueRoot: URL? = nil) {
         self.supportFolder = supportFolder
         self.homeFolder = homeFolder
         self.userName = userName
-        self.catalogueFolder = catalogueFolder
+        self.catalogueRoot = catalogueRoot
     }
 
     public static func standard(bundleIdentifier: String) -> AppEnvironment {
@@ -18,7 +18,7 @@ public struct AppEnvironment: Sendable {
         return AppEnvironment(
             supportFolder: applicationSupport.appending(path: bundleIdentifier, directoryHint: .isDirectory),
             homeFolder: FileManager.default.homeDirectoryForCurrentUser, userName: NSUserName(),
-            catalogueFolder: Bundle.main.resourceURL?.appending(path: "Profiles", directoryHint: .isDirectory))
+            catalogueRoot: Bundle.main.resourceURL)
     }
 
     var stateFolder: URL {

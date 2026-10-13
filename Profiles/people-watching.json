@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "profileId": "people-watching",
+  "profileVersion": 1,
+  "displayName": "people watching",
+  "identifiers": {
+    "executableSHA256": ["91a36fa14dd3ccf390b99720805eda0553da1ca1108381b49c98c938f69dc256"]
+  },
+  "installation": {
+    "method": "existingFolder",
+    "executableRelativePath": "PeopleWatching.exe"
+  },
+  "runtime": {
+    "runtimeId": "wine",
+    "minimumVersion": "11.0",
+    "testedVersions": ["11.0"]
+  },
+  "graphics": {
+    "backend": "dxmt"
+  },
+  "compatibility": {
+    "status": "partiallyWorking",
+    "testedConfigurations": [
+      {
+        "macModel": "Mac17,2",
+        "chip": "M5",
+        "macOSVersion": "26.5.1",
+        "runtimeVersion": "11.0",
+        "testedOn": "2026-10-13",
+        "testRecord": "test-records/people-watching/2026-10-13.json"
+      }
+    ],
+    "knownIssues": [
+      { "summary": "The mouse only works with a runtime that includes Wine patch 0002 (pointer messages)", "severity": "major" },
+      { "summary": "Keyboard, full screen and relaunch not checked yet", "severity": "minor" }
+    ]
+  }
+}

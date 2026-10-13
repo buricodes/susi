@@ -60,6 +60,20 @@ A game test is a scripted, repeatable checklist run by a human (automation later
 
 Stored as JSON under `test-records/<profile id>/<date>.json`, referenced from the profile. A record includes the configuration, each checklist step with pass or fail and notes, and the tester. Records are never edited after the fact; new tests create new records.
 
+Format (schema version 1, read by `TestRecordLoader` in ProfileKit; unknown fields are rejected, files over 64 KB are rejected):
+
+| Field | Meaning |
+|---|---|
+| `schemaVersion` | `1` |
+| `profileId`, `profileVersion` | The profile and version that was tested |
+| `testedOn` | `YYYY-MM-DD`, the same as the profile's tested configuration |
+| `tester` | Who ran the test (1 to 200 characters) |
+| `configuration` | `macModel`, `chip`, `macOSVersion`, `runtimeId`, `runtimeVersion`, `runtimeBuild` (patches and translation layers), `graphicsBackend`, optional `programOverrides`, `titleVersion`, `source`, `executableSHA256` |
+| `steps` | Each of the nine steps exactly once: `configuration`, `freshPrefix`, `install`, `launch`, `play`, `relaunch`, `inputAudioDisplay`, `performance`, `diagnostics`; each with `result` (`pass`, `fail`, `notRun`) and `notes` (up to 500 characters) |
+| `performance` | A one line summary, such as a frame rate |
+
+The validator links records to statuses (`docs/PROFILE_SCHEMA.md` section 3a), so a profile cannot claim more than its records show. `make app` copies `test-records/` into the app beside `Profiles/`.
+
 ### 2.4 Regression testing
 
 * Maintain a regression suite of verified games plus the fixture executables.

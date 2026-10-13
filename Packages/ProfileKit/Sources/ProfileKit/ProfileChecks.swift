@@ -3,6 +3,7 @@ import CoreModels
 struct ProfileChecks {
     let document: ProfileDocument
     let supportedRuntimes: Set<RuntimeID>
+    let testRecords: TestRecordLoader?
 
     func run() throws {
         try checkIdentity()
@@ -98,14 +99,19 @@ struct ProfileChecks {
     private func checkCompatibility() throws {
         let compatibility = document.compatibility
         try require(
-            compatibility.status != .verified, "compatibility.status",
-            "cannot be verified until test records can be checked")
+            compatibility.status != .verified || testRecords != nil, "compatibility.status",
+            "cannot be verified without checking its test records")
         let configurations = compatibility.testedConfigurations ?? []
         try require(
             compatibility.status == .untested || !configurations.isEmpty, "compatibility.testedConfigurations",
             "needs at least one entry unless the status is untested")
         for (index, configuration) in configurations.enumerated() {
-            try checkTestedConfiguration(configuration, "compatibility.testedConfigurations[\(index)]")
+            let field = "compatibility.testedConfigurations[\(index)]"
+            try checkTestedConfiguration(configuration, field)
+            if let testRecords {
+                try checkTestRecord(
+                    testRecords.load(configuration.testRecord), for: configuration, "\(field).testRecord")
+            }
         }
         for (index, issue) in (compatibility.knownIssues ?? []).enumerated() {
             try requireText(
@@ -126,10 +132,35 @@ struct ProfileChecks {
         try require(
             configuration.testedOn.wholeMatch(of: #/\d{4}-\d{2}-\d{2}/#) != nil, "\(field).testedOn",
             "must be YYYY-MM-DD")
+        let recordFolder = "\(ProfileRules.testRecordFolder)\(document.profileId)/"
         try requireRelativePath(configuration.testRecord, "\(field).testRecord")
         try require(
-            configuration.testRecord.hasPrefix(ProfileRules.testRecordFolder), "\(field).testRecord",
-            "must be inside \(ProfileRules.testRecordFolder)")
+            configuration.testRecord.hasPrefix(recordFolder), "\(field).testRecord", "must be inside \(recordFolder)")
+    }
+
+    private func checkTestRecord(
+        _ record: TestRecord, for configuration: ProfileDocument.TestedConfiguration, _ field: String
+    ) throws {
+        let tested = record.configuration
+        try require(
+            record.profileId == document.profileId && record.profileVersion == document.profileVersion, field,
+            "is for a different profile or profile version")
+        try require(
+            [tested.macModel, tested.chip, tested.macOSVersion, tested.runtimeVersion, record.testedOn]
+                == [
+                    configuration.macModel, configuration.chip, configuration.macOSVersion,
+                    configuration.runtimeVersion, configuration.testedOn,
+                ]
+                && tested.runtimeId == document.runtime.runtimeId
+                && tested.graphicsBackend == document.graphics.backend
+                && (tested.programOverrides ?? [:]) == (document.graphics.programOverrides ?? [:]),
+            field, "does not match the tested configuration")
+        try require(
+            (document.identifiers?.executableSHA256 ?? []).contains { $0.lowercased() == tested.executableSHA256 },
+            field, "tested a program this profile does not identify")
+        try require(
+            record.supports(document.compatibility.status), field,
+            "does not support the status \(document.compatibility.status.rawValue)")
     }
 
     private func require(_ condition: Bool, _ field: String, _ reason: String) throws {

@@ -78,7 +78,7 @@ struct ProfileRuleTests {
         expectInvalid(["kernel32": "native"], at: ["launch", "dllOverrides"], field: "launch.dllOverrides.kernel32")
     }
 
-    @Test func rejectsVerifiedUntilTestRecordsCanBeChecked() {
+    @Test func rejectsVerifiedWithoutCheckingTestRecords() {
         expectInvalid("verified", at: ["compatibility", "status"])
     }
 

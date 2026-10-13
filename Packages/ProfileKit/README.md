@@ -15,6 +15,7 @@ Profiles are untrusted input: they may come from anyone. The only way to get a `
 | `ProfileValidationError` | Errors naming the exact field, conforming to `UserFacingError` |
 | `ProfileCatalogue` | Loads every profile in a folder through the validator (invalid files are skipped and listed as rejections) and finds one by executable fingerprint |
 | `ExecutableFingerprint` | SHA 256 of a file, read in 1 MB chunks |
+| `TestRecord`, `TestRecordLoader` | A compatibility test record (`docs/TESTING.md` section 2.3) and its strict loader. Given a loader, `ProfileValidator` checks every tested configuration against its record and the status against the record's steps |
 
 ## How validation works
 
@@ -30,4 +31,4 @@ Profiles are untrusted input: they may come from anyone. The only way to get a `
 
 ## Tests
 
-`ProfileRuleTests` and `ProfileValidatorTests` start from one valid sample (`ProfileSamples`) and change one field at a time to a malicious or invalid value: path traversal, absolute and Windows paths, unknown fields such as `script` or `postInstallHook`, oversized values, NUL characters, injection strings, environment variables such as `DYLD_INSERT_LIBRARIES`, and unknown DLLs.
+`TestRecordTests` covers record loading and the link between records and statuses. `ProfileRuleTests` and `ProfileValidatorTests` start from one valid sample (`ProfileSamples`) and change one field at a time to a malicious or invalid value: path traversal, absolute and Windows paths, unknown fields such as `script` or `postInstallHook`, oversized values, NUL characters, injection strings, environment variables such as `DYLD_INSERT_LIBRARIES`, and unknown DLLs.

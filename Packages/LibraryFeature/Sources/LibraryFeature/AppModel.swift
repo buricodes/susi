@@ -67,10 +67,12 @@ public final class AppModel {
         } catch {
             report(error)
         }
-        if let folder = environment.catalogueFolder {
+        if let root = environment.catalogueRoot {
             catalogue = await Task.detached {
                 ProfileCatalogue.load(
-                    from: folder, validator: ProfileValidator(supportedRuntimes: [WineRuntime.runtimeID]))
+                    from: root.appending(path: "Profiles", directoryHint: .isDirectory),
+                    validator: ProfileValidator(
+                        supportedRuntimes: [WineRuntime.runtimeID], testRecords: TestRecordLoader(root: root)))
             }.value
         }
         await refreshRuntimes()

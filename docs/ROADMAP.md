@@ -65,7 +65,7 @@ The test executable exercises the Direct3D 11 graphics path, so the graphics mil
 * [ ] P2.6 Dependency installation from the allowlist.
 * [ ] P2.7 Failure classification across categories (FR-DIAG-02) and diagnostics export (FR-DIAG-04).
 * [ ] P2.8 Controller, audio and window behaviour checks (FR-LCH-07).
-* [ ] P2.9 Run the test protocol and publish records.
+* [ ] P2.9 Run the test protocol and publish records. Record format, validator checks and the first two records (Superposition, people watching: partially working) done 2026-10-14; more titles needed for the gate.
 
 **Gate:** 3 to 5 games with reproducible test records at Verified or Partially working.
 

@@ -37,6 +37,28 @@ enum ProfileSamples {
         ]
     }
 
+    static let recordPath = "test-records/example-game/2026-10-12.json"
+
+    static func record(passing passed: Set<String> = Set(TestRecord.Step.allCases.map(\.rawValue))) -> [String: Any] {
+        [
+            "schemaVersion": 1,
+            "profileId": "example-game",
+            "profileVersion": 3,
+            "testedOn": "2026-10-12",
+            "tester": "maintainer",
+            "configuration": [
+                "macModel": "Mac17,2", "chip": "M5", "macOSVersion": "26.5.1", "runtimeId": "wine",
+                "runtimeVersion": "11.0", "runtimeBuild": "test build", "graphicsBackend": "dxmt",
+                "titleVersion": "1.0", "source": "developer's site",
+                "executableSHA256": String(repeating: "a", count: 64),
+            ],
+            "steps": TestRecord.Step.allCases.map { step in
+                ["step": step.rawValue, "result": passed.contains(step.rawValue) ? "pass" : "notRun", "notes": ""]
+            },
+            "performance": "smooth",
+        ]
+    }
+
     static func setting(_ value: Any?, at path: [String], in object: [String: Any] = valid()) -> [String: Any] {
         var copy = object
         guard let key = path.first else {

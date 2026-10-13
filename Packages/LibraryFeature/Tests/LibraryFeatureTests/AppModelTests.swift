@@ -137,7 +137,7 @@ struct AppModelTests {
     }
 
     @Test func appliesAMatchingCatalogueProfile() async throws {
-        let catalogueFolder = root.appending(path: "Catalogue")
+        let catalogueFolder = root.appending(path: "Catalogue/Profiles")
         let gameFolder = root.appending(path: "Game")
         try FileManager.default.createDirectory(at: catalogueFolder, withIntermediateDirectories: true)
         try FileManager.default.createDirectory(at: gameFolder, withIntermediateDirectories: true)
@@ -155,7 +155,7 @@ struct AppModelTests {
         let model = AppModel(
             environment: AppEnvironment(
                 supportFolder: root.appending(path: "Support"), homeFolder: root.appending(path: "Home"),
-                userName: "testuser", catalogueFolder: catalogueFolder))
+                userName: "testuser", catalogueRoot: catalogueFolder.deletingLastPathComponent()))
         await model.load()
         let entry = try #require(await model.addGame(executable: program, displayName: "My Game"))
         #expect(entry.catalogueProfileID == ProfileID("catalogued-game"))

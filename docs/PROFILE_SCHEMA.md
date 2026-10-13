@@ -109,12 +109,13 @@ Values above are illustrative, not tested results.
 
 These follow from the rules above while parts of the system do not exist yet:
 
-* **`verified` is rejected.** Rule 4 needs passing test records, which arrive with the test protocol in Phase 2 (P2.9). Until the validator can check them, it refuses `verified` rather than trusting it (`CLAUDE.md` golden rule 1).
+* **Test records are checked when the validator has them.** The app's catalogue and the repository test give `ProfileValidator` a `TestRecordLoader`. Each tested configuration's record must then exist, be valid (`docs/TESTING.md` section 2.3), name the same profile id and version, match the configuration (Mac, chip, macOS, runtime, date, graphics settings) and have tested a program listed in `identifiers.executableSHA256`. The status must follow from the steps: `verified` needs every step passed, `partiallyWorking` needs launch and play passed, `knownIssues` needs a failed step, `incompatible` needs play not passed.
+* **`verified` needs records.** A validator without a loader (for example for profiles the app builds for the user's own games) refuses `verified` rather than trusting it (`CLAUDE.md` golden rule 1). The JSON Schema file leaves `verified` out for the same reason.
 * **Dependencies allowlist is empty.** No installer source has been reviewed and checksummed yet, so any dependency is rejected.
 * **Workarounds must be empty.** No declarative workaround settings are allowlisted yet.
 * **Environment allowlist:** `WINEESYNC`, `WINEMSYNC`. **DLL allowlist:** `d3d9`, `d3d10core`, `d3d11`, `dxgi`. Additions need review.
 * **Text fields** (`displayName`, `macModel`, `chip`, issue summaries) reject control characters.
-* **Paths** must not contain backslashes or colons, so Windows style and drive letter paths are rejected. Test records must be inside `test-records/`.
+* **Paths** must not contain backslashes or colons, so Windows style and drive letter paths are rejected. Test records must be inside `test-records/<profile id>/`.
 
 ---
 

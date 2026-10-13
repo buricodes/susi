@@ -88,4 +88,18 @@ public struct TestRecord: Decodable, Sendable, Equatable {
     public var allStepsPassed: Bool {
         steps.allSatisfy { $0.result == .pass }
     }
+
+    public func supports(_ status: CompatibilityStatus) -> Bool {
+        switch status {
+        case .verified: allStepsPassed
+        case .partiallyWorking: passed(.launch) && passed(.play)
+        case .knownIssues: steps.contains { $0.result == .fail }
+        case .incompatible: !passed(.play)
+        case .untested: true
+        }
+    }
+
+    private func passed(_ step: Step) -> Bool {
+        steps.contains { $0.step == step && $0.result == .pass }
+    }
 }

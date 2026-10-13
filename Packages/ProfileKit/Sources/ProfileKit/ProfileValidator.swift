@@ -7,9 +7,11 @@ public struct ProfileValidator: Sendable {
     }
 
     private let supportedRuntimes: Set<RuntimeID>
+    private let testRecords: TestRecordLoader?
 
-    public init(supportedRuntimes: Set<RuntimeID>) {
+    public init(supportedRuntimes: Set<RuntimeID>, testRecords: TestRecordLoader? = nil) {
         self.supportedRuntimes = supportedRuntimes
+        self.testRecords = testRecords
     }
 
     public func validate(_ data: Data) throws -> ValidatedProfile {
@@ -21,7 +23,7 @@ public struct ProfileValidator: Sendable {
             throw ProfileValidationError.unsupportedSchemaVersion(version)
         }
         let document = try decode(ProfileDocument.self, from: data)
-        try ProfileChecks(document: document, supportedRuntimes: supportedRuntimes).run()
+        try ProfileChecks(document: document, supportedRuntimes: supportedRuntimes, testRecords: testRecords).run()
         return ValidatedProfile(document: document)
     }
 
