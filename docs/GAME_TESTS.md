@@ -93,11 +93,10 @@ Adapted from `docs/TESTING.md` section 2.1. Benchmarks have no saves, so steps 5
 * Status by `docs/TESTING.md` section 2.2: **partially working**, recorded in `test-records/people-watching/2026-10-13.json` (keyboard, relaunch and display mode checks not done, so not verified).
 * App improvement found again: the installer flow must recognise an already installed game. This is the second time a game was run as an installer by mistake. **Done 2026-10-13**: Add Game switches to Already installed for Unity, Godot and Unreal games and warns about 32 bit programs.
 
-### Chromium based programs (NW.js game, not catalogued), 2026-10-14
+### Chromium based programs, 2026-10-14
 
-A 64 bit RPG Maker MZ game, which runs on NW.js (Chromium), tested privately and not added to the catalogue.
+A technical note, not a game result.
 
-* With default settings the window showed only its title bar, with sound. Chromium draws in a separate GPU process and hands the picture to the main window. DXMT logged `CreateSwapChain: cross-process swapchain not supported yet`; with Wine's own Direct3D, Wine's Mac driver logged `macdrv_surface_create DC for window … of other process: not implemented` and about 170,000 `GL_INVALID_OPERATION … glClientWaitSync` lines a minute.
-* That flood exposed a Susi bug: the log writer fell behind and Susi grew past 100 GB. Fixed the same day (DiagnosticsKit README, "Size limit").
-* With the Chromium switch `--in-process-gpu` (GPU work inside the main process), both DXMT and wined3d drew the game and the maintainer saw the picture and heard sound. No error flood; peak memory 1.8 GB (wined3d) and 2.5 GB (DXMT).
-* **Relevance to Steam (Phase 3):** Steam's sign in window is also Chromium (CEF) and also shows black. Cross-process drawing is the likely shared cause, so `--in-process-gpu` (or an equivalent Steam option) is the first thing to try there.
+* Chromium (used by NW.js, Electron and CEF programs) draws in a separate GPU process and hands the picture to the main window. Neither DXMT (`CreateSwapChain: cross-process swapchain not supported yet`) nor Wine's Mac driver with wined3d (`macdrv_surface_create DC for window … of other process: not implemented`) supports that, so such windows show only their title bar.
+* The Chromium switch `--in-process-gpu` keeps GPU work in the main process and the picture appears, with DXMT and with wined3d.
+* **Relevance to Steam (Phase 3):** Steam's sign in window is CEF and also shows black, so `--in-process-gpu` (or an equivalent Steam option) is the first thing to try there.
