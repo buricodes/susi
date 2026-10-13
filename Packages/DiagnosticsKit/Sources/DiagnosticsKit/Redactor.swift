@@ -14,10 +14,10 @@ public struct Redactor: Redacting {
 
     private static let credentialPatterns: [(pattern: String, template: String)] = [
         ("(?i)(authorization[\"']?\\s*[:=]\\s*)(?:\"[^\"]*\"|'[^']*'|[^\\r\\n]+)", "$1[REDACTED]"),
-        ("(?i)([\"']?\(sensitiveName)[\"']?\\s*[=:]\\s*)\(quotedOrBareValue)", "$1[REDACTED]"),
+        ("(?i)([\"']?(?<![A-Za-z0-9_-])\(sensitiveName)[\"']?\\s*[=:]\\s*)\(quotedOrBareValue)", "$1[REDACTED]"),
         ("eyJ[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+", "[REDACTED_TOKEN]"),
         ("\\b7656119\\d{10}\\b", "[REDACTED_STEAM_ID]"),
-        ("[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}", "[REDACTED_EMAIL]"),
+        ("(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}", "[REDACTED_EMAIL]"),
     ]
 
     private let rules: [RedactionRule]

@@ -17,8 +17,10 @@ struct RedactedLogWriterTests {
         file = temporary.url.appending(path: "stdout.log")
     }
 
-    private func written(_ chunks: [String]) async throws -> String {
-        let writer = try RedactedLogWriter(creating: file, redactor: UppercaseSecretRedactor())
+    private func written(_ chunks: [String], byteLimit: Int = RedactedLogWriter.defaultByteLimit) async throws
+        -> String
+    {
+        let writer = try RedactedLogWriter(creating: file, redactor: UppercaseSecretRedactor(), byteLimit: byteLimit)
         for chunk in chunks {
             try await writer.append(Data(chunk.utf8))
         }
@@ -43,5 +45,22 @@ struct RedactedLogWriterTests {
         try await writer.append(Data([0x66, 0xFF, 0x0A]))
         try await writer.finish()
         #expect(try String(contentsOf: file, encoding: .utf8) == "fÿ\n")
+    }
+
+    @Test func writesManyLinesFromOneChunk() async throws {
+        let lines = (0..<1_000).map { "line \($0) SECRET\n" }
+        #expect(
+            try await written([lines.joined()]) == lines.joined().replacingOccurrences(of: "SECRET", with: "[REDACTED]")
+        )
+    }
+
+    @Test func stopsAtTheSizeLimit() async throws {
+        let log = try await written(["first line\n", "second line that goes over\n", "third\n"], byteLimit: 20)
+        #expect(log == "first line\n[Log stopped here: it reached the 0 MB limit]\n")
+    }
+
+    @Test func stopsWhenOneUnfinishedLineGrowsPastTheLimit() async throws {
+        let log = try await written([String(repeating: "x", count: 30)], byteLimit: 20)
+        #expect(log == "[Log stopped here: it reached the 0 MB limit]\n")
     }
 }

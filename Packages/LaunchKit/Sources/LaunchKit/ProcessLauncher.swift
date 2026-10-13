@@ -55,8 +55,11 @@ public struct FoundationProcessLauncher: ProcessLauncher {
         return FoundationRunningProcess(process: process, exits: exits, pumps: pumps)
     }
 
+    private static let bufferedChunkLimit = 256
+
     private static func pump(_ handle: FileHandle, into writer: RedactedLogWriter) -> Task<Void, Never> {
-        let (chunks, continuation) = AsyncStream.makeStream(of: Data.self)
+        let (chunks, continuation) = AsyncStream.makeStream(
+            of: Data.self, bufferingPolicy: .bufferingOldest(bufferedChunkLimit))
         handle.readabilityHandler = { readable in
             let data = readable.availableData
             if data.isEmpty {

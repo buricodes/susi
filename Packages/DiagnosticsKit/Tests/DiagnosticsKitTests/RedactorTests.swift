@@ -35,6 +35,15 @@ struct RedactorTests {
         #expect(redactor.redact(line) == "refresh [REDACTED_TOKEN] then continue")
     }
 
+    @Test(arguments: [
+        (#"x"password"=hunter2"#, #"x"password"=[REDACTED]"#), ("a.b@example.com", "[REDACTED_EMAIL]"),
+        ("log: my_session-id: abc123", "log: my_session-id: [REDACTED]"),
+        ("several\nlines token=abc\nend", "several\nlines token=[REDACTED]\nend"),
+    ])
+    func redactsSecretsWhereverTheyStart(line: String, expected: String) {
+        #expect(redactor.redact(line) == expected)
+    }
+
     @Test func redactsSteamIDs() {
         #expect(redactor.redact("logged on 76561197960287930 ok") == "logged on [REDACTED_STEAM_ID] ok")
     }
