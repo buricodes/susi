@@ -29,7 +29,8 @@ A profile describes how to run one game on one configuration. Profiles are **dat
     "testedVersions": ["10.0"]
   },
   "graphics": {
-    "backend": "dxmt"
+    "backend": "dxmt",
+    "programOverrides": { "launcher.exe": "wined3d" }
   },
   "dependencies": ["vcrun2022"],
   "launch": {
@@ -80,6 +81,7 @@ Values above are illustrative, not tested results.
 | `runtime.minimumVersion` | string | no | Version string |
 | `runtime.testedVersions` | array of string | no | Version strings |
 | `graphics.backend` | enum | yes | `wined3d`, `dxmt`, `d3dmetal`, `dxvk` (`dxmt` added 2026-10-12, ADR 0008) |
+| `graphics.programOverrides` | object | no | Program file name (letters, digits, space, `.`, `_`, `(`, `)`, `-`, ending `.exe`) to backend, for programs that need a different backend from `graphics.backend`; at most 16 entries (added 2026-10-13, non breaking) |
 | `dependencies` | array of enum | no | From the reviewed dependency allowlist only |
 | `launch.arguments` | array of string | no | Max 32 entries, max 256 characters each, no NUL characters |
 | `launch.environment` | object | no | Keys from the environment allowlist only |

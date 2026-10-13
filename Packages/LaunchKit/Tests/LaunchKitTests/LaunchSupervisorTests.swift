@@ -23,6 +23,16 @@ struct LaunchSupervisorTests {
         #expect(command.workingDirectory?.path.hasSuffix("/Game/Example/Win64") == true)
     }
 
+    @Test func appliesTheProfilesGraphicsSettingsBeforeLaunching() async throws {
+        let runtime = FakeRuntime()
+        _ = try await fixture.supervisor(runtime: runtime, launcher: FakeLauncher(.exits(.exited(code: 0)))).launch(
+            try fixture.request())
+        #expect(
+            runtime.configuredGraphics == [
+                GraphicsConfiguration(defaultBackend: .dxmt, programOverrides: ["launcher.exe": .wined3d])
+            ])
+    }
+
     @Test func reportsAGameThatEndsDuringStartup() async throws {
         let start = try await fixture.supervisor(launcher: FakeLauncher(.exits(.exited(code: 3)))).launch(
             try fixture.request())

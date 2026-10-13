@@ -9,6 +9,7 @@ struct ProfileChecks {
         try checkIdentifiers()
         try checkInstallation()
         try checkRuntime()
+        try checkGraphics()
         try checkDependencies()
         try checkLaunch()
         try checkCompatibility()
@@ -51,6 +52,18 @@ struct ProfileChecks {
         let versions = [document.runtime.minimumVersion].compactMap { $0 } + (document.runtime.testedVersions ?? [])
         for version in versions {
             try requireVersion(version, "runtime")
+        }
+    }
+
+    private func checkGraphics() throws {
+        let overrides = document.graphics.programOverrides ?? [:]
+        try require(
+            overrides.count <= ProfileRules.programOverrideMaximum, "graphics.programOverrides", "has too many entries")
+        for program in overrides.keys {
+            try require(
+                program.wholeMatch(of: #/[A-Za-z0-9 ._()\-]+\.(exe|EXE|Exe)/#) != nil,
+                "graphics.programOverrides.\(program)",
+                "must be a program file name such as launcher.exe")
         }
     }
 

@@ -123,6 +123,21 @@
             "d3dmetal",
             "dxvk"
           ]
+        },
+        "programOverrides": {
+          "type": "object",
+          "maxProperties": 16,
+          "propertyNames": {
+            "pattern": "^[A-Za-z0-9 ._()\\-]+\\.(exe|EXE|Exe)$"
+          },
+          "additionalProperties": {
+            "enum": [
+              "wined3d",
+              "dxmt",
+              "d3dmetal",
+              "dxvk"
+            ]
+          }
         }
       }
     },

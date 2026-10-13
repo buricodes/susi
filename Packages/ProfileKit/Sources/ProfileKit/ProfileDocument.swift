@@ -91,14 +91,16 @@ extension ProfileDocument {
 
     public struct Graphics: Decodable, Sendable, Equatable {
         public let backend: GraphicsBackend
+        public let programOverrides: [String: GraphicsBackend]?
 
         private enum CodingKeys: String, CodingKey, CaseIterable {
-            case backend
+            case backend, programOverrides
         }
 
         public init(from decoder: any Decoder) throws {
             let container = try decoder.container(strictlyKeyedBy: CodingKeys.self)
             backend = try container.decode(GraphicsBackend.self, forKey: .backend)
+            programOverrides = try container.decodeIfPresent([String: GraphicsBackend].self, forKey: .programOverrides)
         }
     }
 

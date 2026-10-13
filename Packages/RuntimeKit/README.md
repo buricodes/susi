@@ -18,6 +18,8 @@ Finds Wine installations, checks they work and builds the commands that run Wind
 | `WineRuntimeDetector` | Finds Wine installations in given folders |
 | `RuntimeManager` | Actor holding every detected installation and its health |
 | `RuntimeError` | Errors with plain English messages and suggested actions (FR-RT-04) |
+| `GraphicsConfiguration` | A game's default graphics backend plus per program overrides |
+| `ProcessEnvironment` | Builds every child process's environment: the app's own, minus host settings that change Windows behaviour (`NoDefaultCurrentDirectoryInExePath`, any `WINE…`), plus the command's settings |
 
 ## Health check
 
@@ -35,9 +37,22 @@ Finds Wine installations, checks they work and builds the commands that run Wind
 * **Stopping:** `terminateProcesses(in:)` runs `wineserver -k` for that prefix, ending every Wine process in it, including stuck ones and anything the game started.
 * **New prefixes:** `initialisePrefix(at:)` runs `wine wineboot --init`, then `wineserver -w` to wait until Wine has finished, with the add ons disabled.
 
+## Graphics backends
+
+A runtime declares the backends it can provide (`supportedGraphicsBackends`). Our Wine build keeps Wine's own Direct3D (`wined3d`) as its built in DLLs and DXMT's `d3d11`, `dxgi` and `d3d10core` in `lib/dxmt/`, marked as ordinary (native) DLLs (`Spikes/wine-build/install-dxmt.sh`). So `WineRuntime` offers `wined3d` always, and `dxmt` when `lib/dxmt` exists.
+
+`configureGraphics(_:in:)` runs before every launch:
+
+1. Refuses backends the runtime lacks and unsafe program names (letters, digits, space, `.`, `_`, `(`, `)`, `-`, ending `.exe`).
+2. If any program uses DXMT, copies DXMT's DLLs into the prefix's `system32` (64 bit) and `syswow64` (32 bit).
+3. Writes `C:\windows\temp\susi-graphics.reg`: Wine's `DllOverrides` for the three DLLs set to `builtin` (wined3d) or `native` (DXMT) for the default backend, plus `AppDefaults\<program>\DllOverrides` for each override. Overrides written last time (listed in the prefix's `.susi-graphics-programs`) are deleted first, so removed overrides never linger.
+4. Imports it with `wine regedit /S`.
+
+Per program settings are how one game can use two backends: Superposition's launcher needs wined3d (DXMT lacks `IDXGIKeyedMutex`, which its interface uses) while the benchmark needs DXMT (`docs/GAME_TESTS.md`).
+
 ## Process runner details
 
-* The child inherits the app's environment, with the command's environment merged on top.
+* The child gets the environment from `ProcessEnvironment`: the app's own without host settings that change Windows behaviour, with the command's environment on top. A stray `NoDefaultCurrentDirectoryInExePath` once stopped Superposition's starter from finding its launcher.
 * Standard output and error are read concurrently while the process runs, so a chatty program cannot fill a pipe and hang.
 * Timeouts are checked every 20 ms; on timeout the process is terminated and `timedOut` is thrown.
 * Output that is not valid UTF-8 is read as ISO Latin 1, so it is never lost.

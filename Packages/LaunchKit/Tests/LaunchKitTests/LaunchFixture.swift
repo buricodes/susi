@@ -10,7 +10,8 @@ final class LaunchFixture {
         {
           "schemaVersion": 1, "profileId": "example-game", "profileVersion": 1, "displayName": "Example Game",
           "installation": {"method": "existingFolder", "executableRelativePath": "Example/Win64/Game.exe"},
-          "runtime": {"runtimeId": "wine"}, "graphics": {"backend": "dxmt"},
+          "runtime": {"runtimeId": "wine"},
+          "graphics": {"backend": "dxmt", "programOverrides": {"launcher.exe": "wined3d"}},
           "launch": {"arguments": ["-windowed", "SECRET"], "environment": {"WINEESYNC": "1"},
                      "dllOverrides": {"dxgi": "native,builtin", "d3d11": "builtin"}},
           "compatibility": {"status": "untested"}

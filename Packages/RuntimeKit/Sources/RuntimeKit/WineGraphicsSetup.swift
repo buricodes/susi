@@ -1,0 +1,59 @@
+import CoreModels
+import Foundation
+
+struct WineGraphicsSetup {
+    static let direct3DLibraries = ["d3d11", "dxgi", "d3d10core"]
+    static let dxmtFolder = "lib/dxmt"
+    static let windowsFolders = [
+        "x86_64-windows": "drive_c/windows/system32", "i386-windows": "drive_c/windows/syswow64",
+    ]
+    static let registryFile = "drive_c/windows/temp/susi-graphics.reg"
+    static let registryWindowsPath = #"C:\windows\temp\susi-graphics.reg"#
+    static let programListFile = ".susi-graphics-programs"
+    static let overrideModes: [GraphicsBackend: String] = [.wined3d: "builtin", .dxmt: "native"]
+
+    let installation: URL
+    let prefix: URL
+
+    static func dxmtAvailable(in installation: URL) -> Bool {
+        FileManager.default.fileExists(atPath: installation.appending(path: dxmtFolder).path)
+    }
+
+    func copyDXMT() throws {
+        for (architecture, folder) in Self.windowsFolders {
+            let source = installation.appending(path: "\(Self.dxmtFolder)/\(architecture)")
+            let destination = prefix.appending(path: folder)
+            try FileManager.default.createDirectory(at: destination, withIntermediateDirectories: true)
+            for library in Self.direct3DLibraries {
+                let target = destination.appending(path: "\(library).dll")
+                try? FileManager.default.removeItem(at: target)
+                try FileManager.default.copyItem(at: source.appending(path: "\(library).dll"), to: target)
+            }
+        }
+    }
+
+    func writeRegistryFile(for configuration: GraphicsConfiguration) throws {
+        let previousPrograms =
+            (try? String(contentsOf: prefix.appending(path: Self.programListFile), encoding: .utf8))?
+            .split(separator: "\n").map(String.init).filter(GraphicsConfiguration.isSafeProgramName) ?? []
+        var lines = ["REGEDIT4", ""]
+        lines += previousPrograms.flatMap {
+            [#"[-HKEY_CURRENT_USER\Software\Wine\AppDefaults\\#($0)\DllOverrides]"#, ""]
+        }
+        lines += section(#"HKEY_CURRENT_USER\Software\Wine\DllOverrides"#, backend: configuration.defaultBackend)
+        for (program, backend) in configuration.programOverrides.sorted(by: { $0.key < $1.key }) {
+            lines += section(#"HKEY_CURRENT_USER\Software\Wine\AppDefaults\\#(program)\DllOverrides"#, backend: backend)
+        }
+        let registry = prefix.appending(path: Self.registryFile)
+        try FileManager.default.createDirectory(
+            at: registry.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try Data(lines.joined(separator: "\r\n").utf8).write(to: registry, options: .atomic)
+        let programs = configuration.programOverrides.keys.sorted().joined(separator: "\n")
+        try Data(programs.utf8).write(to: prefix.appending(path: Self.programListFile), options: .atomic)
+    }
+
+    private func section(_ key: String, backend: GraphicsBackend) -> [String] {
+        let mode = Self.overrideModes[backend] ?? "builtin"
+        return ["[\(key)]"] + Self.direct3DLibraries.map { "\"\($0)\"=\"\(mode)\"" } + [""]
+    }
+}

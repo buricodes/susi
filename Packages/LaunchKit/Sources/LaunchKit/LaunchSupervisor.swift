@@ -63,6 +63,10 @@ public actor LaunchSupervisor {
         }
         let program = try LaunchPreparation.program(for: request)
         let prefix = try await preparePrefix(for: game, runtimeVersion: info.version, onPhase: onPhase)
+        let graphics = request.profile.document.graphics
+        try await runtime.configureGraphics(
+            GraphicsConfiguration(defaultBackend: graphics.backend, programOverrides: graphics.programOverrides ?? [:]),
+            in: prefix.wineprefix)
         await onPhase(.startingGame)
         let command = runtime.makeCommand(running: program, prefix: prefix.wineprefix)
         let logged = try starter.start(command, for: game, at: now())

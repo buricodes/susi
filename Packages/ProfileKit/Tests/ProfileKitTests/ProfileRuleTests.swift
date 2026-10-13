@@ -96,4 +96,20 @@ struct ProfileRuleTests {
     @Test func rejectsWorkaroundsUntilSomeAreAllowlisted() {
         expectInvalid(["run-script"], at: ["compatibility", "workarounds"])
     }
+
+    @Test func acceptsProgramGraphicsOverrides() throws {
+        let profile = ProfileSamples.setting(["launcher.exe": "wined3d"], at: ["graphics", "programOverrides"])
+        #expect(try ProfileSamples.validate(profile).document.graphics.programOverrides == ["launcher.exe": .wined3d])
+    }
+
+    @Test(arguments: ["../launcher.exe", "launcher.dll", "bin/launcher.exe", "a\"b.exe"])
+    func rejectsUnsafeProgramNamesInGraphicsOverrides(program: String) {
+        expectInvalid(
+            [program: "wined3d"], at: ["graphics", "programOverrides"], field: "graphics.programOverrides.\(program)")
+    }
+
+    @Test func rejectsTooManyGraphicsOverrides() {
+        let overrides = Dictionary(uniqueKeysWithValues: (0..<17).map { ("program\($0).exe", "wined3d") })
+        expectInvalid(overrides, at: ["graphics", "programOverrides"])
+    }
 }

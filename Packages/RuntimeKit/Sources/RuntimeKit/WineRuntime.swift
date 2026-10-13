@@ -75,6 +75,36 @@ public struct WineRuntime: CompatibilityRuntime {
         [disabledAddOns, programOverrides].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ";")
     }
 
+    public var supportedGraphicsBackends: Set<GraphicsBackend> {
+        WineGraphicsSetup.dxmtAvailable(in: installation)
+            ? [.wined3d, .dxmt] : [.wined3d]
+    }
+
+    public func configureGraphics(_ configuration: GraphicsConfiguration, in prefix: URL) async throws {
+        if let unsupported = configuration.backends.subtracting(supportedGraphicsBackends).first {
+            throw RuntimeError.unsupportedGraphicsBackend(unsupported)
+        }
+        if let unsafe = configuration.programOverrides.keys.first(where: {
+            !GraphicsConfiguration.isSafeProgramName($0)
+        }) {
+            throw RuntimeError.unsafeProgramName(unsafe)
+        }
+        let setup = WineGraphicsSetup(installation: installation, prefix: prefix)
+        do {
+            if configuration.backends.contains(.dxmt) {
+                try setup.copyDXMT()
+            }
+            try setup.writeRegistryFile(for: configuration)
+        } catch {
+            throw RuntimeError.graphicsSetupFailed(reason: "\(error)")
+        }
+        let environment = ["WINEPREFIX": prefix.path, "WINEDLLOVERRIDES": Self.disabledAddOns]
+        try await runSuccessfully(
+            ProcessCommand(
+                executable: wine, arguments: ["regedit", "/S", WineGraphicsSetup.registryWindowsPath],
+                environment: environment))
+    }
+
     public func terminateProcesses(in prefix: URL) async throws {
         let command = ProcessCommand(
             executable: wineserver, arguments: ["-k"], environment: ["WINEPREFIX": prefix.path])

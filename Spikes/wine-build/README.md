@@ -67,7 +67,13 @@ Requires: Rosetta 2, Xcode, MinGW w64 (`brew install mingw-w64`), GNU Bison 3 (`
 Spikes/wine-build/install-dxmt.sh ~/Wine/wine-11.0-dxmt-exports ~/Wine/build
 ```
 
-Downloads DXMT v0.80 (SHA 256 pinned), then copies `winemetal.so` and the 64 bit and 32 bit `d3d10core`, `d3d11`, `dxgi` and `winemetal` DLLs into the Wine install, as DXMT's installation guide describes for its `builtin` release.
+Downloads DXMT v0.80 (SHA 256 pinned) and installs it **beside** Wine's own Direct3D, so the app can choose per game and per program:
+
+* `winemetal.so` and the 64 bit and 32 bit `winemetal.dll` (DXMT's bridge to Metal) go into Wine's own `lib/wine` folders as builtin DLLs.
+* DXMT's `d3d11`, `dxgi` and `d3d10core` go into `lib/dxmt/<architecture>/`, with the 16 byte `Wine builtin DLL` marker at offset 64 cleared. Wine reads that marker (`dlls/ntdll/loader.c`) to tell its own DLLs from ordinary ones, so without it these load as native DLLs.
+* Wine's own `d3d11`, `dxgi` and `d3d10core` are left untouched as the default.
+
+`RuntimeKit` then copies DXMT's DLLs into a prefix and sets `DllOverrides` before each launch.
 
 ## Results
 

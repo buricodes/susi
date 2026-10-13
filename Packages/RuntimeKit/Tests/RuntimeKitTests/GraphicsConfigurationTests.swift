@@ -1,0 +1,80 @@
+import CoreModels
+import Foundation
+import RuntimeKit
+import Testing
+
+struct GraphicsConfigurationTests {
+    private let fixture: WineInstallationFixture
+    private let prefix: URL
+    private let runner = FakeProcessRunner.healthyWine()
+
+    init() throws {
+        fixture = try WineInstallationFixture()
+        for architecture in ["x86_64-windows", "i386-windows"] {
+            let folder = fixture.installation.appending(path: "lib/dxmt/\(architecture)")
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            for library in ["d3d11", "dxgi", "d3d10core"] {
+                try Data("dxmt \(architecture)".utf8).write(to: folder.appending(path: "\(library).dll"))
+            }
+        }
+        prefix = fixture.root.appending(path: "prefix")
+        try FileManager.default.createDirectory(at: prefix, withIntermediateDirectories: true)
+    }
+
+    private var runtime: WineRuntime {
+        WineRuntime(installation: fixture.installation, runner: runner)
+    }
+
+    private func registry() throws -> String {
+        try String(contentsOf: prefix.appending(path: "drive_c/windows/temp/susi-graphics.reg"), encoding: .utf8)
+    }
+
+    @Test func offersDXMTOnlyWhenTheRuntimeHasIt() throws {
+        #expect(runtime.supportedGraphicsBackends == [.wined3d, .dxmt])
+        let plain = try WineInstallationFixture()
+        #expect(WineRuntime(installation: plain.installation, runner: runner).supportedGraphicsBackends == [.wined3d])
+    }
+
+    @Test func copiesDXMTIntoThePrefixWhenUsed() async throws {
+        try await runtime.configureGraphics(GraphicsConfiguration(defaultBackend: .dxmt), in: prefix)
+        let system32 = prefix.appending(path: "drive_c/windows/system32/d3d11.dll")
+        let syswow64 = prefix.appending(path: "drive_c/windows/syswow64/dxgi.dll")
+        #expect(try String(contentsOf: system32, encoding: .utf8) == "dxmt x86_64-windows")
+        #expect(try String(contentsOf: syswow64, encoding: .utf8) == "dxmt i386-windows")
+    }
+
+    @Test func setsTheDefaultBackendAndProgramOverrides() async throws {
+        let configuration = GraphicsConfiguration(defaultBackend: .dxmt, programOverrides: ["launcher.exe": .wined3d])
+        try await runtime.configureGraphics(configuration, in: prefix)
+        let text = try registry()
+        #expect(text.contains(#"[HKEY_CURRENT_USER\Software\Wine\DllOverrides]\#r\#n"d3d11"="native""#))
+        #expect(
+            text.contains(
+                #"[HKEY_CURRENT_USER\Software\Wine\AppDefaults\launcher.exe\DllOverrides]\#r\#n"d3d11"="builtin""#))
+        #expect(runner.commands.last?.arguments == ["regedit", "/S", #"C:\windows\temp\susi-graphics.reg"#])
+        #expect(runner.commands.last?.environment["WINEPREFIX"] == prefix.path)
+    }
+
+    @Test func removesOverridesFromThePreviousLaunch() async throws {
+        try await runtime.configureGraphics(
+            GraphicsConfiguration(defaultBackend: .dxmt, programOverrides: ["launcher.exe": .wined3d]), in: prefix)
+        try await runtime.configureGraphics(GraphicsConfiguration(defaultBackend: .dxmt), in: prefix)
+        let text = try registry()
+        #expect(text.contains(#"[-HKEY_CURRENT_USER\Software\Wine\AppDefaults\launcher.exe\DllOverrides]"#))
+        #expect(!text.contains(#"[HKEY_CURRENT_USER\Software\Wine\AppDefaults\launcher.exe"#))
+    }
+
+    @Test func refusesBackendsTheRuntimeLacks() async throws {
+        await #expect(throws: RuntimeError.unsupportedGraphicsBackend(.d3dmetal)) {
+            try await runtime.configureGraphics(GraphicsConfiguration(defaultBackend: .d3dmetal), in: prefix)
+        }
+    }
+
+    @Test(arguments: ["../evil.exe", "a]b.exe", "game.dll", "x\"y.exe"])
+    func refusesUnsafeProgramNames(name: String) async throws {
+        await #expect(throws: RuntimeError.unsafeProgramName(name)) {
+            try await runtime.configureGraphics(
+                GraphicsConfiguration(defaultBackend: .dxmt, programOverrides: [name: .wined3d]), in: prefix)
+        }
+    }
+}

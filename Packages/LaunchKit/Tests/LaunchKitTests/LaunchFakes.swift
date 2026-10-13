@@ -12,6 +12,8 @@ final class FakeRuntime: CompatibilityRuntime {
     private let needsUpdate: Bool
     private let terminated = Mutex<[URL]>([])
     private let updated = Mutex<[URL]>([])
+    private let graphics = Mutex<[GraphicsConfiguration]>([])
+    let supportedGraphicsBackends: Set<GraphicsBackend> = [.wined3d, .dxmt]
 
     init(
         health: RuntimeHealth = .healthy(RuntimeInfo(version: "11.0", architectures: [.intel])),
@@ -23,6 +25,14 @@ final class FakeRuntime: CompatibilityRuntime {
 
     var updatedPrefixes: [URL] {
         updated.withLock { $0 }
+    }
+
+    var configuredGraphics: [GraphicsConfiguration] {
+        graphics.withLock { $0 }
+    }
+
+    func configureGraphics(_ configuration: GraphicsConfiguration, in prefix: URL) async throws {
+        graphics.withLock { $0.append(configuration) }
     }
 
     var terminatedPrefixes: [URL] {

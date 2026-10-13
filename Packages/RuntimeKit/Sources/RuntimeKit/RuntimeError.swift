@@ -9,6 +9,9 @@ public enum RuntimeError: UserFacingError, Equatable {
     case failed(path: String, exitCode: Int32, standardError: String)
     case unexpectedOutput(path: String, output: String)
     case unreadableExecutable(path: String, reason: String)
+    case unsupportedGraphicsBackend(GraphicsBackend)
+    case unsafeProgramName(String)
+    case graphicsSetupFailed(reason: String)
 
     public var category: FailureCategory {
         switch self {
@@ -18,8 +21,10 @@ public enum RuntimeError: UserFacingError, Equatable {
             .configurationError
         case .failed:
             .crash
-        case .timedOut, .unexpectedOutput, .unreadableExecutable:
+        case .timedOut, .unexpectedOutput, .unreadableExecutable, .graphicsSetupFailed:
             .unknown
+        case .unsupportedGraphicsBackend, .unsafeProgramName:
+            .configurationError
         }
     }
 
@@ -35,6 +40,12 @@ public enum RuntimeError: UserFacingError, Equatable {
             "Wine did not respond in time."
         case .failed, .unexpectedOutput:
             "Wine started but did not work as expected."
+        case .unsupportedGraphicsBackend(let backend):
+            "This Wine cannot provide the \(backend.rawValue) graphics backend this game is set to use."
+        case .unsafeProgramName:
+            "A per program graphics setting names a program that is not allowed."
+        case .graphicsSetupFailed:
+            "The game's graphics could not be set up."
         }
     }
 
@@ -56,6 +67,12 @@ public enum RuntimeError: UserFacingError, Equatable {
             "Unexpected output from \(path): \(output)"
         case .unreadableExecutable(let path, let reason):
             "Cannot read \(path): \(reason)"
+        case .unsupportedGraphicsBackend(let backend):
+            "Graphics backend \(backend.rawValue) is not available in this runtime"
+        case .unsafeProgramName(let name):
+            "Unsafe program name in graphics overrides: \(name)"
+        case .graphicsSetupFailed(let reason):
+            "Graphics setup failed: \(reason)"
         }
     }
 

@@ -134,7 +134,7 @@ LaunchRequest
 
 ### 4.6 Graphics compatibility
 
-* Selected per profile through a `graphicsBackend` enum, mapped by the runtime adapter to concrete configuration.
+* Selected per profile through `graphics.backend`, with optional per program exceptions in `graphics.programOverrides`, mapped by the runtime adapter to concrete configuration (`CompatibilityRuntime.configureGraphics`; for Wine, `DllOverrides` and `AppDefaults` registry settings written before each launch).
 * Backends are not assumed interchangeable; each runtime adapter declares which backends it supports.
 * Candidates to evaluate in Phase 0 and 2: D3DMetal (if usable on acceptable terms as a user installed component), Wine's built in paths, DXVK over MoltenVK.
 
