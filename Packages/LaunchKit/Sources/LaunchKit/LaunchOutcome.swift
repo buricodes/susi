@@ -5,12 +5,15 @@ import ProfileKit
 public enum LaunchOutcome: Sendable, Equatable, Codable {
     case exited(code: Int32)
     case crashed(signal: Int32)
+    case programCrashed
     case stoppedByUser
 
-    init(_ exit: ProcessExit, stoppedByUser: Bool) {
+    init(_ exit: ProcessExit, stoppedByUser: Bool, crashReported: Bool = false) {
         switch (exit, stoppedByUser) {
         case (_, true):
             self = .stoppedByUser
+        case (_, false) where crashReported:
+            self = .programCrashed
         case (.exited(let code), false):
             self = .exited(code: code)
         case (.killed(let signal), false):
@@ -25,6 +28,8 @@ public enum LaunchOutcome: Sendable, Equatable, Codable {
                 + "cannot provide something the game needs, such as its graphics."
         case .crashed(let signal):
             "The game crashed (signal \(signal))."
+        case .programCrashed:
+            "A program in the game crashed. Wine wrote the details to the error log."
         default:
             nil
         }
@@ -36,7 +41,7 @@ public enum LaunchOutcome: Sendable, Equatable, Codable {
             nil
         case .exited:
             .unknown
-        case .crashed:
+        case .crashed, .programCrashed:
             .crash
         }
     }

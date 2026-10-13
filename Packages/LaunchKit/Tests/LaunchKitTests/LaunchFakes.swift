@@ -31,7 +31,7 @@ final class FakeRuntime: CompatibilityRuntime {
         graphics.withLock { $0 }
     }
 
-    func configureGraphics(_ configuration: GraphicsConfiguration, in prefix: URL) async throws {
+    func applyLaunchSettings(_ configuration: GraphicsConfiguration, in prefix: URL) async throws {
         graphics.withLock { $0.append(configuration) }
     }
 
@@ -84,13 +84,17 @@ final class FakeLauncher: ProcessLauncher {
 
     private let behaviour: Behaviour
     private let output: String
+    private let errorOutput: String
     private let onLaunch: @Sendable (ProcessCommand) -> Void
     private let launched = Mutex<[ProcessCommand]>([])
 
-    init(_ behaviour: Behaviour, output: String = "", onLaunch: @escaping @Sendable (ProcessCommand) -> Void = { _ in })
-    {
+    init(
+        _ behaviour: Behaviour, output: String = "", errorOutput: String = "",
+        onLaunch: @escaping @Sendable (ProcessCommand) -> Void = { _ in }
+    ) {
         self.behaviour = behaviour
         self.output = output
+        self.errorOutput = errorOutput
         self.onLaunch = onLaunch
     }
 
@@ -104,7 +108,11 @@ final class FakeLauncher: ProcessLauncher {
         launched.withLock { $0.append(command) }
         onLaunch(command)
         let output = output
-        let writing = Task { _ = try? await standardOutput.append(Data(output.utf8)) }
+        let errorOutput = errorOutput
+        let writing = Task {
+            _ = try? await standardOutput.append(Data(output.utf8))
+            _ = try? await standardError.append(Data(errorOutput.utf8))
+        }
         return FakeRunningProcess(behaviour: behaviour, writing: writing)
     }
 }

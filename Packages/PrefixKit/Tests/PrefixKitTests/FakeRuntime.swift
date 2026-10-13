@@ -34,7 +34,7 @@ final class FakeRuntime: CompatibilityRuntime {
 
     let supportedGraphicsBackends: Set<GraphicsBackend> = [.wined3d]
 
-    func configureGraphics(_ configuration: GraphicsConfiguration, in prefix: URL) async throws {}
+    func applyLaunchSettings(_ configuration: GraphicsConfiguration, in prefix: URL) async throws {}
 
     func terminateProcesses(in prefix: URL) async throws {}
 

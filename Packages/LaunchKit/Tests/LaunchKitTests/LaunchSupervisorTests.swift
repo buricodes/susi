@@ -51,6 +51,14 @@ struct LaunchSupervisorTests {
         #expect(LaunchOutcome.crashed(signal: 11).failureCategory == .crash)
     }
 
+    @Test func reportsCrashesOfProgramsTheGameStarted() async throws {
+        let launcher = FakeLauncher(
+            .exits(.exited(code: 0)), errorOutput: "wine: Unhandled page fault on write access, starting debugger...\n")
+        let start = try await fixture.supervisor(launcher: launcher).launch(try fixture.request())
+        #expect(start == .finished(.programCrashed, logs: try Self.logs(of: start)))
+        #expect(LaunchOutcome.programCrashed.failureCategory == .crash)
+    }
+
     @Test func reportsRunningWithoutClaimingTheGameWorks() async throws {
         let supervisor = fixture.supervisor(launcher: FakeLauncher(.runsUntilTerminated))
         let start = try await supervisor.launch(try fixture.request())

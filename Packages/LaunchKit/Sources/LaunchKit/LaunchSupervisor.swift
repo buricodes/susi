@@ -64,7 +64,7 @@ public actor LaunchSupervisor {
         let program = try LaunchPreparation.program(for: request)
         let prefix = try await preparePrefix(for: game, runtimeVersion: info.version, onPhase: onPhase)
         let graphics = request.profile.document.graphics
-        try await runtime.configureGraphics(
+        try await runtime.applyLaunchSettings(
             GraphicsConfiguration(defaultBackend: graphics.backend, programOverrides: graphics.programOverrides ?? [:]),
             in: prefix.wineprefix)
         await onPhase(.startingGame)
@@ -136,7 +136,9 @@ public actor LaunchSupervisor {
         -> LaunchOutcome
     {
         let exit = await logged.waitForExit()
-        let outcome = LaunchOutcome(exit, stoppedByUser: stopRequests.remove(game) != nil)
+        let outcome = LaunchOutcome(
+            exit, stoppedByUser: stopRequests.remove(game) != nil,
+            crashReported: CrashReport.isPresent(in: logged.logs.standardError))
         var finished = record
         finished.endedAt = now()
         finished.outcome = outcome

@@ -41,11 +41,11 @@ Finds Wine installations, checks they work and builds the commands that run Wind
 
 A runtime declares the backends it can provide (`supportedGraphicsBackends`). Our Wine build keeps Wine's own Direct3D (`wined3d`) as its built in DLLs and DXMT's `d3d11`, `dxgi` and `d3d10core` in `lib/dxmt/`, marked as ordinary (native) DLLs (`Spikes/wine-build/install-dxmt.sh`). So `WineRuntime` offers `wined3d` always, and `dxmt` when `lib/dxmt` exists.
 
-`configureGraphics(_:in:)` runs before every launch:
+`applyLaunchSettings(_:in:)` runs before every launch. Besides graphics, it switches off Wine's crash dialog (`HKCU\Software\Wine\WineDbg`, `ShowCrashDialog` = 0), because the app reports crashes itself:
 
 1. Refuses backends the runtime lacks and unsafe program names (letters, digits, space, `.`, `_`, `(`, `)`, `-`, ending `.exe`).
 2. If any program uses DXMT, copies DXMT's DLLs into the prefix's `system32` (64 bit) and `syswow64` (32 bit).
-3. Writes `C:\windows\temp\susi-graphics.reg`: Wine's `DllOverrides` for the three DLLs set to `builtin` (wined3d) or `native` (DXMT) for the default backend, plus `AppDefaults\<program>\DllOverrides` for each override. Overrides written last time (listed in the prefix's `.susi-graphics-programs`) are deleted first, so removed overrides never linger.
+3. Writes `C:\windows\temp\susi-launch-settings.reg`: Wine's `DllOverrides` for the three DLLs set to `builtin` (wined3d) or `native` (DXMT) for the default backend, plus `AppDefaults\<program>\DllOverrides` for each override. Overrides written last time (listed in the prefix's `.susi-graphics-programs`) are deleted first, so removed overrides never linger.
 4. Imports it with `wine regedit /S`.
 
 Per program settings are how one game can use two backends: Superposition's launcher needs wined3d (DXMT lacks `IDXGIKeyedMutex`, which its interface uses) while the benchmark needs DXMT (`docs/GAME_TESTS.md`).

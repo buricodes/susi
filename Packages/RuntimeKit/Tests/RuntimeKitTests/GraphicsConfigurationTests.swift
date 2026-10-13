@@ -26,7 +26,7 @@ struct GraphicsConfigurationTests {
     }
 
     private func registry() throws -> String {
-        try String(contentsOf: prefix.appending(path: "drive_c/windows/temp/susi-graphics.reg"), encoding: .utf8)
+        try String(contentsOf: prefix.appending(path: "drive_c/windows/temp/susi-launch-settings.reg"), encoding: .utf8)
     }
 
     @Test func offersDXMTOnlyWhenTheRuntimeHasIt() throws {
@@ -36,7 +36,7 @@ struct GraphicsConfigurationTests {
     }
 
     @Test func copiesDXMTIntoThePrefixWhenUsed() async throws {
-        try await runtime.configureGraphics(GraphicsConfiguration(defaultBackend: .dxmt), in: prefix)
+        try await runtime.applyLaunchSettings(GraphicsConfiguration(defaultBackend: .dxmt), in: prefix)
         let system32 = prefix.appending(path: "drive_c/windows/system32/d3d11.dll")
         let syswow64 = prefix.appending(path: "drive_c/windows/syswow64/dxgi.dll")
         #expect(try String(contentsOf: system32, encoding: .utf8) == "dxmt x86_64-windows")
@@ -45,20 +45,27 @@ struct GraphicsConfigurationTests {
 
     @Test func setsTheDefaultBackendAndProgramOverrides() async throws {
         let configuration = GraphicsConfiguration(defaultBackend: .dxmt, programOverrides: ["launcher.exe": .wined3d])
-        try await runtime.configureGraphics(configuration, in: prefix)
+        try await runtime.applyLaunchSettings(configuration, in: prefix)
         let text = try registry()
         #expect(text.contains(#"[HKEY_CURRENT_USER\Software\Wine\DllOverrides]\#r\#n"d3d11"="native""#))
         #expect(
             text.contains(
                 #"[HKEY_CURRENT_USER\Software\Wine\AppDefaults\launcher.exe\DllOverrides]\#r\#n"d3d11"="builtin""#))
-        #expect(runner.commands.last?.arguments == ["regedit", "/S", #"C:\windows\temp\susi-graphics.reg"#])
+        #expect(runner.commands.last?.arguments == ["regedit", "/S", #"C:\windows\temp\susi-launch-settings.reg"#])
         #expect(runner.commands.last?.environment["WINEPREFIX"] == prefix.path)
     }
 
+    @Test func switchesOffWinesCrashDialog() async throws {
+        try await runtime.applyLaunchSettings(GraphicsConfiguration(defaultBackend: .wined3d), in: prefix)
+        #expect(
+            try registry().contains(#"[HKEY_CURRENT_USER\Software\Wine\WineDbg]\#r\#n"ShowCrashDialog"=dword:00000000"#)
+        )
+    }
+
     @Test func removesOverridesFromThePreviousLaunch() async throws {
-        try await runtime.configureGraphics(
+        try await runtime.applyLaunchSettings(
             GraphicsConfiguration(defaultBackend: .dxmt, programOverrides: ["launcher.exe": .wined3d]), in: prefix)
-        try await runtime.configureGraphics(GraphicsConfiguration(defaultBackend: .dxmt), in: prefix)
+        try await runtime.applyLaunchSettings(GraphicsConfiguration(defaultBackend: .dxmt), in: prefix)
         let text = try registry()
         #expect(text.contains(#"[-HKEY_CURRENT_USER\Software\Wine\AppDefaults\launcher.exe\DllOverrides]"#))
         #expect(!text.contains(#"[HKEY_CURRENT_USER\Software\Wine\AppDefaults\launcher.exe"#))
@@ -66,14 +73,14 @@ struct GraphicsConfigurationTests {
 
     @Test func refusesBackendsTheRuntimeLacks() async throws {
         await #expect(throws: RuntimeError.unsupportedGraphicsBackend(.d3dmetal)) {
-            try await runtime.configureGraphics(GraphicsConfiguration(defaultBackend: .d3dmetal), in: prefix)
+            try await runtime.applyLaunchSettings(GraphicsConfiguration(defaultBackend: .d3dmetal), in: prefix)
         }
     }
 
     @Test(arguments: ["../evil.exe", "a]b.exe", "game.dll", "x\"y.exe"])
     func refusesUnsafeProgramNames(name: String) async throws {
         await #expect(throws: RuntimeError.unsafeProgramName(name)) {
-            try await runtime.configureGraphics(
+            try await runtime.applyLaunchSettings(
                 GraphicsConfiguration(defaultBackend: .dxmt, programOverrides: [name: .wined3d]), in: prefix)
         }
     }

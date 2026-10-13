@@ -31,6 +31,8 @@ public enum GameActivity: Sendable, Equatable {
             "Closed with error code \(code)"
         case .finished(.crashed):
             "Crashed"
+        case .finished(.programCrashed):
+            "A program inside the game crashed"
         case .finished(.stoppedByUser):
             "Stopped"
         case .failed:

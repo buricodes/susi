@@ -7,7 +7,8 @@ struct GameActivityTests {
     static let all: [GameActivity] = [
         .idle, .preparing, .settingUpEnvironment, .updatingEnvironment, .running, .stopping,
         .finished(.exited(code: 0)), .finished(.exited(code: 3)),
-        .finished(.crashed(signal: 11)), .finished(.stoppedByUser), .failed(message: "x", suggestions: []),
+        .finished(.crashed(signal: 11)), .finished(.programCrashed), .finished(.stoppedByUser),
+        .failed(message: "x", suggestions: []),
     ]
 
     @Test(arguments: all)

@@ -11,7 +11,7 @@ public protocol CompatibilityRuntime: Sendable {
     func prefixNeedsUpdate(_ prefix: URL) -> Bool
     func updatePrefix(at prefix: URL) async throws
     func terminateProcesses(in prefix: URL) async throws
-    func configureGraphics(_ configuration: GraphicsConfiguration, in prefix: URL) async throws
+    func applyLaunchSettings(_ configuration: GraphicsConfiguration, in prefix: URL) async throws
 }
 
 public struct WindowsProgram: Sendable, Equatable {

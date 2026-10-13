@@ -9,7 +9,7 @@ Launches a game, supervises it, captures its output and stops it cleanly (roadma
 | `LaunchSupervisor` | Actor that runs the launch pipeline and owns every running session |
 | `LaunchRequest` | A game ID, its `ValidatedProfile` and the game folder |
 | `LaunchStart` | What `launch` returns after the startup period: `running` or `finished` with an outcome, plus the log folder |
-| `LaunchOutcome` | `exited(code:)`, `crashed(signal:)` or `stoppedByUser`, with a basic `FailureCategory` and, for aborts (exit code 3) and crashes, a plain English explanation |
+| `LaunchOutcome` | `exited(code:)`, `crashed(signal:)`, `programCrashed` or `stoppedByUser`, with a basic `FailureCategory` and, for aborts (exit code 3) and crashes, a plain English explanation |
 | `LaunchPhase` | `creatingEnvironment`, `updatingEnvironment` or `startingGame`, reported while launching |
 | `LaunchRecord` | `launch.json` in the launch's log folder |
 | `ProcessLauncher`, `RunningProcess`, `FoundationProcessLauncher` | Starts a long running process and streams its output into redacted log files |
@@ -28,7 +28,7 @@ Launches a game, supervises it, captures its output and stops it cleanly (roadma
 2. Health check the runtime; an unhealthy runtime stops here with its own error and suggestions. Nothing is created.
 3. Build the Windows program from the profile: executable and working directory resolved inside the game folder (default working directory: the executable's folder, as Windows games expect), arguments, allowlisted environment, and DLL overrides turned into Wine's `WINEDLLOVERRIDES` format (`d3d11=b;dxgi=n,b`, sorted). A missing executable stops here.
 4. Ensure the game's prefix exists and belongs to this runtime (`PrefixKit`). A new prefix is reported as the `creatingEnvironment` phase. An existing prefix that Wine would update (for example after switching Wine builds) is updated now, reported as `updatingEnvironment`, so the slow update never counts towards the game's startup period. Then `startingGame` is reported. Phases go to the optional `onPhase` callback of `launch(_:onPhase:)`.
-5. Apply the profile's graphics settings (`graphics.backend` and `graphics.programOverrides`) with `configureGraphics`, then ask the runtime for the command (`wine <executable> …` with `WINEPREFIX`).
+5. Apply the profile's graphics settings (`graphics.backend` and `graphics.programOverrides`) with `applyLaunchSettings`, then ask the runtime for the command (`wine <executable> …` with `WINEPREFIX`).
 6. Create the launch log folder and save `launch.json` with the redacted command.
 7. Start the process, streaming standard output and error line by line through the `Redactor` into `stdout.log` and `stderr.log` (FR-LCH-04).
 8. Record the runtime version as last used by the prefix.
@@ -39,6 +39,7 @@ Launches a game, supervises it, captures its output and stops it cleanly (roadma
 ## Stopping and cleaning up
 
 * `stop(_:)` asks the runtime to end every Wine process in the game's prefix (`wineserver -k`), then terminates the launched process. That covers stuck games and child processes the game started (FR-LCH-02, FR-LCH-05).
+* When the process ends, the supervisor checks the error log for Wine's `wine: Unhandled` crash line; if a crash is reported (for example in a launcher the game's starter ran), the outcome is `programCrashed` even when the main program exited normally. Superposition's starter once exited with 0 while the launcher it started crashed.
 * When the process ends for any reason, the supervisor flushes the logs, updates `launch.json` with the end time and outcome, and removes the session, so nothing is left behind (FR-LCH-06).
 * Finishing must always complete, even if the disk is full, so failures to flush logs or update `launch.json` at that point are ignored rather than leaving a session stuck. Failures earlier in the pipeline are reported.
 

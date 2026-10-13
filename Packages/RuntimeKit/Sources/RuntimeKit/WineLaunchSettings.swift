@@ -1,14 +1,17 @@
 import CoreModels
 import Foundation
 
-struct WineGraphicsSetup {
+struct WineLaunchSettings {
     static let direct3DLibraries = ["d3d11", "dxgi", "d3d10core"]
     static let dxmtFolder = "lib/dxmt"
     static let windowsFolders = [
         "x86_64-windows": "drive_c/windows/system32", "i386-windows": "drive_c/windows/syswow64",
     ]
-    static let registryFile = "drive_c/windows/temp/susi-graphics.reg"
-    static let registryWindowsPath = #"C:\windows\temp\susi-graphics.reg"#
+    static let registryFile = "drive_c/windows/temp/susi-launch-settings.reg"
+    static let registryWindowsPath = #"C:\windows\temp\susi-launch-settings.reg"#
+    static let crashDialogSetting = [
+        #"[HKEY_CURRENT_USER\Software\Wine\WineDbg]"#, #""ShowCrashDialog"=dword:00000000"#, "",
+    ]
     static let programListFile = ".susi-graphics-programs"
     static let overrideModes: [GraphicsBackend: String] = [.wined3d: "builtin", .dxmt: "native"]
 
@@ -36,7 +39,7 @@ struct WineGraphicsSetup {
         let previousPrograms =
             (try? String(contentsOf: prefix.appending(path: Self.programListFile), encoding: .utf8))?
             .split(separator: "\n").map(String.init).filter(GraphicsConfiguration.isSafeProgramName) ?? []
-        var lines = ["REGEDIT4", ""]
+        var lines = ["REGEDIT4", ""] + Self.crashDialogSetting
         lines += previousPrograms.flatMap {
             [#"[-HKEY_CURRENT_USER\Software\Wine\AppDefaults\\#($0)\DllOverrides]"#, ""]
         }

@@ -76,11 +76,11 @@ public struct WineRuntime: CompatibilityRuntime {
     }
 
     public var supportedGraphicsBackends: Set<GraphicsBackend> {
-        WineGraphicsSetup.dxmtAvailable(in: installation)
+        WineLaunchSettings.dxmtAvailable(in: installation)
             ? [.wined3d, .dxmt] : [.wined3d]
     }
 
-    public func configureGraphics(_ configuration: GraphicsConfiguration, in prefix: URL) async throws {
+    public func applyLaunchSettings(_ configuration: GraphicsConfiguration, in prefix: URL) async throws {
         if let unsupported = configuration.backends.subtracting(supportedGraphicsBackends).first {
             throw RuntimeError.unsupportedGraphicsBackend(unsupported)
         }
@@ -89,7 +89,7 @@ public struct WineRuntime: CompatibilityRuntime {
         }) {
             throw RuntimeError.unsafeProgramName(unsafe)
         }
-        let setup = WineGraphicsSetup(installation: installation, prefix: prefix)
+        let setup = WineLaunchSettings(installation: installation, prefix: prefix)
         do {
             if configuration.backends.contains(.dxmt) {
                 try setup.copyDXMT()
@@ -101,7 +101,7 @@ public struct WineRuntime: CompatibilityRuntime {
         let environment = ["WINEPREFIX": prefix.path, "WINEDLLOVERRIDES": Self.disabledAddOns]
         try await runSuccessfully(
             ProcessCommand(
-                executable: wine, arguments: ["regedit", "/S", WineGraphicsSetup.registryWindowsPath],
+                executable: wine, arguments: ["regedit", "/S", WineLaunchSettings.registryWindowsPath],
                 environment: environment))
     }
 
