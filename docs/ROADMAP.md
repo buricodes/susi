@@ -96,7 +96,7 @@ Honest limits, carried into later work:
 * [x] P3.3 Launch Steam client from the app; user signs in through Steam (FR-STM-03). 2026-10-15: the maintainer started Steam with Play in the Library and signed in in Steam's own window; Susi never saw the credentials. A free game installed through Steam (Supermarket Together, 64 bit Unity) ran with Direct3D 11 on DXMT once the Steam entry had a program override for it; with wined3d it could not create a Direct3D 11 device. Found: closing Steam's window or pressing Command Q only hides it, `steam.exe -shutdown` quits it, and Susi loses track of a running Steam after Susi restarts. These go into P3.4 and P3.5.
 * [x] P3.4 Detect installed Steam games by reading library manifests (read only, no session data) and associate profiles (FR-STM-05). Done 2026-10-15 (ADR 0012): only app id, name and install folder are read; catalogue profiles match by `identifiers.steamAppId`; Find Steam Games in the Library, plus at start up and when Steam stops.
 * [x] P3.5 Launch associated games from the library (FR-STM-06). Done 2026-10-15 (ADR 0012): Play asks Steam to start the game (`-applaunch`), Susi follows the game's processes and Stop ends only the game; the Steam prefix defaults to DXMT with Steam's own programs on Wine's own Direct3D; Stop on Steam asks it to quit; a Steam that is already running is followed after Susi restarts. Real tests passed with Supermarket Together. A warning now appears when a typed program name matches no file.
-* [ ] P3.6 Document unsupported launchers, DRM and anti cheat.
+* [x] P3.6 Document unsupported launchers, DRM and anti cheat. Done 2026-10-15: `docs/UNSUPPORTED.md`, linked from the README.
 
 **Gate:** Steam acceptance criteria in `PRD.md` 7.4 met for validated titles.
 

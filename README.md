@@ -43,6 +43,7 @@ The Wine runtime the app uses is built separately; the guide covers it.
 * Architecture: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 * Security policy and threat model: [SECURITY.md](SECURITY.md)
 * Roadmap: [docs/ROADMAP.md](docs/ROADMAP.md)
+* What cannot run (anti cheat, DRM, launchers): [docs/UNSUPPORTED.md](docs/UNSUPPORTED.md)
 * Building from source: [docs/BUILDING.md](docs/BUILDING.md)
 * Contributing: [CONTRIBUTING.md](CONTRIBUTING.md)
 * Getting started with Claude Code: [docs/GETTING_STARTED_WITH_CLAUDE_CODE.md](docs/GETTING_STARTED_WITH_CLAUDE_CODE.md)
