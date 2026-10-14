@@ -61,7 +61,7 @@ The test executable exercises the Direct3D 11 graphics path, so the graphics mil
 * [ ] P2.2 Test graphics backends per candidate; record results.
 * [ ] P2.3 Multiple runtime versions side by side (FR-RT-05) and verified downloads (FR-RT-06). Side by side done 2026-10-14 (any number of runtimes detected, a default plus a per game choice). Downloads deferred by the maintainer until the repository is public (Phase 4), because hosting our Wine build carries LGPL source duties.
 * [x] P2.4 Prefix backup and restore (FR-PFX-04). Done 2026-10-14: Game Details, Windows Environment section.
-* [ ] P2.5 Catalogue profiles with matching and auto apply (FR-PRF-06, 07).
+* [x] P2.5 Catalogue profiles with matching and auto apply (FR-PRF-06, 07). Done: matched by executable SHA 256 when a game is added; graphics settings and Windows components applied; known issues and tested configurations in the profile, each backed by a checked test record.
 * [x] P2.6 Dependency installation from the allowlist. Done 2026-10-14: `vcrun2022` from Microsoft, pinned SHA 256, approved by the maintainer.
 * [x] P2.7 Failure classification across categories (FR-DIAG-02) and diagnostics export (FR-DIAG-04). Done 2026-10-14.
 * [ ] P2.8 Controller, audio and window behaviour checks (FR-LCH-07). Fixtures `audio-tone`, `controller-input` and `window-modes` pass on our build (2026-10-14); a real controller still to be tried. Per game checks are step `inputAudioDisplay` of each test record.
