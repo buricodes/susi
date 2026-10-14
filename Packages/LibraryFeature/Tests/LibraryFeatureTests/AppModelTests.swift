@@ -161,4 +161,15 @@ struct AppModelTests {
         #expect(entry.catalogueProfileID == ProfileID("catalogued-game"))
         #expect(entry.programBackends == ["launcher.exe": .wined3d])
     }
+
+    @Test func remembersEachGamesRuntimeChoice() async throws {
+        let model = AppModel(environment: environment)
+        await model.load()
+        let entry = try #require(
+            await model.addGame(executable: URL(filePath: "/Games/Example/Game.exe"), displayName: "Example Game"))
+        model.updateRuntime(of: entry.id, to: URL(filePath: "/Wine/other-build"))
+        let restarted = AppModel(environment: environment)
+        await restarted.load()
+        #expect(restarted.entries.first?.runtimeInstallation == URL(filePath: "/Wine/other-build"))
+    }
 }

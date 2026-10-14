@@ -16,7 +16,7 @@ extension AppModel {
 
     public func backUp(_ game: GameID) async {
         await whileBusy(game, as: .backingUp) {
-            _ = try await self.prefixes.backUp(game, runtime: try await self.healthyRuntime())
+            _ = try await self.prefixes.backUp(game, runtime: try await self.healthyRuntime(for: game))
         }
     }
 
@@ -31,7 +31,8 @@ extension AppModel {
 
     public func confirmRestore(_ request: PrefixManager.RestoreRequest) async {
         await whileBusy(request.game, as: .restoring) {
-            try await self.prefixes.restore(confirming: request, runtime: try await self.healthyRuntime())
+            try await self.prefixes.restore(
+                confirming: request, runtime: try await self.healthyRuntime(for: request.game))
         }
     }
 

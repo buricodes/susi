@@ -149,6 +149,16 @@ public final class AppModel {
         saveLibrary()
     }
 
+    public func updateRuntime(of game: GameID, to installation: URL?) {
+        guard let index = entries.firstIndex(where: { $0.id == game }),
+            entries[index].runtimeInstallation != installation
+        else {
+            return
+        }
+        entries[index].runtimeInstallation = installation
+        saveLibrary()
+    }
+
     public func updateGraphics(of game: GameID, backend: GraphicsBackend, programBackends: [String: GraphicsBackend]) {
         guard let index = entries.firstIndex(where: { $0.id == game }) else {
             return

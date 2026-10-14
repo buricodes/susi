@@ -32,7 +32,7 @@ extension AppModel {
 
     func run(_ entry: LibraryEntry) async {
         do {
-            let runtime = try await healthyRuntime()
+            let runtime = try await healthyRuntime(for: entry.id)
             let profile = try UserProfileBuilder.validatedProfile(for: entry, runtimeID: runtime.id)
             let supervisor = try supervisor(for: runtime)
             let request = LaunchRequest(gameID: entry.id, profile: profile, gameFolder: entry.gameFolder)
@@ -75,8 +75,11 @@ extension AppModel {
         lastLaunches[game] = LaunchSummary(logs: logs, outcome: outcome, findings: findings)
     }
 
-    func healthyRuntime() async throws -> WineRuntime {
+    func healthyRuntime(for game: GameID? = nil) async throws -> WineRuntime {
         await refreshRuntimes()
+        if let chosen = entries.first(where: { $0.id == game })?.runtimeInstallation {
+            return try healthyRuntime(at: chosen)
+        }
         let isPreferred = { (status: RuntimeManager.Status) in status.installation == self.settings.preferredRuntime }
         let preferredFirst = runtimeStatuses.filter(isPreferred) + runtimeStatuses.filter { !isPreferred($0) }
         for status in preferredFirst {
@@ -89,6 +92,16 @@ extension AppModel {
         }
         throw LaunchError.runtimeUnavailable(
             .missingFiles(path: settings.runtimeSearchFolders.map(\.path).joined(separator: ", ")))
+    }
+
+    private func healthyRuntime(at installation: URL) throws -> WineRuntime {
+        guard let status = runtimeStatuses.first(where: { $0.installation == installation }) else {
+            throw LaunchError.runtimeUnavailable(.missingFiles(path: installation.path))
+        }
+        if case .unhealthy(let error) = status.health {
+            throw LaunchError.runtimeUnavailable(error)
+        }
+        return WineRuntime(installation: installation)
     }
 
     func supervisor(for runtime: WineRuntime) throws -> LaunchSupervisor {

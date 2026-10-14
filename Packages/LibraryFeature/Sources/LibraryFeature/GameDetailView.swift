@@ -25,6 +25,7 @@ struct GameDetailView: View {
                 }
                 Section("Game") {
                     LabeledContent("Program", value: entry.executable.path)
+                    RuntimePicker(entry: entry)
                     TextField("Launch options", text: $arguments, prompt: Text("for example -windowed"))
                         .onChange(of: arguments) {
                             model.updateArguments(

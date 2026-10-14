@@ -11,6 +11,7 @@ public struct LibraryEntry: Codable, Sendable, Equatable, Identifiable {
     public var graphicsBackend: GraphicsBackend?
     public var programBackends: [String: GraphicsBackend]?
     public var catalogueProfileID: ProfileID?
+    public var runtimeInstallation: URL?
 
     public var effectiveGraphicsBackend: GraphicsBackend {
         graphicsBackend ?? .dxmt

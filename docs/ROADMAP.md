@@ -59,7 +59,7 @@ The test executable exercises the Direct3D 11 graphics path, so the graphics mil
 
 * [ ] P2.1 Select 8 to 10 candidate games (mix of DirectX 9, 11, 12; no anti cheat; legally owned by the tester).
 * [ ] P2.2 Test graphics backends per candidate; record results.
-* [ ] P2.3 Multiple runtime versions side by side (FR-RT-05) and verified downloads (FR-RT-06).
+* [ ] P2.3 Multiple runtime versions side by side (FR-RT-05) and verified downloads (FR-RT-06). Side by side done 2026-10-14 (any number of runtimes detected, a default plus a per game choice). Downloads deferred by the maintainer until the repository is public (Phase 4), because hosting our Wine build carries LGPL source duties.
 * [x] P2.4 Prefix backup and restore (FR-PFX-04). Done 2026-10-14: Game Details, Windows Environment section.
 * [ ] P2.5 Catalogue profiles with matching and auto apply (FR-PRF-06, 07).
 * [ ] P2.6 Dependency installation from the allowlist.
