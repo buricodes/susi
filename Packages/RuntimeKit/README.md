@@ -35,6 +35,7 @@ Finds Wine installations, checks they work and builds the commands that run Wind
 * **Launching:** `makeCommand(running:prefix:)` returns `wine <executable> <arguments…>` with `WINEPREFIX` set. `WINEPREFIX` always wins over the program's own environment, so nothing can point a game at another game's prefix. `WINEDLLOVERRIDES` always starts with `mscoree,mshtml=`, followed by the program's own overrides, so Wine never prompts to install its optional .NET (Mono) or browser (Gecko) add ons.
 * **Updates:** `prefixNeedsUpdate(_:)` repeats Wine's own check from `programs/wineboot/wineboot.c`: the prefix's `.update-timestamp` must hold the modification time, in seconds, of the runtime's `share/wine/wine.inf`. A missing file or a different time means Wine would update the prefix at the next start, which happens after switching Wine builds; `disable` turns updates off. `updatePrefix(at:)` runs `wineboot --update` then `wineserver -w`, with the add ons disabled.
 * **Stopping:** `terminateProcesses(in:)` runs `wineserver -k` for that prefix, ending every Wine process in it, including stuck ones and anything the game started.
+* **Settings files:** `configurationFileNames` lists the files in a prefix that hold its settings, for backups (PrefixKit): `system.reg`, `user.reg`, `userdef.reg`, `.update-timestamp` and `.susi-graphics-programs`.
 * **New prefixes:** `initialisePrefix(at:)` runs `wine wineboot --init`, then `wineserver -w` to wait until Wine has finished, with the add ons disabled.
 
 ## Graphics backends

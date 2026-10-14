@@ -14,6 +14,7 @@ final class FakeRuntime: CompatibilityRuntime {
     private let updated = Mutex<[URL]>([])
     private let graphics = Mutex<[GraphicsConfiguration]>([])
     let supportedGraphicsBackends: Set<GraphicsBackend> = [.wined3d, .dxmt]
+    let configurationFileNames = ["system.reg"]
 
     init(
         health: RuntimeHealth = .healthy(RuntimeInfo(version: "11.0", architectures: [.intel])),

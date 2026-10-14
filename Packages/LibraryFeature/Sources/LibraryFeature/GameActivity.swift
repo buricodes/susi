@@ -8,6 +8,8 @@ public enum GameActivity: Sendable, Equatable {
     case updatingEnvironment
     case running
     case stopping
+    case backingUp
+    case restoring
     case finished(LaunchOutcome)
     case failed(message: String, suggestions: [String])
 
@@ -25,6 +27,10 @@ public enum GameActivity: Sendable, Equatable {
             "Running"
         case .stopping:
             "Stopping…"
+        case .backingUp:
+            "Backing up Windows environment…"
+        case .restoring:
+            "Restoring Windows environment…"
         case .finished(.exited(code: 0)):
             "Closed"
         case .finished(.exited(let code)):
@@ -46,7 +52,7 @@ public enum GameActivity: Sendable, Equatable {
             "circle"
         case .preparing, .stopping:
             "hourglass"
-        case .settingUpEnvironment, .updatingEnvironment:
+        case .settingUpEnvironment, .updatingEnvironment, .backingUp, .restoring:
             "gearshape.2"
         case .running:
             "play.circle.fill"
@@ -68,7 +74,7 @@ public enum GameActivity: Sendable, Equatable {
 
     public var isActive: Bool {
         switch self {
-        case .preparing, .settingUpEnvironment, .updatingEnvironment, .running, .stopping:
+        case .preparing, .settingUpEnvironment, .updatingEnvironment, .running, .stopping, .backingUp, .restoring:
             true
         case .idle, .finished, .failed:
             false

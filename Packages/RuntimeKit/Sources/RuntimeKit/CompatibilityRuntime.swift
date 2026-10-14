@@ -5,6 +5,7 @@ public protocol CompatibilityRuntime: Sendable {
     var id: RuntimeID { get }
     var installation: URL { get }
     var supportedGraphicsBackends: Set<GraphicsBackend> { get }
+    var configurationFileNames: [String] { get }
     func healthCheck() async -> RuntimeHealth
     func makeCommand(running program: WindowsProgram, prefix: URL) -> ProcessCommand
     func initialisePrefix(at prefix: URL) async throws

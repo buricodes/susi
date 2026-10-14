@@ -8,12 +8,15 @@ public enum PrefixError: UserFacingError, Equatable {
     case invalidConfirmation
     case cannotCreate(path: String, reason: String)
     case cannotDelete(path: String, reason: String)
+    case backupNotFound(String)
+    case cannotBackUp(path: String, reason: String)
+    case cannotRestore(path: String, reason: String)
 
     public var category: FailureCategory {
         switch self {
         case .unsafeIdentifier, .alreadyExists, .runtimeMismatch, .invalidConfirmation:
             .configurationError
-        case .notFound, .cannotCreate, .cannotDelete:
+        case .notFound, .cannotCreate, .cannotDelete, .backupNotFound, .cannotBackUp, .cannotRestore:
             .unknown
         }
     }
@@ -29,11 +32,17 @@ public enum PrefixError: UserFacingError, Equatable {
         case .runtimeMismatch:
             "This game's Windows environment was made with a different runtime."
         case .invalidConfirmation:
-            "The deletion was not confirmed, so nothing was deleted."
+            "The change was not confirmed, so nothing was changed."
         case .cannotCreate:
             "The game's Windows environment could not be created. Check that your disk has free space."
         case .cannotDelete:
             "The game's Windows environment could not be deleted."
+        case .backupNotFound:
+            "This backup no longer exists."
+        case .cannotBackUp:
+            "The game's Windows environment could not be backed up. Check that your disk has free space."
+        case .cannotRestore:
+            "The backup could not be restored. The Windows environment was not changed."
         }
     }
 
@@ -48,11 +57,17 @@ public enum PrefixError: UserFacingError, Equatable {
         case .runtimeMismatch(let prefix, let expected, let found):
             "Prefix \(prefix) belongs to runtime \(expected), not \(found)"
         case .invalidConfirmation:
-            "Deletion request unknown or already used"
+            "Confirmation request unknown or already used"
         case .cannotCreate(let path, let reason):
             "Cannot create \(path): \(reason)"
         case .cannotDelete(let path, let reason):
             "Cannot delete \(path): \(reason)"
+        case .backupNotFound(let backup):
+            "No backup named \(backup)"
+        case .cannotBackUp(let path, let reason):
+            "Cannot back up to \(path): \(reason)"
+        case .cannotRestore(let path, let reason):
+            "Cannot restore from \(path): \(reason)"
         }
     }
 }

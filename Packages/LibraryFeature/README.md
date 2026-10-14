@@ -8,7 +8,7 @@ The app's screens and the logic behind them (roadmap item P1.9; FR-APP-02 to FR-
 |---|---|
 | Library | Each game with its name, its state as text and an icon, and Play or Stop. Add Game is in the toolbar (⌘N) |
 | Add Game | Either choose an already installed `.exe`, or run an installer: a new Windows environment is created, the installer runs in it with a Cancel button, and the installed program is found automatically (or chosen from a list, or picked by hand starting in the environment's `C:` drive). Every entry is checked by `ProfileValidator` before it is added (FR-INS-01 to FR-INS-05). Choosing an already installed game in installer mode switches to Already installed with a note, and 32 bit programs get a warning |
-| Game Details | State, failure message and suggestions, program path, launch options, **Graphics** (default backend, DXMT or Wine's own, plus per program exceptions such as `launcher.exe`), logs in Finder, Remove from Library |
+| Game Details | State, failure message and suggestions, program path, launch options, **Graphics** (default backend, DXMT or Wine's own, plus per program exceptions such as `launcher.exe`), logs in Finder, **Windows Environment** (Back Up Now, list of backups, Restore… with confirmation), Remove from Library |
 | Runtimes | Every Wine installation found, by a readable name, with its health; selecting one shows its location, version, architecture, suggested fixes and a button to use it for games, plus this Mac's chip, macOS version and architecture |
 | Diagnostics | Games that have been launched, the last outcome and problem type, and the last 200 lines of output and errors |
 | Settings | Folders to search for Wine (the macOS Settings window, ⌘,) |

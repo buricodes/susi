@@ -31,6 +31,7 @@ struct GameDetailView: View {
                         }
                 }
                 GraphicsSettingsView(entry: entry)
+                PrefixBackupsView(game: game)
                 Section {
                     if let logs = model.lastLaunches[game]?.logs {
                         Button("Show Logs in Finder") { NSWorkspace.shared.activateFileViewerSelecting([logs]) }
@@ -67,7 +68,7 @@ struct GameDetailView: View {
             return "The game's files are not touched."
         }
         return "Deleting the Windows environment removes \(deletion.folder.path) and everything in it, including games "
-            + "installed there and their saves. This cannot be undone."
+            + "installed there, their saves and the environment's backups. This cannot be undone."
     }
 
     private func confirm(_ pending: AppModel.PendingRemoval, deletingPrefix: Bool) {

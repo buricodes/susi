@@ -10,12 +10,19 @@ public actor PrefixManager {
         fileprivate let token: UUID
     }
 
+    public struct RestoreRequest: Sendable, Equatable {
+        public let game: GameID
+        public let backup: PrefixBackup
+        fileprivate let token: UUID
+    }
+
     static let recordName = "prefix"
     static let wineFolderName = "wine"
 
     private let root: URL
     private let now: @Sendable () -> Date
     private var pendingDeletions: [UUID: DeletionRequest] = [:]
+    private var pendingRestores: [UUID: RestoreRequest] = [:]
 
     public init(root: URL, now: @escaping @Sendable () -> Date = { Date() }) {
         self.root = root
@@ -94,6 +101,42 @@ public actor PrefixManager {
         } catch {
             throw PrefixError.cannotDelete(path: request.folder.path, reason: "\(error)")
         }
+    }
+
+    public func backUp(_ game: GameID, runtime: any CompatibilityRuntime) async throws -> PrefixBackup {
+        let store = try backupStore(for: game)
+        try await runtime.terminateProcesses(in: store.wineprefix)
+        return try store.create(at: now(), copying: runtime.configurationFileNames)
+    }
+
+    public func backups(of game: GameID) throws -> [PrefixBackup] {
+        try backupStore(for: game).list()
+    }
+
+    public func requestRestore(of backup: PrefixBackup, for game: GameID) throws -> RestoreRequest {
+        guard let listed = try backups(of: game).first(where: { $0.id == backup.id }) else {
+            throw PrefixError.backupNotFound(backup.id)
+        }
+        let request = RestoreRequest(game: game, backup: listed, token: UUID())
+        pendingRestores[request.token] = request
+        return request
+    }
+
+    public func restore(confirming request: RestoreRequest, runtime: any CompatibilityRuntime) async throws {
+        guard pendingRestores.removeValue(forKey: request.token) == request else {
+            throw PrefixError.invalidConfirmation
+        }
+        let store = try backupStore(for: request.game)
+        try await runtime.terminateProcesses(in: store.wineprefix)
+        try store.restore(request.backup, copying: runtime.configurationFileNames)
+    }
+
+    private func backupStore(for game: GameID) throws -> PrefixBackupStore {
+        guard try prefix(for: game) != nil else {
+            throw PrefixError.notFound(game)
+        }
+        let folder = try folder(for: game)
+        return PrefixBackupStore(prefixFolder: folder, wineprefix: Self.wineprefix(in: folder))
     }
 
     private static func wineprefix(in folder: URL) -> URL {

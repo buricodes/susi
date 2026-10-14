@@ -75,6 +75,10 @@ public struct WineRuntime: CompatibilityRuntime {
         [disabledAddOns, programOverrides].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ";")
     }
 
+    public var configurationFileNames: [String] {
+        ["system.reg", "user.reg", "userdef.reg", Self.updateTimestampFile, WineLaunchSettings.programListFile]
+    }
+
     public var supportedGraphicsBackends: Set<GraphicsBackend> {
         WineLaunchSettings.dxmtAvailable(in: installation)
             ? [.wined3d, .dxmt] : [.wined3d]

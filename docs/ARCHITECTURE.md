@@ -103,7 +103,7 @@ As built in P1.6: `ProcessCommand` (named `LaunchCommand` in early drafts) is us
 
 * One prefix per game by default under `Application Support/<bundle id>/Prefixes/<prefix id>/`, with Wine's files in a `wine/` subfolder (the `WINEPREFIX`) beside `prefix.json`.
 * `prefix.json` records: id, created with runtime version, last used runtime version, owning game id, created date.
-* Backups are compressed copies of registry files and selected configuration, stored beside the prefix with timestamps.
+* Backups are compressed copies of registry files and selected configuration, stored inside the prefix folder (`backups/<timestamp>/`) so they are deleted with it (`Packages/PrefixKit/README.md`).
 * Destructive operations require an explicit confirmation token from the UI.
 
 ### 4.4 Game profile manager (`ProfileKit`)
@@ -159,10 +159,9 @@ LaunchRequest
 ├── settings.json
 ├── library.json               # user game entries
 ├── Runtimes/<id>/<version>/
-├── Prefixes/<prefix id>/
+├── Prefixes/<prefix id>/      # prefix.json, wine/, backups/<timestamp>/
 ├── Profiles/                  # user and cached catalogue profiles
-├── Logs/<game id>/<timestamp>/
-└── Backups/<prefix id>/<timestamp>/
+└── Logs/<game id>/<timestamp>/
 ```
 
 ---

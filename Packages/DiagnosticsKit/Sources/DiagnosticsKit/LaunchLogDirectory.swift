@@ -17,7 +17,8 @@ public struct LaunchLogDirectory: Sendable, Equatable {
             throw DiagnosticsError.unsafeDirectoryName(game.rawValue)
         }
         let gameDirectory = root.appending(path: gameFolder.value, directoryHint: .isDirectory)
-        let launchDirectory = gameDirectory.appending(path: timestamp(date), directoryHint: .isDirectory)
+        let launchDirectory = gameDirectory.appending(
+            path: TimestampFolderName.make(for: date), directoryHint: .isDirectory)
         do {
             try FileManager.default.createDirectory(at: gameDirectory, withIntermediateDirectories: true)
             try FileManager.default.createDirectory(at: launchDirectory, withIntermediateDirectories: false)
@@ -27,11 +28,4 @@ public struct LaunchLogDirectory: Sendable, Equatable {
         return LaunchLogDirectory(url: launchDirectory)
     }
 
-    static func timestamp(_ date: Date) -> String {
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.timeZone = TimeZone(identifier: "UTC")
-        formatter.dateFormat = "yyyyMMdd-HHmmss-SSS"
-        return formatter.string(from: date)
-    }
 }
