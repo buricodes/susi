@@ -141,8 +141,8 @@ LaunchRequest
 ### 4.7 Diagnostics
 
 * Per launch directory: `Logs/<game id>/<timestamp>/` containing `stdout.log`, `stderr.log`, `launch.json` (redacted command, environment allowlist, versions, outcome).
-* Failure classifier: rule based pattern matching on exit codes and log signatures, mapped to categories in PRD FR-DIAG-02.
-* Export bundle: zip of allowlisted, redacted files plus `environment.json` (Mac model, macOS version, runtime version, Rosetta status).
+* Failure classifier: rule based pattern matching on exit codes (`LaunchOutcome.failureCategory`) and log signatures (`DiagnosticsKit.LogClassifier`), mapped to categories in PRD FR-DIAG-02.
+* Export bundle: zip of allowlisted, redacted files plus `report.json` (Mac model, macOS version, runtimes with version or problem, which covers Rosetta, the game's settings and findings). Details in `Packages/DiagnosticsKit/README.md`.
 
 ### 4.8 Persistence
 

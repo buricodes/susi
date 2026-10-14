@@ -39,7 +39,7 @@ Launches a game, supervises it, captures its output and stops it cleanly (roadma
 ## Stopping and cleaning up
 
 * `stop(_:)` asks the runtime to end every Wine process in the game's prefix (`wineserver -k`), then terminates the launched process. That covers stuck games and child processes the game started (FR-LCH-02, FR-LCH-05).
-* When the process ends, the supervisor checks the error log for Wine's `wine: Unhandled` crash line; if a crash is reported (for example in a launcher the game's starter ran), the outcome is `programCrashed` even when the main program exited normally. Superposition's starter once exited with 0 while the launcher it started crashed.
+* When the process ends, the supervisor asks `DiagnosticsKit.LogClassifier` whether the error log reports a crash (Wine's `wine: Unhandled` line); if a crash is reported (for example in a launcher the game's starter ran), the outcome is `programCrashed` even when the main program exited normally. Superposition's starter once exited with 0 while the launcher it started crashed.
 * When the process ends for any reason, the supervisor flushes the logs, updates `launch.json` with the end time and outcome, and removes the session, so nothing is left behind (FR-LCH-06).
 * Finishing must always complete, even if the disk is full, so failures to flush logs or update `launch.json` at that point are ignored rather than leaving a session stuck. Failures earlier in the pipeline are reported.
 

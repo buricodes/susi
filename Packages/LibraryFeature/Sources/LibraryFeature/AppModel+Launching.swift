@@ -40,14 +40,14 @@ extension AppModel {
             let start = try await supervisor.launch(request) { [weak self] phase in await self?.show(phase, for: game) }
             switch start {
             case .finished(let outcome, let logs):
-                finish(entry.id, outcome: outcome, logs: logs)
+                await finish(entry.id, outcome: outcome, logs: logs)
             case .running(let logs):
                 runningSupervisors[entry.id] = supervisor
                 defer { runningSupervisors[entry.id] = nil }
                 activities[entry.id] = .running
                 lastLaunches[entry.id] = LaunchSummary(logs: logs, outcome: nil)
                 if let outcome = await supervisor.waitForCompletion(of: entry.id) {
-                    finish(entry.id, outcome: outcome, logs: logs)
+                    await finish(entry.id, outcome: outcome, logs: logs)
                 }
             }
         } catch let error as any UserFacingError {
@@ -68,9 +68,11 @@ extension AppModel {
         }
     }
 
-    func finish(_ game: GameID, outcome: LaunchOutcome, logs: URL) {
+    func finish(_ game: GameID, outcome: LaunchOutcome, logs: URL) async {
+        let errorLog = LaunchLogDirectory(url: logs).standardError
+        let findings = await Task.detached { LogClassifier.findings(inLogAt: errorLog) }.value
         activities[game] = .finished(outcome)
-        lastLaunches[game] = LaunchSummary(logs: logs, outcome: outcome)
+        lastLaunches[game] = LaunchSummary(logs: logs, outcome: outcome, findings: findings)
     }
 
     func healthyRuntime() async throws -> WineRuntime {

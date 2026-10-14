@@ -138,7 +138,8 @@ public actor LaunchSupervisor {
         let exit = await logged.waitForExit()
         let outcome = LaunchOutcome(
             exit, stoppedByUser: stopRequests.remove(game) != nil,
-            crashReported: CrashReport.isPresent(in: logged.logs.standardError))
+            crashReported: LogClassifier.findings(inLogAt: logged.logs.standardError).contains { $0.category == .crash }
+        )
         var finished = record
         finished.endedAt = now()
         finished.outcome = outcome

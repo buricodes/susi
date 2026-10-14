@@ -1,7 +1,8 @@
 import Darwin
 import Foundation
 
-public struct HostInfo: Sendable, Equatable {
+public struct HostInfo: Sendable, Equatable, Encodable {
+    public let macModel: String
     public let chip: String
     public let macOSVersion: String
     public let architecture: RuntimeArchitecture
@@ -9,6 +10,7 @@ public struct HostInfo: Sendable, Equatable {
     public static func current() -> HostInfo {
         let version = ProcessInfo.processInfo.operatingSystemVersion
         return HostInfo(
+            macModel: systemValue("hw.model") ?? "unknown",
             chip: systemValue("machdep.cpu.brand_string") ?? "unknown",
             macOSVersion: "\(version.majorVersion).\(version.minorVersion).\(version.patchVersion)",
             architecture: hostArchitecture)

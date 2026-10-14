@@ -63,7 +63,7 @@ The test executable exercises the Direct3D 11 graphics path, so the graphics mil
 * [x] P2.4 Prefix backup and restore (FR-PFX-04). Done 2026-10-14: Game Details, Windows Environment section.
 * [ ] P2.5 Catalogue profiles with matching and auto apply (FR-PRF-06, 07).
 * [ ] P2.6 Dependency installation from the allowlist.
-* [ ] P2.7 Failure classification across categories (FR-DIAG-02) and diagnostics export (FR-DIAG-04).
+* [x] P2.7 Failure classification across categories (FR-DIAG-02) and diagnostics export (FR-DIAG-04). Done 2026-10-14.
 * [ ] P2.8 Controller, audio and window behaviour checks (FR-LCH-07).
 * [ ] P2.9 Run the test protocol and publish records. Record format, validator checks and the first two records (Superposition, people watching: partially working) done 2026-10-14; more titles needed for the gate.
 

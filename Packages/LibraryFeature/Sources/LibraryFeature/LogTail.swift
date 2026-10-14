@@ -1,3 +1,4 @@
+import DiagnosticsKit
 import Foundation
 
 enum LogTail {
@@ -8,8 +9,8 @@ enum LogTail {
             guard let data = FileManager.default.contents(atPath: url.path) else {
                 return ""
             }
-            let text = String(bytes: data, encoding: .utf8) ?? String(bytes: data, encoding: .isoLatin1) ?? ""
-            return text.split(separator: "\n", omittingEmptySubsequences: false).suffix(count).joined(separator: "\n")
+            return String(logData: data).split(separator: "\n", omittingEmptySubsequences: false).suffix(count).joined(
+                separator: "\n")
         }.value
     }
 }

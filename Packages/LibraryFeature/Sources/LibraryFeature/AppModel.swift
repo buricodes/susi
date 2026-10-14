@@ -14,6 +14,11 @@ public final class AppModel {
     public struct LaunchSummary: Sendable, Equatable {
         public let logs: URL
         public var outcome: LaunchOutcome?
+        public var findings: [LogFinding] = []
+
+        public var problemCategory: FailureCategory? {
+            findings.first?.category ?? outcome?.failureCategory
+        }
     }
 
     public struct PendingRemoval: Sendable, Equatable {

@@ -55,7 +55,7 @@ public actor RedactedLogWriter {
     }
 
     private func redacted(_ text: Data) -> String {
-        redactor.redact(String(bytes: text, encoding: .utf8) ?? String(bytes: text, encoding: .isoLatin1) ?? "")
+        redactor.redact(String(logData: text))
     }
 
     private func write(_ text: String) throws {

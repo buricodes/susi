@@ -1,5 +1,6 @@
 import AppKit
 import CoreModels
+import DiagnosticsKit
 import SwiftUI
 
 struct DiagnosticsView: View {
@@ -35,18 +36,24 @@ struct LaunchLogView: View {
             Form {
                 Section {
                     LabeledContent("Result") { StatusLabel(activity: model.activity(of: game)) }
-                    if let category = launch.outcome?.failureCategory {
-                        LabeledContent("Problem type", value: category.rawValue)
+                    if let category = launch.problemCategory {
+                        LabeledContent("Problem type", value: category.title)
                     }
                     Button("Show Logs in Finder") { NSWorkspace.shared.activateFileViewerSelecting([launch.logs]) }
+                    if let entry = model.entries.first(where: { $0.id == game }) {
+                        ExportDiagnosticsButton(game: game, displayName: entry.displayName)
+                    }
+                }
+                if !launch.findings.isEmpty {
+                    Section("Possible problems found in the log") { LaunchFindingsView(findings: launch.findings) }
                 }
                 Section("Program output (last \(LogTail.defaultLineCount) lines)") { LogText(text: output) }
                 Section("Errors and Wine messages (last \(LogTail.defaultLineCount) lines)") { LogText(text: errors) }
             }
             .formStyle(.grouped)
             .task(id: launch) {
-                output = await LogTail.lastLines(of: launch.logs.appending(path: "stdout.log"))
-                errors = await LogTail.lastLines(of: launch.logs.appending(path: "stderr.log"))
+                output = await LogTail.lastLines(of: LaunchLogDirectory(url: launch.logs).standardOutput)
+                errors = await LogTail.lastLines(of: LaunchLogDirectory(url: launch.logs).standardError)
             }
         } else {
             ContentUnavailableView("No launch yet", systemImage: "doc.text")

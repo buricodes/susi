@@ -1,10 +1,11 @@
 import CoreModels
+import DiagnosticsKit
 import Foundation
 import PersistenceKit
 
 public struct LaunchRecord: VersionedDocument, Equatable {
     public static let schemaVersion = 1
-    static let documentName = "launch"
+    static let documentName = LaunchLogDirectory.recordName
 
     public let gameID: GameID
     public let profileID: ProfileID

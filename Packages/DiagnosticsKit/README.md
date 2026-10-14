@@ -1,6 +1,6 @@
 # DiagnosticsKit
 
-Logging, redaction and per launch log files (roadmap item P1.3; FR-LCH-04, FR-DIAG-01; `SECURITY.md` threat T6). Depends only on `CoreModels`.
+Logging, redaction, per launch log files, log based problem detection and diagnostics export (roadmap items P1.3 and P2.7; FR-LCH-04, FR-DIAG-01, FR-DIAG-02, FR-DIAG-04; `SECURITY.md` threat T6). Depends only on `CoreModels`.
 
 Every log line the app writes passes through a `Redacting` value first (`CLAUDE.md` golden rule 8).
 
@@ -13,6 +13,9 @@ Every log line the app writes passes through a `Redacting` value first (`CLAUDE.
 | `RedactedLogger` | Writes to the macOS unified log (`os.Logger`) after redacting. Marks the already redacted text as public so it is readable in Console |
 | `LaunchLogDirectory` | Creates `<root>/<game id>/<UTC timestamp>/` for one launch, with `stdout.log` and `stderr.log` paths |
 | `RedactedLogWriter` | Actor that writes process output to a file, redacting complete lines, with a size limit (64 MB by default) |
+| `LogClassifier`, `LogFinding` | Reads a launch's error log and reports known problems, each with a category, a plain English summary and a suggestion |
+| `DiagnosticsBundle` | Writes a zip of a game's latest launch logs and a report, redacted again on the way out |
+| `String(logData:)` | Turns log bytes into text: UTF-8, or Latin 1 when the bytes are not valid UTF-8, so nothing is lost |
 | `DiagnosticsError` | Errors with plain English messages, conforming to `UserFacingError` |
 
 ## What `Redactor` removes
@@ -42,3 +45,22 @@ Patterns that fail to compile make `Redactor.init` throw rather than silently dr
 ## Tests
 
 Synthetic data only, never real tokens (`SECURITY.md` section 2.9). The pretend user is `testuser`.
+
+## Problem detection (`LogClassifier`)
+
+Signatures are plain text markers found in our own launches, not game names (`CLAUDE.md` golden rule 9). Each one maps to a `FailureCategory` (FR-DIAG-02):
+
+| Marker in the error log | Category | Seen with |
+|---|---|---|
+| `wine: Unhandled` | Crash | Superposition's launcher on DXMT |
+| `cross-process swapchain not supported`, `of other process: not implemented` | Settings problem (suggests `--in-process-gpu`) | Chromium based programs, whose window stays empty |
+| `virtual_setup_exception stack overflow` or `nested exception` | Known incompatibility (suggests a 64 bit version) | 32 bit Inno Setup installer, 32 bit Unity game |
+| `Unknown interface query 9d8e1289-…` (`IDXGIKeyedMutex`) | Settings problem (suggests Wine's own graphics for that program) | Superposition's launcher |
+| `err:module:import_dll Library X.dll (which is needed by …)` | Missing Windows component, one finding per DLL, at most five | Games missing a Microsoft runtime |
+
+Every marker is a literal string, so a 64 MB log is scanned quickly; only lines containing `import_dll` go through a regular expression. Run against every launch log on the maintainer's Mac on 2026-10-14, it flagged exactly the launches that had failed and nothing in the ones that worked. The app shows findings for the last launch even when the game exited normally, because a blank window does not change the exit code.
+
+## Diagnostics export (`DiagnosticsBundle`)
+
+The zip holds `report.json` (app version, Mac model, chip, macOS, runtimes with version or problem, the game's library entry, last outcome, findings) and the five most recent launch folders. Only `launch.json`, `stdout.log` and `stderr.log` are copied from each (`LaunchLogDirectory.fileNames`), so anything else that ends up in a log folder is left out. Logs over 1 MB keep their first and last 512 KB with a note in between. Everything is redacted again with the current `Redactor`, so improvements to redaction also cover older logs. JSON is written without escaped slashes (`\/`), so the home folder rule can turn paths into `~`. The zip is made with `NSFileCoordinator`'s `forUploading` option, which needs no extra tool or dependency. The app only saves the file where the user chooses; it never uploads it (FR-DIAG-05).
+

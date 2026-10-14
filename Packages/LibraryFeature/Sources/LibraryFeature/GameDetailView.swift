@@ -20,6 +20,7 @@ struct GameDetailView: View {
                         Text(message)
                         ForEach(suggestions, id: \.self) { Label($0, systemImage: "lightbulb") }
                     }
+                    LaunchFindingsView(findings: model.lastLaunches[game]?.findings ?? [])
                     PlayStopButton(game: game)
                 }
                 Section("Game") {
@@ -36,6 +37,7 @@ struct GameDetailView: View {
                     if let logs = model.lastLaunches[game]?.logs {
                         Button("Show Logs in Finder") { NSWorkspace.shared.activateFileViewerSelecting([logs]) }
                     }
+                    ExportDiagnosticsButton(game: game, displayName: entry.displayName)
                     Button("Remove from Library…", role: .destructive) {
                         Task { removal = await model.prepareRemoval(of: game) }
                     }
