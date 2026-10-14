@@ -16,6 +16,7 @@ Every third party component that the project depends on, builds, downloads or in
 
 | Component | Version | Licence | How used | Redistribution | Source |
 |---|---|---|---|---|---|
+| Steam client for Windows (`SteamSetup.exe`, then Steam's own updates) | Whatever Valve publishes; hash recorded, not pinned (ADR 0011) | Valve's Steam Subscriber Agreement (proprietary) | Downloaded from `cdn.fastly.steamstatic.com` over HTTPS when the user chooses Set Up Steam, installed into the app's Steam prefix; Steam updates itself | Not redistributed by us | https://store.steampowered.com/about/ |
 | Microsoft Visual C++ Redistributable 2015 to 2022, x64 and x86 | Files published by Microsoft on 2026-10-07 (SHA 256 `cc0ff0eb…` x64, `0c09f261…` x86, pinned in `WindowsComponent.swift`) | Microsoft software licence terms shown by the installer (proprietary) | Downloaded from `download.visualstudio.microsoft.com` only when the user turns on Microsoft Visual C++ Runtime for a game, checked against the pinned SHA 256, cached in the app's `Downloads` folder and installed into that game's prefix. Approved by the maintainer on 2026-10-14 | Not redistributed by us; each user gets it from Microsoft | https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist |
 
 ## Candidate components (not used yet)

@@ -16,6 +16,8 @@ Launches a game, supervises it, captures its output and stops it cleanly (roadma
 | `LaunchError` | Errors with plain English messages, conforming to `UserFacingError` |
 | `GameInstaller` | Actor that runs a Windows installer in a new prefix, finds what it installed, and cleans up on failure or cancellation |
 | `InstallPhase`, `InstallError` | Installer progress and errors |
+| `SteamClient` | Everything the app knows about the Steam client: reserved `steam` identifier, Valve's installer address and host, `/S`, the client's path in the prefix and its graphics (ADR 0011) |
+| `SteamUpdateWatchdog` | Reads only the update progress lines of Steam's `bootstrap_log.txt` and reports a stall after 90 seconds without progress, or a finished update |
 | `InnoSetupUnpacker` | Unpacks Inno Setup installers with innoextract instead of running them |
 | `WindowsExecutableInspector` | Reads a Windows program's architecture from its PE header (32 or 64 bit) and recognises already installed games by engine files beside it: `<name>_Data` or `UnityPlayer.dll` (Unity), `<name>.pck` (Godot), `Engine` (Unreal) |
 | `LoggedProcess`, `ProcessStarter` | Shared by launches and installs: create the log folder, start the process with redacted logging, flush the logs when it ends |
@@ -59,6 +61,8 @@ Launches a game, supervises it, captures its output and stops it cleanly (roadma
 `cancel(_:)` works at any point: before the installer starts it stops it from starting; while it runs it ends every process in the prefix.
 
 **Why compare before and after rather than file dates.** Wine's `CopyFile`, like many installers, keeps the source file's dates, including its creation date, so a freshly installed game can look years old. The first real install test found this.
+
+**Installer options.** `install(_:for:arguments:)` passes options to installers that are run (not unpacked), for example `/S` for Steam's silent install.
 
 ## Design notes
 

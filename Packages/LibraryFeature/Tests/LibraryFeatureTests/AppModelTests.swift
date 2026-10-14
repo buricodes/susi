@@ -174,4 +174,13 @@ struct AppModelTests {
         await restarted.load()
         #expect(restarted.entries.first?.runtimeInstallation == URL(filePath: "/Wine/other-build"))
     }
+
+    @Test func keepsTheSteamIdentifierForSteam() async throws {
+        let model = AppModel(environment: environment)
+        await model.load()
+        let entry = try #require(
+            await model.addGame(executable: URL(filePath: "/Games/Steam/Game.exe"), displayName: "Steam"))
+        #expect(entry.id == GameID("steam-2"))
+        #expect(!model.hasSteam)
+    }
 }

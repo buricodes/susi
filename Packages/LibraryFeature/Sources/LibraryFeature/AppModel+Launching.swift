@@ -46,6 +46,9 @@ extension AppModel {
                 defer { runningSupervisors[entry.id] = nil }
                 activities[entry.id] = .running
                 lastLaunches[entry.id] = LaunchSummary(logs: logs, outcome: nil)
+                if entry.id == SteamClient.gameID {
+                    watchSteamUpdate(of: entry)
+                }
                 if let outcome = await supervisor.waitForCompletion(of: entry.id) {
                     await finish(entry.id, outcome: outcome, logs: logs)
                 }

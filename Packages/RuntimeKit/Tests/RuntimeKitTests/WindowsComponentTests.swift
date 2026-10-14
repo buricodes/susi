@@ -59,7 +59,8 @@ struct WindowsComponentTests {
     @Test func pinsEveryInstallerToMicrosoftOverHTTPS() throws {
         for component in WindowsComponentID.allCases.map(WindowsComponent.named) {
             for installer in component.installers {
-                #expect(try VerifiedDownloader.checkedSource(installer.address).host() == WindowsComponent.allowedHost)
+                #expect(URL(string: installer.address)?.host() == WindowsComponent.allowedHost)
+                #expect(installer.address.hasPrefix("https://"))
                 #expect(installer.sha256.wholeMatch(of: #/[0-9a-f]{64}/#) != nil)
             }
         }

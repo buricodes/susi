@@ -28,6 +28,7 @@ public final class AppModel {
 
     public struct InstallProgress: Sendable, Equatable {
         public enum Stage: Sendable, Equatable {
+            case downloading
             case settingUp
             case unpacking
             case installing
@@ -56,6 +57,7 @@ public final class AppModel {
     var runningSupervisors: [GameID: LaunchSupervisor] = [:]
     var activeInstaller: GameInstaller?
     var catalogue = ProfileCatalogue(profiles: [])
+    var steamUpdateRestarts = 0
 
     public init(environment: AppEnvironment) {
         self.environment = environment
@@ -111,10 +113,14 @@ public final class AppModel {
     public func addGame(executable: URL, displayName: String) async -> LibraryEntry? {
         await add(
             LibraryEntry(
-                id: UserProfileBuilder.identifier(for: displayName, avoiding: Set(entries.map(\.id))),
+                id: UserProfileBuilder.identifier(for: displayName, avoiding: takenIdentifiers),
                 displayName: displayName.trimmingCharacters(in: .whitespacesAndNewlines),
                 gameFolder: executable.deletingLastPathComponent(), executableName: executable.lastPathComponent,
                 arguments: []))
+    }
+
+    var takenIdentifiers: Set<GameID> {
+        Set(entries.map(\.id)).union([SteamClient.gameID])
     }
 
     func add(_ newEntry: LibraryEntry) async -> LibraryEntry? {

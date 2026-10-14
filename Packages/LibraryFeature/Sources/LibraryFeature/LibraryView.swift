@@ -1,10 +1,12 @@
 import CoreModels
+import LaunchKit
 import SwiftUI
 
 struct LibraryView: View {
     @Environment(AppModel.self) private var model
     @Binding var selection: GameID?
     @State private var isAddingGame = false
+    @State private var isSettingUpSteam = false
 
     var body: some View {
         List(model.entries, selection: $selection) { entry in
@@ -26,11 +28,17 @@ struct LibraryView: View {
         }
         .navigationTitle("Library")
         .toolbar {
+            if !model.hasSteam {
+                Button("Set Up Steam", systemImage: "arrow.down.app") { isSettingUpSteam = true }
+            }
             Button("Add Game", systemImage: "plus") { isAddingGame = true }
                 .keyboardShortcut("n")
         }
         .sheet(isPresented: $isAddingGame) {
             AddGameView { entry in selection = entry.id }
+        }
+        .sheet(isPresented: $isSettingUpSteam) {
+            SteamSetupView { selection = SteamClient.gameID }
         }
     }
 }

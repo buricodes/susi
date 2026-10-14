@@ -149,6 +149,12 @@ struct GameInstallerTests {
         #expect(try await fixture.prefixes.prefix(for: game) != nil)
     }
 
+    @Test func passesOptionsToTheInstaller() async throws {
+        let launcher = FakeLauncher(.exits(.exited(code: 0)), onLaunch: Self.installs(["Program Files/Game/Game.exe"]))
+        _ = try await gameInstaller(launcher).install(installer, for: game, arguments: ["/S"])
+        #expect(launcher.commands.first?.arguments == [installer.path, "/S"])
+    }
+
     @Test func refusesAMissingInstaller() async throws {
         await #expect(throws: InstallError.installerMissing(path: "/nonexistent/setup.exe")) {
             try await gameInstaller(FakeLauncher(.exits(.exited(code: 0)))).install(

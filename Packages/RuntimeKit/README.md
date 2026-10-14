@@ -21,6 +21,7 @@ Finds Wine installations, checks they work and builds the commands that run Wind
 | `GraphicsConfiguration` | A game's default graphics backend plus per program overrides |
 | `WindowsComponent` | An allowlisted Windows component (`CoreModels.WindowsComponentID`): Microsoft's installers with pinned address, SHA 256, quiet arguments and success exit codes, and the DLLs Wine should then take from Microsoft |
 | `VerifiedDownloader`, `ComponentSource` | Downloads an installer, checks its SHA 256 and keeps it in a cache folder; `ComponentSource` is the protocol LaunchKit uses, so tests need no network |
+| `InstallerDownloader` | Downloads an installer over HTTPS from an allowed host into a folder and reports its SHA 256, without pinning it (used for Steam's installer, ADR 0011). Shares `HTTPSDownload` with `VerifiedDownloader` |
 | `ProcessEnvironment` | Builds every child process's environment: the app's own, minus host settings that change Windows behaviour (`NoDefaultCurrentDirectoryInExePath`, any `WINE…`), plus the command's settings |
 
 ## Health check

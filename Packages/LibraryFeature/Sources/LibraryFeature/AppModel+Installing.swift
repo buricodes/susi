@@ -11,7 +11,7 @@ extension AppModel {
             return
         }
         let name = displayName.trimmingCharacters(in: .whitespacesAndNewlines)
-        let game = UserProfileBuilder.identifier(for: name, avoiding: Set(entries.map(\.id)))
+        let game = UserProfileBuilder.identifier(for: name, avoiding: takenIdentifiers)
         installProgress = InstallProgress(gameID: game, displayName: name, stage: .settingUp)
         Task { await runInstall(installer, for: game) }
     }
@@ -36,7 +36,7 @@ extension AppModel {
             return
         }
         switch progress.stage {
-        case .settingUp, .unpacking, .installing:
+        case .downloading, .settingUp, .unpacking, .installing:
             try? await activeInstaller?.cancel(progress.gameID)
         case .choosingProgram:
             await deletePrefix(of: progress.gameID)
@@ -46,17 +46,24 @@ extension AppModel {
         }
     }
 
-    func runInstall(_ installer: URL, for game: GameID) async {
+    func runInstall(_ installer: URL, for game: GameID, arguments: [String] = [], expecting program: String? = nil)
+        async
+    {
         do {
             let runtime = try await healthyRuntime()
             let gameInstaller = GameInstaller(
                 runtime: runtime, prefixes: prefixes, logsRoot: environment.logsFolder, redactor: try makeRedactor())
             activeInstaller = gameInstaller
             defer { activeInstaller = nil }
-            let installation = try await gameInstaller.install(installer, for: game) { [weak self] phase in
+            let showPhase: @Sendable (InstallPhase) async -> Void = { [weak self] phase in
                 await self?.showInstall(phase)
             }
-            if installation.candidates.count == 1, let program = installation.candidates.first {
+            let installation = try await gameInstaller.install(
+                installer, for: game, arguments: arguments, onPhase: showPhase)
+            let expected = program.map { installation.prefix.wineprefix.appending(path: $0) }
+            if let expected, FileManager.default.fileExists(atPath: expected.path) {
+                await finishInstall(choosing: expected)
+            } else if installation.candidates.count == 1, let program = installation.candidates.first {
                 await finishInstall(choosing: program)
             } else {
                 installProgress?.stage = .choosingProgram(

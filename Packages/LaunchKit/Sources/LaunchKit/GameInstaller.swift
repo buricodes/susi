@@ -44,7 +44,8 @@ public actor GameInstaller {
     }
 
     public func install(
-        _ installer: URL, for game: GameID, onPhase: @Sendable (InstallPhase) async -> Void = { _ in }
+        _ installer: URL, for game: GameID, arguments: [String] = [],
+        onPhase: @Sendable (InstallPhase) async -> Void = { _ in }
     ) async throws -> Installation {
         guard !installing.contains(game) else {
             throw InstallError.alreadyInstalling(game)
@@ -63,7 +64,7 @@ public actor GameInstaller {
                 return try await unpack(installer, with: unpacker, for: game, in: prefix)
             }
             await onPhase(.runningInstaller)
-            return try await runInstaller(installer, for: game, in: prefix)
+            return try await runInstaller(installer, arguments: arguments, for: game, in: prefix)
         } catch {
             await removePrefix(of: game)
             throw error
@@ -81,13 +82,16 @@ public actor GameInstaller {
         }
     }
 
-    private func runInstaller(_ installer: URL, for game: GameID, in prefix: Prefix) async throws -> Installation {
+    private func runInstaller(_ installer: URL, arguments: [String], for game: GameID, in prefix: Prefix)
+        async throws -> Installation
+    {
         if cancelled.remove(game) != nil {
             throw InstallError.cancelled
         }
         let start = now()
         let existingPrograms = InstalledProgramFinder.programs(in: prefix.wineprefix)
-        let program = WindowsProgram(executable: installer, workingDirectory: installer.deletingLastPathComponent())
+        let program = WindowsProgram(
+            executable: installer, arguments: arguments, workingDirectory: installer.deletingLastPathComponent())
         let logged = try starter.start(
             runtime.makeCommand(running: program, prefix: prefix.wineprefix), for: game, at: start)
         running[game] = Running(prefix: prefix.wineprefix, process: logged.process)

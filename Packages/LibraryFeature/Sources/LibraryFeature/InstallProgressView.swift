@@ -19,6 +19,8 @@ struct InstallProgressView: View {
     @ViewBuilder
     private var stage: some View {
         switch progress.stage {
+        case .downloading:
+            busy("Downloading the installer…")
         case .settingUp:
             busy("Setting up a new Windows environment…")
         case .unpacking:
