@@ -14,7 +14,7 @@ Rules for candidates (`docs/LICENSING.md`, `CLAUDE.md` golden rule 2):
 |---|---|---|---|---|
 | Unigine Superposition (free edition) | Unigine, official site | Direct3D 11, OpenGL | Benchmark, installer | **Runs end to end through the app**: launcher on wined3d, benchmark on DXMT; about 60 to 65 FPS at 1080p Medium, 160 to 170 FPS at 720p Low (see results) |
 | Unigine Heaven 4.0 | Unigine, official site (free, EULA allows evaluation use) | Direct3D 9, Direct3D 11, OpenGL, **32 bit** | Benchmark, Inno Setup installer | Scratch run 2026-10-14: world loads and renders through DXMT (feature level 11_0), sound through OpenAL, no crash. Catalogue profile added; app test pending |
-| Unigine Valley 1.0 | Unigine, official site (free, EULA allows evaluation use) | Direct3D 9, Direct3D 11, OpenGL, **32 bit** | Benchmark, Inno Setup installer | Scratch run 2026-10-14: world loads and renders through DXMT, no crash. Catalogue profile added; app test pending |
+| Unigine Valley 1.0 | Unigine, official site (free, EULA allows evaluation use) | Direct3D 9, Direct3D 11, OpenGL, **32 bit** | Benchmark, Inno Setup installer | Through the app 2026-10-14: 1 to 3 FPS with sound on; 30 to 50 FPS with sound off (see results). Profile now starts it without sound |
 | A Game About Literally Doing Your Taxes | itch.io (free) | Direct3D 11, Unity 2018.2, **32 bit** | Game, zip | **Hangs or crashes** (32 bit, see results) |
 | people watching (v0.7, 5 Oct 2026) | itch.io, Octopi with Hats (name your own price) | Direct3D 11, recent Unity, 64 bit | Game, zip | **Playable** with patch 0002: graphics, mouse and sound work, smooth; keyboard not tried (see results) |
 | More small free Unity games | itch.io, developers' pages | Usually Direct3D 11 | Games, zip | To be chosen: **prefer 64 bit** |
@@ -100,3 +100,13 @@ A technical note, not a game result.
 * Chromium (used by NW.js, Electron and CEF programs) draws in a separate GPU process and hands the picture to the main window. Neither DXMT (`CreateSwapChain: cross-process swapchain not supported yet`) nor Wine's Mac driver with wined3d (`macdrv_surface_create DC for window … of other process: not implemented`) supports that, so such windows show only their title bar.
 * The Chromium switch `--in-process-gpu` keeps GPU work in the main process and the picture appears, with DXMT and with wined3d.
 * **Relevance to Steam (Phase 3):** Steam's sign in window is CEF and also shows black, so `--in-process-gpu` (or an equivalent Steam option) is the first thing to try there.
+
+### Unigine Valley 1.0, 2026-10-14
+
+* Free from Unigine; 32 bit (`Valley.exe` PE32), Inno Setup installer unpacked by the app. Added through the app and matched to the `unigine-valley` catalogue profile.
+* The maintainer saw 2 to 3 FPS, then 1 FPS, at 1280 x 720 medium.
+* Measured with the Metal HUD log (`MTL_HUD_ENABLED=1 MTL_HUD_LOG_ENABLED=1`): during loading about 75 FPS; after the world loaded, frames took 2 to 3 seconds each while the GPU time per frame was only 10 to 20 ms. The process kept about three cores busy inside Rosetta. So the bottleneck is the game's own 32 bit code, not DXMT or the GPU.
+* Isolated by elimination, 45 second runs each: low quality, still stuck; without the GPUMonitor plugin, still stuck; XAudio2 instead of OpenAL (Valley's own `xaudio2_7.dll`), still stuck; Wine's built in XAudio2 (`xaudio2_7,x3daudio1_7=b`), still stuck; **sound off (`-sound_app null`): 30 to 50 FPS after warming up**.
+* Likely cause, unconfirmed: Valley plays many sounds (142 sound properties) and its engine decodes them with 32 bit code that Rosetta runs very slowly. Heaven uses the same engine and library with far fewer sounds and runs normally.
+* Result: the catalogue profile (version 2) starts Valley without sound and records it as a major known issue.
+

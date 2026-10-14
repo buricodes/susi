@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "profileId": "unigine-valley",
-  "profileVersion": 1,
+  "profileVersion": 2,
   "displayName": "Unigine Valley Benchmark 1.0",
   "identifiers": {
     "executableSHA256": [
@@ -33,7 +33,7 @@
       "-system_script",
       "valley/unigine.cpp",
       "-sound_app",
-      "openal",
+      "null",
       "-video_app",
       "direct3d11",
       "-video_multisample",
@@ -55,6 +55,10 @@
   "compatibility": {
     "status": "untested",
     "knownIssues": [
+      {
+        "summary": "No sound: with sound on (OpenAL or XAudio2) the benchmark falls to 1 to 3 FPS, because its 32 bit sound code is very slow under Rosetta. Sound is off by default",
+        "severity": "major"
+      },
       {
         "summary": "Starts the benchmark directly at 1280 x 720, medium quality, windowed; change the launch options for other settings. Press F9 to run the timed benchmark",
         "severity": "minor"
