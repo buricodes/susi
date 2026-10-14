@@ -64,7 +64,7 @@ The test executable exercises the Direct3D 11 graphics path, so the graphics mil
 * [ ] P2.5 Catalogue profiles with matching and auto apply (FR-PRF-06, 07).
 * [ ] P2.6 Dependency installation from the allowlist.
 * [x] P2.7 Failure classification across categories (FR-DIAG-02) and diagnostics export (FR-DIAG-04). Done 2026-10-14.
-* [ ] P2.8 Controller, audio and window behaviour checks (FR-LCH-07).
+* [ ] P2.8 Controller, audio and window behaviour checks (FR-LCH-07). Fixtures `audio-tone`, `controller-input` and `window-modes` pass on our build (2026-10-14); a real controller still to be tried. Per game checks are step `inputAudioDisplay` of each test record.
 * [ ] P2.9 Run the test protocol and publish records. Record format, validator checks and the first two records (Superposition, people watching: partially working) done 2026-10-14; more titles needed for the gate.
 
 **Gate:** 3 to 5 games with reproducible test records at Verified or Partially working.

@@ -44,7 +44,7 @@ Approving is the maintainer's own decision for their own Mac. Our tools never st
 
 1. Rebuilds the test programs with `Scripts/build-fixtures.sh` and saves their hashes.
 2. Saves this Mac's details with `Scripts/check-environment.sh`.
-3. Creates a brand new, empty Windows prefix (Wine's pretend `C:` drive) in a temporary folder, so earlier runs cannot affect the result. Allows up to 5 minutes.
+3. Creates a brand new, empty Windows prefix (Wine's pretend `C:` drive) in a temporary folder, so earlier runs cannot affect the result. Allows up to 5 minutes. If the runtime has DXMT beside Wine's own Direct3D (`lib/dxmt/x86_64-windows`, our build since 2026-10-13), it copies DXMT's `d3d11`, `dxgi` and `d3d10core` into the prefix and sets them to native, as the app does for games using DXMT.
 4. Runs each test program with a 60 second limit, saving its output, errors and exit code.
 5. Prints a summary table and saves it as `summary.md`.
 6. Stops every Wine process it started and deletes the temporary prefix. Logs are kept.
@@ -59,7 +59,7 @@ Each run writes to `output/<date and time>-<route label>/`, which Git ignores:
 
 | File | Contents |
 |---|---|
-| `summary.md` | Wine version, `WINE_D3D_CONFIG` value, prefix result and one line per test program |
+| `summary.md` | Wine version, `WINE_D3D_CONFIG` value, graphics (DXMT or Wine's own), prefix result and one line per test program |
 | `environment.md` | Output of `Scripts/check-environment.sh` |
 | `fixtures.md` | Toolchain version and test program hashes |
 | `prefix.stdout.log`, `prefix.stderr.log` | Output from creating the prefix |
@@ -90,3 +90,4 @@ Record each run here as well as in `docs/FEASIBILITY.md` section 3.
 | 2026-10-12 | own-wine-11.0 | wine-11.0 | Own build, `Spikes/wine-build/build-wine.sh`, no DXMT | passed | exit 0 | exit 13 (no device) | Not watched | Matches the WineHQ build |
 | 2026-10-12 | own-wine-11.0-dxmt-0.80 | wine-11.0 | Own build with patch 0001 and DXMT v0.80 | passed | exit 0 | **exit 0** | Triangle seen, clean | First Direct3D 11 success |
 | 2026-10-12 | own-wine-11.0-dxmt-0.80-clean-build | wine-11.0 | Clean rebuild from scratch with `build-wine.sh` (8 minutes) and `install-dxmt.sh` | passed | exit 0 | exit 0 | Triangle seen again | Scripts reproduce the result |
+| 2026-10-14 | p28-input-audio-window | wine-11.0 | Own build `wine-11.0-dxmt-exports` (patches 0001 and 0002, DXMT beside wined3d) | passed | exit 0 | exit 0 (DXMT copied in by the script) | Not watched | New fixtures: audio-tone passed, controller-input passed with no controller attached, window-modes passed (150 display modes). Before the script copied DXMT in, d3d11-triangle gave exit 13, as expected with wined3d |

@@ -4,8 +4,9 @@ set -euo pipefail
 
 readonly prefix_timeout_seconds=300
 readonly fixture_timeout_seconds=60
-readonly console_marker="FIXTURE console-hello OK"
-readonly fixtures=(console-hello gui-window d3d11-triangle)
+readonly fixtures=(console-hello gui-window d3d11-triangle audio-tone controller-input window-modes)
+readonly visual_fixtures=(gui-window d3d11-triangle)
+readonly dxmt_libraries=(d3d11 dxgi d3d10core)
 
 spike_dir="$(cd "$(dirname "$0")" && pwd)"
 source "$spike_dir/../lib/common.sh"
@@ -38,16 +39,25 @@ describe_status() {
   fi
 }
 
+is_visual() {
+  local fixture="$1" visual
+  for visual in "${visual_fixtures[@]}"; do
+    [ "$visual" = "$fixture" ] && return 0
+  done
+  return 1
+}
+
 describe_fixture() {
   local fixture="$1" status="$2" stdout_file="$3"
-  local failure
+  local failure report
   failure="$(describe_status "$fixture_timeout_seconds" "$status")"
+  report="$(/usr/bin/tr -d '\r' <"$stdout_file" | /usr/bin/grep -m 1 "^FIXTURE $fixture OK" || true)"
   if [ -n "$failure" ]; then
     echo "$failure (see TestFixtures/README.md)"
-  elif [ "$fixture" != "console-hello" ]; then
+  elif is_visual "$fixture"; then
     echo "exit code 0; confirm the window looked right"
-  elif /usr/bin/tr -d '\r' <"$stdout_file" | /usr/bin/grep -qxF "$console_marker"; then
-    echo "passed"
+  elif [ -n "$report" ]; then
+    echo "passed ($report)"
   else
     echo "exit code 0 but the expected output is missing"
   fi
@@ -66,7 +76,18 @@ run_with_timeout "$prefix_timeout_seconds" /dev/null /dev/null \
   "$wineserver" -w || true
 prefix_result="$(describe_status "$prefix_timeout_seconds" "$prefix_status")"
 
-echo "Running the fixtures. Watch the screen: each window stays open for about 10 seconds."
+dxmt_dir="$(/usr/bin/dirname "$(/usr/bin/dirname "$wine")")/lib/dxmt/x86_64-windows"
+graphics="Wine's own Direct3D (wined3d)"
+if [ -d "$dxmt_dir" ]; then
+  for library in "${dxmt_libraries[@]}"; do
+    /bin/cp "$dxmt_dir/$library.dll" "$WINEPREFIX/drive_c/windows/system32/"
+  done
+  WINEDLLOVERRIDES="$WINEDLLOVERRIDES;$(IFS=,; echo "${dxmt_libraries[*]}")=n"
+  graphics="DXMT, copied from ${dxmt_dir#"$HOME"/} as the app does"
+fi
+
+echo "Running the fixtures. Watch the screen and listen: windows stay open for about 10 seconds, audio-tone beeps,"
+echo "controller-input listens for controller buttons for 10 seconds and window-modes switches to full screen."
 rows=()
 for fixture in "${fixtures[@]}"; do
   echo "  $fixture"
@@ -84,6 +105,7 @@ done
   echo "Wine: $wine_version"
   echo "Binary: $wine"
   echo "WINE_D3D_CONFIG: ${WINE_D3D_CONFIG:-not set}"
+  echo "Graphics: $graphics"
   echo "Prefix creation: ${prefix_result:-succeeded}"
   echo
   echo "| Fixture | Result |"

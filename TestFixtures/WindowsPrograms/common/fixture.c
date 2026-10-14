@@ -1,5 +1,8 @@
 #include "fixture.h"
 
+#include <stdarg.h>
+#include <stdio.h>
+
 HWND fixture_create_window(HINSTANCE instance, const char *title,
                            WNDPROC procedure, int client_width,
                            int client_height) {
@@ -55,3 +58,12 @@ BOOL fixture_keep_running(ULONGLONG deadline) {
     }
     return GetTickCount64() < deadline;
 }
+
+BOOL fixture_report(const char *format, ...) {
+    va_list arguments;
+    va_start(arguments, format);
+    const int written = vprintf(format, arguments);
+    va_end(arguments);
+    return written >= 0 && putchar('\n') != EOF && fflush(stdout) == 0;
+}
+

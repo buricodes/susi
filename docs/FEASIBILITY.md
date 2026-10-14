@@ -52,6 +52,24 @@ Toolchain: MinGW w64 14.0.0 (Homebrew `mingw-w64` 14.0.0_3), `x86_64-w64-mingw32
 
 Rebuilt at 20:40 after the exit codes were renumbered to avoid 1 to 9, which Windows itself uses (3 is `abort()`). The first build's hashes were `beed8ef9…` (console), `c08cc151…` (GUI) and `a6352116…` (D3D11); runs before 20:40 used those builds and the old codes.
 
+### 2026-10-14, input, audio and window fixtures (P2.8)
+
+Same toolchain. `audio-tone`, `controller-input` and `window-modes` added; `fixture.c` gained `fixture_report`, so the programs built from it changed too.
+
+| Fixture | SHA 256 |
+|---|---|
+| audio-tone.exe | c4532898730959ac843c911bc4fd8b1cc5530bc0e33effd1e69d39cae0089f63 |
+| controller-input.exe | 8ab9dea76cdcf1127469a300953e245c7495d10c860af76ef84e95d4e3ee8526 |
+| window-modes.exe | b04a99aef7aad2abf1c7a9474cbd92c366f5e80fd8f69256159183858c64e414 |
+| gui-window.exe | 8df5a16b3e078eb328081e2a557251d3978f57bc1ea46cc2c0f4315abf417229 |
+| d3d11-triangle.exe | d5aa449bdae35916f744da6ec79a4d945c4a3d47a9e20fa911f106c41c99bdf4 |
+| console-hello.exe | bf6a00e61814f78f20c87448873a80b27c66fd0027815f953be86e600be2b8f1 (unchanged) |
+| fixture-installer.exe | 69a4a566c1ef397c62c99db01d34ebf422bddceef257ae93c933428b82725f71 |
+
+Run with our build (`wine-11.0-dxmt-exports`): all seven pass. The tone played, every window change took effect, and 150 display modes were listed (current 1080 x 1920, a rotated display). `controller-input` passed with no controller attached, so XInput works but controller input itself is untested.
+
+Controller approach (PRD OQ-07), current finding: our build has no SDL, so controllers reach games through Wine's own route, `winebus.sys` with its macOS IOHID backend, then Wine's `xinput1_4`. Whether a real controller works is to be checked with the maintainer's hardware; if it does not, building Wine with SDL 2 is the next step, which needs a dependency decision.
+
 Open question: many older games are 32 bit. A 32 bit build of each fixture may be needed to test that path (WoW64) once a runtime is chosen.
 
 ---

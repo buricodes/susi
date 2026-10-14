@@ -15,6 +15,13 @@ enum fixture_exit_code {
     FIXTURE_EXIT_RESOURCE_FAILED = 15,
     FIXTURE_EXIT_PRESENT_FAILED = 16,
     FIXTURE_EXIT_INSTALL_FAILED = 17,
+    FIXTURE_EXIT_NO_AUDIO_DEVICE = 18,
+    FIXTURE_EXIT_AUDIO_FAILED = 19,
+    FIXTURE_EXIT_CONTROLLER_FAILED = 20,
+    FIXTURE_EXIT_FULLSCREEN_FAILED = 21,
+    FIXTURE_EXIT_WINDOWED_FAILED = 22,
+    FIXTURE_EXIT_DISPLAY_MODES_FAILED = 23,
+    FIXTURE_EXIT_WINDOW_STATE_FAILED = 24,
 };
 
 HWND fixture_create_window(HINSTANCE instance, const char *title,
@@ -27,5 +34,7 @@ LRESULT CALLBACK fixture_window_procedure(HWND window, UINT message,
 ULONGLONG fixture_deadline(void);
 
 BOOL fixture_keep_running(ULONGLONG deadline);
+
+BOOL fixture_report(const char *format, ...);
 
 #endif

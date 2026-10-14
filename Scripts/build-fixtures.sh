@@ -34,6 +34,12 @@ compile fixture-installer -mconsole \
   "$programs_dir/fixture-installer/main.c"
 compile gui-window -mwindows \
   "$programs_dir/gui-window/main.c" "$common_dir/fixture.c"
+compile audio-tone -mconsole \
+  "$programs_dir/audio-tone/main.c" "$common_dir/fixture.c" -lwinmm
+compile controller-input -mconsole \
+  "$programs_dir/controller-input/main.c" "$common_dir/fixture.c" -lxinput1_4
+compile window-modes -mconsole \
+  "$programs_dir/window-modes/main.c" "$common_dir/fixture.c"
 compile d3d11-triangle -mwindows \
   "$programs_dir/d3d11-triangle/main.c" "$common_dir/fixture.c" \
   -ld3d11 -ld3dcompiler -ldxguid

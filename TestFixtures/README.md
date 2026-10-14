@@ -6,13 +6,16 @@ Never commit compiled binaries or anything we did not write ourselves.
 
 ## Windows test programs (roadmap item P0.3)
 
-Four tiny 64 bit Windows programs, linked against the Universal C Runtime (UCRT), each testing one capability of a compatibility runtime. Each exits on its own and reports what happened through its exit code.
+Seven tiny 64 bit Windows programs, linked against the Universal C Runtime (UCRT), each testing one capability of a compatibility runtime. Each exits on its own and reports what happened through its exit code.
 
 | Program | Tests | Success means |
 |---|---|---|
 | `console-hello` | Starting a console program; passing output and exit code back | Prints `FIXTURE console-hello OK` and exits with 0 |
 | `gui-window` | Opening a window and drawing text with Win32 and GDI | Window shows "Hello from a Windows GUI program" for 10 seconds, then exits with 0 |
 | `d3d11-triangle` | Hardware Direct3D 11: device, run time shader compilation, presenting frames | Window shows a red, green and blue triangle for 10 seconds, then exits with 0 |
+| `audio-tone` | Sound output through Windows audio (`waveOut`, which Wine runs on the same Core Audio driver as WASAPI and XAudio2) (P2.8) | Plays a 440 Hz tone for 1.5 seconds, prints `FIXTURE audio-tone OK` and exits with 0 |
+| `controller-input` | Game controllers through XInput (P2.8) | Listens for 10 seconds, prints each controller that connects and each button press, then `FIXTURE controller-input OK, controllers seen: N` and exits with 0. Passing with N = 0 only proves XInput works; plug in a controller and press buttons to test input |
+| `window-modes` | Window behaviour games rely on (P2.8) | Switches to borderless full screen covering the monitor and back, minimises and restores, lists display modes and tests the current one with `CDS_TEST` (nothing is actually changed), prints `FIXTURE window-modes OK` and exits with 0 |
 | `fixture-installer` | Behaving like a game installer (roadmap item P1.10) | Copies `console-hello.exe` from its own folder to `C:\Program Files\Fixture Game\fixture-game.exe`, prints `FIXTURE installer OK` and exits with 0 |
 
 A zero exit code is necessary but not sufficient. When testing by hand, also confirm with your own eyes that the window shows what the table says (`docs/TESTING.md`).
@@ -33,6 +36,13 @@ Defined once in `WindowsPrograms/common/fixture.h`. Keep this table in step with
 | 15 | Could not create a Direct3D resource (render target or vertex buffer) |
 | 16 | Presenting a frame failed, or no frame was presented |
 | 17 | The installer could not find `console-hello.exe` beside itself, create the install folder or copy the program |
+| 18 | No audio output device |
+| 19 | Opening the audio device or playing the tone failed, or playback did not finish in time |
+| 20 | XInput returned an error other than "not connected" |
+| 21 | The window did not end up covering the monitor in borderless full screen |
+| 22 | The window did not return to its windowed size and position |
+| 23 | No display modes, or the current mode was rejected by `CDS_TEST` |
+| 24 | Minimise or restore did not take effect |
 
 Runs recorded before 2026-10-12 20:40 used codes 2 to 8 for the same meanings (for example 5 for no Direct3D 11 device).
 
@@ -45,6 +55,9 @@ WindowsPrograms/
 ├── gui-window/
 ├── d3d11-triangle/
 ├── fixture-installer/
+├── audio-tone/
+├── controller-input/
+├── window-modes/
 └── build/           # Build output, ignored by Git
 ```
 
