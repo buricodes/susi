@@ -13,8 +13,8 @@ Rules for candidates (`docs/LICENSING.md`, `CLAUDE.md` golden rule 2):
 | Title | Source | Graphics | Kind | Status |
 |---|---|---|---|---|
 | Unigine Superposition (free edition) | Unigine, official site | Direct3D 11, OpenGL | Benchmark, installer | **Runs end to end through the app**: launcher on wined3d, benchmark on DXMT; about 60 to 65 FPS at 1080p Medium, 160 to 170 FPS at 720p Low (see results) |
-| Unigine Heaven 4.0 | Unigine, official site | Direct3D 9, Direct3D 11, OpenGL | Benchmark, installer | Suggested |
-| Unigine Valley 1.0 | Unigine, official site | Direct3D 9, Direct3D 11, OpenGL | Benchmark, installer | Suggested |
+| Unigine Heaven 4.0 | Unigine, official site (free, EULA allows evaluation use) | Direct3D 9, Direct3D 11, OpenGL, **32 bit** | Benchmark, Inno Setup installer | Scratch run 2026-10-14: world loads and renders through DXMT (feature level 11_0), sound through OpenAL, no crash. Catalogue profile added; app test pending |
+| Unigine Valley 1.0 | Unigine, official site (free, EULA allows evaluation use) | Direct3D 9, Direct3D 11, OpenGL, **32 bit** | Benchmark, Inno Setup installer | Scratch run 2026-10-14: world loads and renders through DXMT, no crash. Catalogue profile added; app test pending |
 | A Game About Literally Doing Your Taxes | itch.io (free) | Direct3D 11, Unity 2018.2, **32 bit** | Game, zip | **Hangs or crashes** (32 bit, see results) |
 | people watching (v0.7, 5 Oct 2026) | itch.io, Octopi with Hats (name your own price) | Direct3D 11, recent Unity, 64 bit | Game, zip | **Playable** with patch 0002: graphics, mouse and sound work, smooth; keyboard not tried (see results) |
 | More small free Unity games | itch.io, developers' pages | Usually Direct3D 11 | Games, zip | To be chosen: **prefer 64 bit** |

@@ -149,6 +149,7 @@ struct AppModelTests {
              "installation": {"method": "existingFolder", "executableRelativePath": "Game.exe"},
              "runtime": {"runtimeId": "wine"},
              "graphics": {"backend": "dxmt", "programOverrides": {"launcher.exe": "wined3d"}},
+             "launch": {"arguments": ["-video_app", "direct3d11"]},
              "compatibility": {"status": "untested"}}
             """
         try Data(profile.utf8).write(to: catalogueFolder.appending(path: "catalogued-game.json"))
@@ -160,6 +161,7 @@ struct AppModelTests {
         let entry = try #require(await model.addGame(executable: program, displayName: "My Game"))
         #expect(entry.catalogueProfileID == ProfileID("catalogued-game"))
         #expect(entry.programBackends == ["launcher.exe": .wined3d])
+        #expect(entry.arguments == ["-video_app", "direct3d11"])
     }
 
     @Test func remembersEachGamesRuntimeChoice() async throws {

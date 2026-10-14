@@ -10,6 +10,8 @@ Every profile change needs review. Never mark a game as verified without a test 
 |---|---|---|
 | `unigine-superposition.json` | `Superposition.exe` from Superposition 1.1 (SHA 256 `a006a3ab…`) | DXMT by default, Wine's own Direct3D for `launcher.exe`. Partially working |
 | `people-watching.json` | `PeopleWatching.exe` from people watching v0.7 (SHA 256 `91a36fa1…`) | DXMT. Partially working (needs patch 0002 for the mouse) |
+| `unigine-heaven.json` | `bin/Heaven.exe` from Heaven 4.0 (SHA 256 `20b0a083…`) | DXMT; launch options that start the benchmark directly at 1280 x 720, medium quality. Untested through the app |
+| `unigine-valley.json` | `bin/Valley.exe` from Valley 1.0 (SHA 256 `e26acfd8…`) | The same for Valley. Untested through the app |
 
-`make app` copies this folder into the app. When a game is added, the app fingerprints its program (SHA 256) and applies the graphics settings of the profile whose `identifiers.executableSHA256` matches; Game Details then names the profile. Every file here must pass `ProfileValidator` (a ProfileKit test checks the whole folder). A status other than `untested` needs a test record in `test-records/<profile id>/`, which the validator checks (`docs/TESTING.md` section 2.3).
+`make app` copies this folder into the app. When a game is added, the app fingerprints its program (SHA 256) and applies the graphics settings, Windows components and launch options of the profile whose `identifiers.executableSHA256` matches; Game Details then names the profile. Every file here must pass `ProfileValidator` (a ProfileKit test checks the whole folder). A status other than `untested` needs a test record in `test-records/<profile id>/`, which the validator checks (`docs/TESTING.md` section 2.3).
 

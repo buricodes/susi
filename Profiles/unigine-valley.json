@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "profileId": "unigine-valley",
+  "profileVersion": 1,
+  "displayName": "Unigine Valley Benchmark 1.0",
+  "identifiers": {
+    "executableSHA256": [
+      "e26acfd8201b912d08ffad999212b31cadd70e294c2d71bbbfe901836ad31a8a"
+    ]
+  },
+  "installation": {
+    "method": "localInstaller",
+    "executableRelativePath": "bin/Valley.exe"
+  },
+  "runtime": {
+    "runtimeId": "wine",
+    "minimumVersion": "11.0",
+    "testedVersions": [
+      "11.0"
+    ]
+  },
+  "graphics": {
+    "backend": "dxmt"
+  },
+  "launch": {
+    "arguments": [
+      "-project_name",
+      "Valley",
+      "-data_path",
+      "../",
+      "-engine_config",
+      "../data/valley_1.0.cfg",
+      "-system_script",
+      "valley/unigine.cpp",
+      "-sound_app",
+      "openal",
+      "-video_app",
+      "direct3d11",
+      "-video_multisample",
+      "0",
+      "-video_fullscreen",
+      "0",
+      "-video_mode",
+      "-1",
+      "-video_width",
+      "1280",
+      "-video_height",
+      "720",
+      "-extern_define",
+      "RELEASE,QUALITY_MEDIUM",
+      "-extern_plugin",
+      "GPUMonitor"
+    ]
+  },
+  "compatibility": {
+    "status": "untested",
+    "knownIssues": [
+      {
+        "summary": "Starts the benchmark directly at 1280 x 720, medium quality, windowed; change the launch options for other settings. Press F9 to run the timed benchmark",
+        "severity": "minor"
+      },
+      {
+        "summary": "32 bit program; the Inno Setup installer is unpacked with innoextract instead of being run",
+        "severity": "minor"
+      }
+    ]
+  }
+}

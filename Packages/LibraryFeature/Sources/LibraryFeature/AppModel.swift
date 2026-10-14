@@ -124,6 +124,7 @@ public final class AppModel {
             entry.graphicsBackend = profile.document.graphics.backend
             entry.programBackends = profile.document.graphics.programOverrides
             entry.components = profile.components.isEmpty ? nil : profile.components
+            entry.arguments = profile.document.launch?.arguments ?? entry.arguments
         }
         do {
             _ = try UserProfileBuilder.validatedProfile(for: entry, runtimeID: WineRuntime.runtimeID)
