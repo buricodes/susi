@@ -53,7 +53,17 @@
     ]
   },
   "compatibility": {
-    "status": "untested",
+    "status": "partiallyWorking",
+    "testedConfigurations": [
+      {
+        "macModel": "Mac17,2",
+        "chip": "M5",
+        "macOSVersion": "26.5.1",
+        "runtimeVersion": "11.0",
+        "testedOn": "2026-10-14",
+        "testRecord": "test-records/unigine-heaven/2026-10-14.json"
+      }
+    ],
     "knownIssues": [
       {
         "summary": "Starts the benchmark directly at 1280 x 720, medium quality, windowed; change the launch options for other settings. Press F9 to run the timed benchmark",
@@ -61,6 +71,10 @@
       },
       {
         "summary": "32 bit program; the Inno Setup installer is unpacked with innoextract instead of being run",
+        "severity": "minor"
+      },
+      {
+        "summary": "Short frame rate dips (minimum about 2 FPS) at scene changes on the first run while new shaders are translated",
         "severity": "minor"
       }
     ]
