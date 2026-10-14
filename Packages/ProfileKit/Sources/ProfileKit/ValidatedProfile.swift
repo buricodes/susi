@@ -16,6 +16,10 @@ public struct ValidatedProfile: Sendable, Equatable {
         RuntimeID(document.runtime.runtimeId)
     }
 
+    public var components: [WindowsComponentID] {
+        (document.dependencies ?? []).compactMap(WindowsComponentID.init(rawValue:))
+    }
+
     public func executableURL(inGameFolder gameFolder: URL) throws -> URL {
         try resolve(document.installation.executableRelativePath, in: gameFolder)
     }

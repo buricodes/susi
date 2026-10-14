@@ -27,6 +27,7 @@ enum UserProfileBuilder {
             "installation": ["method": "existingFolder", "executableRelativePath": entry.executableName],
             "runtime": ["runtimeId": runtimeID.rawValue],
             "graphics": graphics(for: entry),
+            "dependencies": (entry.components ?? []).map(\.rawValue),
             "launch": ["arguments": entry.arguments],
             "compatibility": ["status": CompatibilityStatus.untested.rawValue],
         ]

@@ -42,6 +42,20 @@ struct LaunchPhaseTests {
         #expect(runtime.updatedPrefixes.map(\.lastPathComponent) == ["wine"])
     }
 
+    @Test func installsMissingWindowsComponentsOnceBeforeStartingTheGame() async throws {
+        let runtime = FakeRuntime()
+        let recorder = PhaseRecorder()
+        let supervisor = fixture.supervisor(runtime: runtime, launcher: FakeLauncher(.exits(.exited(code: 0))))
+        _ = try await supervisor.launch(try fixture.request(dependencies: ["vcrun2022"])) { recorder.record($0) }
+        _ = try await supervisor.launch(try fixture.request(dependencies: ["vcrun2022"])) { recorder.record($0) }
+        #expect(
+            recorder.recorded == [.creatingEnvironment, .installingComponent(.vcrun2022), .startingGame, .startingGame])
+        #expect(
+            runtime.installedComponentFiles[.vcrun2022]?.map(\.lastPathComponent) == [
+                "VC_redist.x64.exe", "VC_redist.x86.exe",
+            ])
+    }
+
     @Test func explainsAbortsAndCrashes() {
         #expect(LaunchOutcome.exited(code: 3).explanation?.contains("exit code 3") == true)
         #expect(LaunchOutcome.crashed(signal: 11).explanation?.contains("crashed") == true)

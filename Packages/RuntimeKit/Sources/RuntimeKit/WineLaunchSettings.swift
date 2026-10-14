@@ -7,8 +7,7 @@ struct WineLaunchSettings {
     static let windowsFolders = [
         "x86_64-windows": "drive_c/windows/system32", "i386-windows": "drive_c/windows/syswow64",
     ]
-    static let registryFile = "drive_c/windows/temp/susi-launch-settings.reg"
-    static let registryWindowsPath = #"C:\windows\temp\susi-launch-settings.reg"#
+    static let registry = WineRegistryFile(name: "susi-launch-settings.reg")
     static let crashDialogSetting = [
         #"[HKEY_CURRENT_USER\Software\Wine\WineDbg]"#, #""ShowCrashDialog"=dword:00000000"#, "",
     ]
@@ -39,7 +38,7 @@ struct WineLaunchSettings {
         let previousPrograms =
             (try? String(contentsOf: prefix.appending(path: Self.programListFile), encoding: .utf8))?
             .split(separator: "\n").map(String.init).filter(GraphicsConfiguration.isSafeProgramName) ?? []
-        var lines = ["REGEDIT4", ""] + Self.crashDialogSetting
+        var lines = Self.crashDialogSetting
         lines += previousPrograms.flatMap {
             [#"[-HKEY_CURRENT_USER\Software\Wine\AppDefaults\\#($0)\DllOverrides]"#, ""]
         }
@@ -47,10 +46,7 @@ struct WineLaunchSettings {
         for (program, backend) in configuration.programOverrides.sorted(by: { $0.key < $1.key }) {
             lines += section(#"HKEY_CURRENT_USER\Software\Wine\AppDefaults\\#(program)\DllOverrides"#, backend: backend)
         }
-        let registry = prefix.appending(path: Self.registryFile)
-        try FileManager.default.createDirectory(
-            at: registry.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try Data(lines.joined(separator: "\r\n").utf8).write(to: registry, options: .atomic)
+        try Self.registry.write(lines, in: prefix)
         let programs = configuration.programOverrides.keys.sorted().joined(separator: "\n")
         try Data(programs.utf8).write(to: prefix.appending(path: Self.programListFile), options: .atomic)
     }

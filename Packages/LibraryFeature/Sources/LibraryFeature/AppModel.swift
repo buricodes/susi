@@ -123,6 +123,7 @@ public final class AppModel {
             entry.catalogueProfileID = profile.profileID
             entry.graphicsBackend = profile.document.graphics.backend
             entry.programBackends = profile.document.graphics.programOverrides
+            entry.components = profile.components.isEmpty ? nil : profile.components
         }
         do {
             _ = try UserProfileBuilder.validatedProfile(for: entry, runtimeID: WineRuntime.runtimeID)
@@ -137,7 +138,7 @@ public final class AppModel {
 
     private func catalogueProfile(for executable: URL) async -> ValidatedProfile? {
         let catalogue = catalogue
-        let fingerprint = await Task.detached { try? ExecutableFingerprint.sha256(of: executable) }.value
+        let fingerprint = await Task.detached { try? FileFingerprint.sha256(of: executable) }.value
         return fingerprint.flatMap(catalogue.profile(matchingSHA256:))
     }
 
@@ -156,6 +157,14 @@ public final class AppModel {
             return
         }
         entries[index].runtimeInstallation = installation
+        saveLibrary()
+    }
+
+    public func updateComponents(of game: GameID, to components: [WindowsComponentID]) {
+        guard let index = entries.firstIndex(where: { $0.id == game }) else {
+            return
+        }
+        entries[index].components = components.isEmpty ? nil : components
         saveLibrary()
     }
 

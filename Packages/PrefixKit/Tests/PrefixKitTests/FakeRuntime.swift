@@ -42,6 +42,10 @@ final class FakeRuntime: CompatibilityRuntime {
 
     func applyLaunchSettings(_ configuration: GraphicsConfiguration, in prefix: URL) async throws {}
 
+    func installedComponents(in prefix: URL) -> Set<WindowsComponentID> { [] }
+
+    func installComponent(_ component: WindowsComponent, installers: [URL], in prefix: URL) async throws {}
+
     func terminateProcesses(in prefix: URL) async throws {
         terminated.withLock { $0.append(prefix) }
     }

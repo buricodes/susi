@@ -12,6 +12,12 @@ Every third party component that the project depends on, builds, downloads or in
 | GMP (spike only) | 6.3.0 | LGPL 3.0 or later or GPL 2.0 or later (pending review) | Built from source as a Nettle dependency | pending review | yes, if ever shipped | https://gmplib.org/ | P2 |
 | DXMT (spike only) | v0.80 | MIT (checked: `LICENSE` at tag v0.80). Later releases are LGPL 2.1 or later | Downloaded release copied into test Wine builds, not shipped | pending review | yes, if ever shipped | https://github.com/3Shain/dxmt | P0.4 |
 
+## Downloaded at the user's request (never stored in the repository or shipped)
+
+| Component | Version | Licence | How used | Redistribution | Source |
+|---|---|---|---|---|---|
+| Microsoft Visual C++ Redistributable 2015 to 2022, x64 and x86 | Files published by Microsoft on 2026-10-07 (SHA 256 `cc0ff0eb…` x64, `0c09f261…` x86, pinned in `WindowsComponent.swift`) | Microsoft software licence terms shown by the installer (proprietary) | Downloaded from `download.visualstudio.microsoft.com` only when the user turns on Microsoft Visual C++ Runtime for a game, checked against the pinned SHA 256, cached in the app's `Downloads` folder and installed into that game's prefix. Approved by the maintainer on 2026-10-14 | Not redistributed by us; each user gets it from Microsoft | https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist |
+
 ## Candidate components (not used yet)
 
 Licences checked against each project's own licence file on 2026-10-12 (engineering review, not legal advice; see `docs/LICENSING.md`).

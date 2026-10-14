@@ -12,6 +12,9 @@ public enum RuntimeError: UserFacingError, Equatable {
     case unsupportedGraphicsBackend(GraphicsBackend)
     case unsafeProgramName(String)
     case graphicsSetupFailed(reason: String)
+    case downloadFailed(address: String, reason: String)
+    case checksumMismatch(address: String, expected: String, actual: String)
+    case componentInstallFailed(component: WindowsComponentID, reason: String)
 
     public var category: FailureCategory {
         switch self {
@@ -21,8 +24,10 @@ public enum RuntimeError: UserFacingError, Equatable {
             .configurationError
         case .failed:
             .crash
-        case .timedOut, .unexpectedOutput, .unreadableExecutable, .graphicsSetupFailed:
+        case .timedOut, .unexpectedOutput, .unreadableExecutable, .graphicsSetupFailed, .downloadFailed:
             .unknown
+        case .checksumMismatch, .componentInstallFailed:
+            .missingDependency
         case .unsupportedGraphicsBackend, .unsafeProgramName:
             .configurationError
         }
@@ -46,6 +51,12 @@ public enum RuntimeError: UserFacingError, Equatable {
             "A per program graphics setting names a program that is not allowed."
         case .graphicsSetupFailed:
             "The game's graphics could not be set up."
+        case .downloadFailed:
+            "A Windows component could not be downloaded. Check your internet connection."
+        case .checksumMismatch:
+            "A downloaded Windows component was not the expected file, so it was deleted and not installed."
+        case .componentInstallFailed(let component, _):
+            "\(component.displayName) could not be installed."
         }
     }
 
@@ -73,6 +84,12 @@ public enum RuntimeError: UserFacingError, Equatable {
             "Unsafe program name in graphics overrides: \(name)"
         case .graphicsSetupFailed(let reason):
             "Graphics setup failed: \(reason)"
+        case .downloadFailed(let address, let reason):
+            "Download of \(address) failed: \(reason)"
+        case .checksumMismatch(let address, let expected, let actual):
+            "\(address) has SHA 256 \(actual), expected \(expected)"
+        case .componentInstallFailed(let component, let reason):
+            "Installing \(component.rawValue) failed: \(reason)"
         }
     }
 
@@ -82,6 +99,8 @@ public enum RuntimeError: UserFacingError, Equatable {
             [SuggestedAction(title: "Install Rosetta 2 by running: softwareupdate --install-rosetta")]
         case .blockedByMacOS:
             [SuggestedAction(title: "Open System Settings, Privacy & Security, and choose Open Anyway for Wine")]
+        case .checksumMismatch:
+            [SuggestedAction(title: "Microsoft may have replaced the file. Update Susi, which pins the expected file")]
         default:
             []
         }

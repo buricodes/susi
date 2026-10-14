@@ -40,14 +40,17 @@ final class LaunchFixture {
         try? FileManager.default.removeItem(at: root)
     }
 
-    func request() throws -> LaunchRequest {
-        let profile = try ProfileValidator(supportedRuntimes: [RuntimeID("wine")]).validate(Data(Self.profileJSON.utf8))
+    func request(dependencies: [String] = []) throws -> LaunchRequest {
+        var object = try JSONSerialization.jsonObject(with: Data(Self.profileJSON.utf8)) as? [String: Any] ?? [:]
+        object["dependencies"] = dependencies
+        let profile = try ProfileValidator(supportedRuntimes: [RuntimeID("wine")]).validate(
+            JSONSerialization.data(withJSONObject: object))
         return LaunchRequest(gameID: game, profile: profile, gameFolder: gameFolder)
     }
 
     func supervisor(runtime: FakeRuntime = FakeRuntime(), launcher: FakeLauncher) -> LaunchSupervisor {
         LaunchSupervisor(
-            runtime: runtime, prefixes: prefixes, logsRoot: logsRoot, redactor: SecretRedactor(), launcher: launcher,
-            startupPeriod: .milliseconds(100))
+            runtime: runtime, prefixes: prefixes, components: FakeComponentSource(), logsRoot: logsRoot,
+            redactor: SecretRedactor(), launcher: launcher, startupPeriod: .milliseconds(100))
     }
 }

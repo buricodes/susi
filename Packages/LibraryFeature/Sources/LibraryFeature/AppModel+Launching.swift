@@ -63,6 +63,8 @@ extension AppModel {
             activities[game] = .settingUpEnvironment
         case .updatingEnvironment:
             activities[game] = .updatingEnvironment
+        case .installingComponent(let component):
+            activities[game] = .installingComponent(component)
         case .startingGame:
             activities[game] = .preparing
         }
@@ -109,7 +111,9 @@ extension AppModel {
             return existing
         }
         let supervisor = LaunchSupervisor(
-            runtime: runtime, prefixes: prefixes, logsRoot: environment.logsFolder, redactor: try makeRedactor())
+            runtime: runtime, prefixes: prefixes,
+            components: VerifiedDownloader(cacheFolder: environment.downloadsFolder),
+            logsRoot: environment.logsFolder, redactor: try makeRedactor())
         supervisors[runtime.installation] = supervisor
         return supervisor
     }

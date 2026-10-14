@@ -13,6 +13,7 @@ final class FakeRuntime: CompatibilityRuntime {
     private let terminated = Mutex<[URL]>([])
     private let updated = Mutex<[URL]>([])
     private let graphics = Mutex<[GraphicsConfiguration]>([])
+    private let components = Mutex<[WindowsComponentID: [URL]]>([:])
     let supportedGraphicsBackends: Set<GraphicsBackend> = [.wined3d, .dxmt]
     let configurationFileNames = ["system.reg"]
 
@@ -68,6 +69,24 @@ final class FakeRuntime: CompatibilityRuntime {
 
     func terminateProcesses(in prefix: URL) async throws {
         terminated.withLock { $0.append(prefix) }
+    }
+
+    var installedComponentFiles: [WindowsComponentID: [URL]] {
+        components.withLock { $0 }
+    }
+
+    func installedComponents(in prefix: URL) -> Set<WindowsComponentID> {
+        Set(components.withLock { $0.keys })
+    }
+
+    func installComponent(_ component: WindowsComponent, installers: [URL], in prefix: URL) async throws {
+        components.withLock { $0[component.id] = installers }
+    }
+}
+
+struct FakeComponentSource: ComponentSource {
+    func file(for installer: WindowsComponent.Installer) async throws -> URL {
+        URL(filePath: "/Downloads").appending(path: URL(string: installer.address)?.lastPathComponent ?? "setup.exe")
     }
 }
 

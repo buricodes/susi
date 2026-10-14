@@ -15,6 +15,7 @@ public actor LaunchSupervisor {
 
     private let runtime: any CompatibilityRuntime
     private let prefixes: PrefixManager
+    private let components: any ComponentSource
     private let starter: ProcessStarter
     private let startupPeriod: Duration
     private let now: @Sendable () -> Date
@@ -26,12 +27,14 @@ public actor LaunchSupervisor {
     private static let startupPollInterval = Duration.milliseconds(50)
 
     public init(
-        runtime: any CompatibilityRuntime, prefixes: PrefixManager, logsRoot: URL, redactor: any Redacting,
-        launcher: any ProcessLauncher = FoundationProcessLauncher(), startupPeriod: Duration = .seconds(5),
+        runtime: any CompatibilityRuntime, prefixes: PrefixManager, components: any ComponentSource, logsRoot: URL,
+        redactor: any Redacting, launcher: any ProcessLauncher = FoundationProcessLauncher(),
+        startupPeriod: Duration = .seconds(5),
         now: @escaping @Sendable () -> Date = { Date() }
     ) {
         self.runtime = runtime
         self.prefixes = prefixes
+        self.components = components
         self.starter = ProcessStarter(logsRoot: logsRoot, redactor: redactor, launcher: launcher)
         self.startupPeriod = startupPeriod
         self.now = now
@@ -63,6 +66,7 @@ public actor LaunchSupervisor {
         }
         let program = try LaunchPreparation.program(for: request)
         let prefix = try await preparePrefix(for: game, runtimeVersion: info.version, onPhase: onPhase)
+        try await installMissingComponents(request.profile.components, in: prefix.wineprefix, onPhase: onPhase)
         let graphics = request.profile.document.graphics
         try await runtime.applyLaunchSettings(
             GraphicsConfiguration(defaultBackend: graphics.backend, programOverrides: graphics.programOverrides ?? [:]),
@@ -107,6 +111,21 @@ public actor LaunchSupervisor {
             try await runtime.updatePrefix(at: prefix.wineprefix)
         }
         return prefix
+    }
+
+    private func installMissingComponents(
+        _ wanted: [WindowsComponentID], in prefix: URL, onPhase: (LaunchPhase) async -> Void
+    ) async throws {
+        let installed = runtime.installedComponents(in: prefix)
+        for id in wanted where !installed.contains(id) {
+            await onPhase(.installingComponent(id))
+            let component = WindowsComponent.named(id)
+            var files: [URL] = []
+            for installer in component.installers {
+                files.append(try await components.file(for: installer))
+            }
+            try await runtime.installComponent(component, installers: files, in: prefix)
+        }
     }
 
     private func makeRecord(_ request: LaunchRequest, command: ProcessCommand, runtimeVersion: String) -> LaunchRecord {

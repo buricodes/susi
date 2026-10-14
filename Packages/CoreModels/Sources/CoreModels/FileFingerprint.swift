@@ -1,7 +1,7 @@
 import CryptoKit
 import Foundation
 
-public enum ExecutableFingerprint {
+public enum FileFingerprint {
     static let chunkSize = 1 << 20
 
     public static func sha256(of file: URL) throws -> String {

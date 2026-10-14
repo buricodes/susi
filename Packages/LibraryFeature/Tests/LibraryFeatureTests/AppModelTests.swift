@@ -145,7 +145,7 @@ struct AppModelTests {
         try Data("game".utf8).write(to: program)
         let profile = """
             {"schemaVersion": 1, "profileId": "catalogued-game", "profileVersion": 1, "displayName": "Catalogued",
-             "identifiers": {"executableSHA256": ["\(try ExecutableFingerprint.sha256(of: program))"]},
+             "identifiers": {"executableSHA256": ["\(try FileFingerprint.sha256(of: program))"]},
              "installation": {"method": "existingFolder", "executableRelativePath": "Game.exe"},
              "runtime": {"runtimeId": "wine"},
              "graphics": {"backend": "dxmt", "programOverrides": {"launcher.exe": "wined3d"}},

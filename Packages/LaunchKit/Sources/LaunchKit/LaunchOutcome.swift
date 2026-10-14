@@ -50,6 +50,7 @@ public enum LaunchOutcome: Sendable, Equatable, Codable {
 public enum LaunchPhase: Sendable, Equatable {
     case creatingEnvironment
     case updatingEnvironment
+    case installingComponent(WindowsComponentID)
     case startingGame
 }
 

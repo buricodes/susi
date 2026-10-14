@@ -51,7 +51,7 @@ struct ProfileRuleTests {
     }
 
     @Test func rejectsDependenciesOutsideTheAllowlist() {
-        expectInvalid(["vcrun2022"], at: ["dependencies"])
+        expectInvalid(["dotnet48"], at: ["dependencies"])
     }
 
     @Test func rejectsTooManyArguments() {

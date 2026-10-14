@@ -28,11 +28,12 @@ Launches a game, supervises it, captures its output and stops it cleanly (roadma
 2. Health check the runtime; an unhealthy runtime stops here with its own error and suggestions. Nothing is created.
 3. Build the Windows program from the profile: executable and working directory resolved inside the game folder (default working directory: the executable's folder, as Windows games expect), arguments, allowlisted environment, and DLL overrides turned into Wine's `WINEDLLOVERRIDES` format (`d3d11=b;dxgi=n,b`, sorted). A missing executable stops here.
 4. Ensure the game's prefix exists and belongs to this runtime (`PrefixKit`). A new prefix is reported as the `creatingEnvironment` phase. An existing prefix that Wine would update (for example after switching Wine builds) is updated now, reported as `updatingEnvironment`, so the slow update never counts towards the game's startup period. Then `startingGame` is reported. Phases go to the optional `onPhase` callback of `launch(_:onPhase:)`.
-5. Apply the profile's graphics settings (`graphics.backend` and `graphics.programOverrides`) with `applyLaunchSettings`, then ask the runtime for the command (`wine <executable> …` with `WINEPREFIX`).
-6. Create the launch log folder and save `launch.json` with the redacted command.
-7. Start the process, streaming standard output and error line by line through the `Redactor` into `stdout.log` and `stderr.log` (FR-LCH-04).
-8. Record the runtime version as last used by the prefix.
-9. Wait for the startup period (5 seconds by default), checking every 50 ms. Still alive at the end means `running`; exiting earlier means `finished` with the outcome.
+5. Install any Windows components the profile lists in `dependencies` that the prefix does not have yet, reported as `installingComponent` (download through `ComponentSource`, then `CompatibilityRuntime.installComponent`). A failure stops the launch with a "missing Windows component" error. Components already installed are skipped, so this happens once per prefix.
+6. Apply the profile's graphics settings (`graphics.backend` and `graphics.programOverrides`) with `applyLaunchSettings`, then ask the runtime for the command (`wine <executable> …` with `WINEPREFIX`).
+7. Create the launch log folder and save `launch.json` with the redacted command.
+8. Start the process, streaming standard output and error line by line through the `Redactor` into `stdout.log` and `stderr.log` (FR-LCH-04).
+9. Record the runtime version as last used by the prefix.
+10. Wait for the startup period (5 seconds by default), checking every 50 ms. Still alive at the end means `running`; exiting earlier means `finished` with the outcome.
 
 **`running` never means the game works** (FR-LCH-03; `CLAUDE.md` golden rule 1). It only means the process was still alive after the startup period.
 

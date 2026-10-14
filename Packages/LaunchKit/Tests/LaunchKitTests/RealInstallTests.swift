@@ -38,7 +38,10 @@ struct RealInstallTests {
         #expect(program.path.hasSuffix("drive_c/Program Files/Fixture Game/fixture-game.exe"))
 
         let profile = try ProfileValidator(supportedRuntimes: [runtime.id]).validate(Data(Self.profile.utf8))
-        let supervisor = LaunchSupervisor(runtime: runtime, prefixes: prefixes, logsRoot: logs, redactor: redactor)
+        let supervisor = LaunchSupervisor(
+            runtime: runtime, prefixes: prefixes,
+            components: VerifiedDownloader(cacheFolder: root.appending(path: "Downloads")),
+            logsRoot: logs, redactor: redactor)
         let request = LaunchRequest(gameID: game, profile: profile, gameFolder: program.deletingLastPathComponent())
         guard case .finished(.exited(code: 0), let launchLogs) = try await supervisor.launch(request) else {
             Issue.record("The installed fixture did not exit cleanly")

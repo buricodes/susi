@@ -6,6 +6,7 @@ public enum GameActivity: Sendable, Equatable {
     case preparing
     case settingUpEnvironment
     case updatingEnvironment
+    case installingComponent(WindowsComponentID)
     case running
     case stopping
     case backingUp
@@ -23,6 +24,8 @@ public enum GameActivity: Sendable, Equatable {
             "Setting up Windows environment…"
         case .updatingEnvironment:
             "Updating Windows environment…"
+        case .installingComponent(let component):
+            "Installing \(component.displayName)…"
         case .running:
             "Running"
         case .stopping:
@@ -52,7 +55,7 @@ public enum GameActivity: Sendable, Equatable {
             "circle"
         case .preparing, .stopping:
             "hourglass"
-        case .settingUpEnvironment, .updatingEnvironment, .backingUp, .restoring:
+        case .settingUpEnvironment, .updatingEnvironment, .installingComponent, .backingUp, .restoring:
             "gearshape.2"
         case .running:
             "play.circle.fill"
@@ -74,7 +77,8 @@ public enum GameActivity: Sendable, Equatable {
 
     public var isActive: Bool {
         switch self {
-        case .preparing, .settingUpEnvironment, .updatingEnvironment, .running, .stopping, .backingUp, .restoring:
+        case .preparing, .settingUpEnvironment, .updatingEnvironment, .installingComponent, .running, .stopping,
+            .backingUp, .restoring:
             true
         case .idle, .finished, .failed:
             false

@@ -33,6 +33,7 @@ struct GameDetailView: View {
                         }
                 }
                 GraphicsSettingsView(entry: entry)
+                WindowsComponentsView(entry: entry)
                 PrefixBackupsView(game: game)
                 Section {
                     if let logs = model.lastLaunches[game]?.logs {

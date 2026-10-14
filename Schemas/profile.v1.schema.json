@@ -144,7 +144,7 @@
     "dependencies": {
       "type": "array",
       "items": {
-        "enum": []
+        "enum": ["vcrun2022"]
       }
     },
     "launch": {

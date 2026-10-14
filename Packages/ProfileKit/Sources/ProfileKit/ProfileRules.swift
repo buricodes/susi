@@ -1,3 +1,5 @@
+import CoreModels
+
 public enum ProfileRules {
     public static let supportedSchemaVersion = 1
     public static let maximumFileBytes = 65_536
@@ -13,6 +15,6 @@ public enum ProfileRules {
     public static let programOverrideMaximum = 16
 
     public static let environmentAllowlist: Set<String> = ["WINEESYNC", "WINEMSYNC"]
-    public static let dependencyAllowlist: Set<String> = []
+    public static let dependencyAllowlist = Set(WindowsComponentID.allCases.map(\.rawValue))
     public static let dllAllowlist: Set<String> = ["d3d9", "d3d10core", "d3d11", "dxgi"]
 }

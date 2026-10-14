@@ -33,6 +33,10 @@ public struct AppEnvironment: Sendable {
         supportFolder.appending(path: "Logs", directoryHint: .isDirectory)
     }
 
+    var downloadsFolder: URL {
+        supportFolder.appending(path: "Downloads", directoryHint: .isDirectory)
+    }
+
     var runtimesFolder: URL {
         supportFolder.appending(path: "Runtimes", directoryHint: .isDirectory)
     }

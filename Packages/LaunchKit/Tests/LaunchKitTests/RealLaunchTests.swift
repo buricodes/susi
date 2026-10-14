@@ -29,6 +29,7 @@ struct RealLaunchTests {
             homeDirectory: FileManager.default.homeDirectoryForCurrentUser, userName: NSUserName(), environment: [:])
         let supervisor = LaunchSupervisor(
             runtime: runtime, prefixes: PrefixManager(root: root.appending(path: "Prefixes")),
+            components: VerifiedDownloader(cacheFolder: root.appending(path: "Downloads")),
             logsRoot: root.appending(path: "Logs"), redactor: redactor)
         let profile = try ProfileValidator(supportedRuntimes: [runtime.id]).validate(Data(Self.profile.utf8))
         let game = GameID("d3d11-triangle")

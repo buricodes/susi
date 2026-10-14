@@ -13,6 +13,8 @@ public protocol CompatibilityRuntime: Sendable {
     func updatePrefix(at prefix: URL) async throws
     func terminateProcesses(in prefix: URL) async throws
     func applyLaunchSettings(_ configuration: GraphicsConfiguration, in prefix: URL) async throws
+    func installedComponents(in prefix: URL) -> Set<WindowsComponentID>
+    func installComponent(_ component: WindowsComponent, installers: [URL], in prefix: URL) async throws
 }
 
 public struct WindowsProgram: Sendable, Equatable {

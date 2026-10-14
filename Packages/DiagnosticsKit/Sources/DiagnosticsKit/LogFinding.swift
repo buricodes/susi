@@ -30,7 +30,7 @@ public struct LogFinding: Sendable, Hashable, Encodable {
     static func missingLibrary(_ name: String) -> LogFinding {
         LogFinding(
             category: .missingDependency, summary: "The game needs \(name), which is not installed.",
-            suggestion: "Check that the game's folder is complete. Some games need a Microsoft runtime, such as "
-                + "the Visual C++ Redistributable, which the app cannot install yet.")
+            suggestion: "Check that the game's folder is complete. If the file is part of Microsoft's Visual C++ "
+                + "runtime (names starting msvcp, vcruntime or concrt), turn it on under Windows Components.")
     }
 }

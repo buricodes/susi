@@ -30,7 +30,7 @@ The table below lists what to check, not final conclusions. Verify each against 
 2. Proprietary components are treated as **user installed, optional** unless a written licence permits redistribution.
 3. Preserve all copyright and licence notices. Ship a combined notices file with the app.
 4. If we distribute LGPL binaries, publish corresponding source (including our patches) for each released version.
-5. Keep game files, Windows system files from Microsoft and copyrighted assets out of the repository entirely.
+5. Keep game files, Windows system files from Microsoft and copyrighted assets out of the repository entirely. Microsoft components a game needs (so far only the Visual C++ Redistributable) are downloaded by the user's app from Microsoft at the user's request, pinned by SHA 256, and never stored or forwarded by us (`THIRD_PARTY.md`).
 6. Copy code from other projects only when licences are compatible, with attribution, and with an ADR.
 
 ## 4. Choosing the project licence

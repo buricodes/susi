@@ -19,6 +19,8 @@ Finds Wine installations, checks they work and builds the commands that run Wind
 | `RuntimeManager` | Actor holding every detected installation and its health |
 | `RuntimeError` | Errors with plain English messages and suggested actions (FR-RT-04) |
 | `GraphicsConfiguration` | A game's default graphics backend plus per program overrides |
+| `WindowsComponent` | An allowlisted Windows component (`CoreModels.WindowsComponentID`): Microsoft's installers with pinned address, SHA 256, quiet arguments and success exit codes, and the DLLs Wine should then take from Microsoft |
+| `VerifiedDownloader`, `ComponentSource` | Downloads an installer, checks its SHA 256 and keeps it in a cache folder; `ComponentSource` is the protocol LaunchKit uses, so tests need no network |
 | `ProcessEnvironment` | Builds every child process's environment: the app's own, minus host settings that change Windows behaviour (`NoDefaultCurrentDirectoryInExePath`, any `WINE…`), plus the command's settings |
 
 ## Health check
@@ -62,6 +64,17 @@ Per program settings are how one game can use two backends: Superposition's laun
 
 `WineRuntimeDetector` looks at each search folder, its direct children, and `Contents/Resources/wine` inside each (the layout of WineHQ's app bundles). A folder counts as a Wine installation when `bin/wine` and `bin/wineserver` are executable.
 
+## Windows components
+
+The only component so far is `vcrun2022`, Microsoft's Visual C++ Redistributable 2015 to 2022 in both x64 and x86 (approved by the maintainer on 2026-10-14; `THIRD_PARTY.md`).
+
+* **Download:** only HTTPS addresses on `download.visualstudio.microsoft.com` are accepted. The pinned addresses are the fixed files behind Microsoft's `aka.ms/vs/17/release/vc_redist.*.exe` links (those short links always point to the newest file, which would break the hash). The file is checked against the pinned SHA 256; a wrong file is deleted and reported, with a suggestion to update Susi. A cached file with the right hash is reused, so the download happens once.
+* **Install:** `installComponent` runs each installer with `/install /quiet /norestart` in the game's prefix (10 minute limit). Exit codes 0, 1638 (a newer version is already there) and 3010 (restart needed, which Wine does not need) count as success. Then `wineserver -w`.
+* **Make Wine use it:** Wine keeps loading its own `msvcp140.dll` even after Microsoft's is installed (checked with `WINEDEBUG=+loaddll`). Like winetricks, `installComponent` imports `susi-components.reg`, which sets the component's DLLs (`msvcp140`, `vcruntime140`, `concrt140` and the rest) to `native,builtin` in `HKCU\Software\Wine\DllOverrides`. The per launch graphics settings only touch the Direct3D DLLs, so the two never overwrite each other.
+* **Remember it:** installed component IDs are listed in the prefix's `.susi-components`, which is part of `configurationFileNames`, so a backup and restore keeps the list and the registry in step.
+
+Both Microsoft installers are 32 bit programs; unlike the 32 bit Inno Setup installer in `docs/GAME_TESTS.md`, they run fine under Wine's WoW64 (about 3 seconds each).
+
 ## Tests
 
 Unit tests use `FakeProcessRunner`, so they never depend on what is installed. `FoundationProcessRunnerTests` use real system programs (`echo`, `false`, `env`, `sleep`). `InstalledWineTests` checks a real Wine installation only when `RUNTIMEKIT_WINE` is set:
@@ -71,3 +84,9 @@ RUNTIMEKIT_WINE="$HOME/Wine/wine-11.0-dxmt-exports" swift test --package-path Pa
 ```
 
 On 2026-10-12 it passed for our own Wine build and the WineHQ 11.0 build.
+
+`RealComponentTests` downloads the Visual C++ Redistributable from Microsoft, installs it into a new prefix and checks that Wine then loads Microsoft's `msvcp140.dll` (`native`). It needs the network, so it also needs `RUNTIMEKIT_DOWNLOADS=1`; it passed on 2026-10-14 in about 50 seconds:
+
+```bash
+RUNTIMEKIT_WINE="$HOME/Wine/wine-11.0-dxmt-exports" RUNTIMEKIT_DOWNLOADS=1 swift test --package-path Packages/RuntimeKit --filter RealComponentTests
+```

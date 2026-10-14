@@ -63,4 +63,14 @@ struct UserProfileBuilderTests {
         #expect(entry.effectiveGraphicsBackend == .dxmt)
         #expect(entry.programBackends == nil)
     }
+
+    @Test func carriesWindowsComponentsIntoTheProfile() throws {
+        var entry = LibraryEntry(
+            id: GameID("example-game"), displayName: "Example Game", gameFolder: URL(filePath: "/Games/Example"),
+            executableName: "Game.exe", arguments: [])
+        entry.components = [.vcrun2022]
+        #expect(
+            try UserProfileBuilder.validatedProfile(for: entry, runtimeID: RuntimeID("wine")).components == [.vcrun2022]
+        )
+    }
 }

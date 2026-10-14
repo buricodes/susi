@@ -7,6 +7,9 @@ public struct WineRuntime: CompatibilityRuntime {
     static let disabledAddOns = "mscoree,mshtml="
     static let updateTimestampFile = ".update-timestamp"
     static let disabledUpdatesMarker = "disable"
+    static let componentListFile = ".susi-components"
+    static let componentRegistry = WineRegistryFile(name: "susi-components.reg")
+    static let componentTimeout = Duration.seconds(600)
 
     public static let runtimeID = RuntimeID("wine")
 
@@ -76,7 +79,10 @@ public struct WineRuntime: CompatibilityRuntime {
     }
 
     public var configurationFileNames: [String] {
-        ["system.reg", "user.reg", "userdef.reg", Self.updateTimestampFile, WineLaunchSettings.programListFile]
+        [
+            "system.reg", "user.reg", "userdef.reg", Self.updateTimestampFile, WineLaunchSettings.programListFile,
+            Self.componentListFile,
+        ]
     }
 
     public var supportedGraphicsBackends: Set<GraphicsBackend> {
@@ -102,11 +108,54 @@ public struct WineRuntime: CompatibilityRuntime {
         } catch {
             throw RuntimeError.graphicsSetupFailed(reason: "\(error)")
         }
-        let environment = ["WINEPREFIX": prefix.path, "WINEDLLOVERRIDES": Self.disabledAddOns]
+        try await importRegistry(WineLaunchSettings.registry, prefix: prefix)
+    }
+
+    public func installedComponents(in prefix: URL) -> Set<WindowsComponentID> {
+        let list = (try? String(contentsOf: prefix.appending(path: Self.componentListFile), encoding: .utf8)) ?? ""
+        return Set(list.split(separator: "\n").compactMap { WindowsComponentID(rawValue: String($0)) })
+    }
+
+    public func installComponent(_ component: WindowsComponent, installers: [URL], in prefix: URL) async throws {
+        do {
+            for (installer, file) in zip(component.installers, installers) {
+                let result = try await runner.run(
+                    ProcessCommand(
+                        executable: wine, arguments: [file.path] + installer.arguments, environment: environment(prefix)
+                    ),
+                    timeout: Self.componentTimeout)
+                guard installer.successExitCodes.contains(result.exitCode) else {
+                    throw RuntimeError.failed(
+                        path: file.lastPathComponent, exitCode: result.exitCode, standardError: result.standardError)
+                }
+            }
+            try await runSuccessfully(
+                ProcessCommand(executable: wineserver, arguments: ["-w"], environment: environment(prefix)))
+            try Self.componentRegistry.write(Self.nativeOverrides(for: component), in: prefix)
+            try await importRegistry(Self.componentRegistry, prefix: prefix)
+            let installed = (installedComponents(in: prefix).map(\.rawValue) + [component.id.rawValue]).sorted()
+            try Data(installed.joined(separator: "\n").utf8).write(
+                to: prefix.appending(path: Self.componentListFile), options: .atomic)
+        } catch let error as RuntimeError {
+            throw RuntimeError.componentInstallFailed(component: component.id, reason: error.technicalDetail)
+        } catch {
+            throw RuntimeError.componentInstallFailed(component: component.id, reason: "\(error)")
+        }
+    }
+
+    static func nativeOverrides(for component: WindowsComponent) -> [String] {
+        [#"[HKEY_CURRENT_USER\Software\Wine\DllOverrides]"#]
+            + component.nativeLibraries.map { "\"\($0)\"=\"native,builtin\"" } + [""]
+    }
+
+    private func importRegistry(_ registry: WineRegistryFile, prefix: URL) async throws {
         try await runSuccessfully(
             ProcessCommand(
-                executable: wine, arguments: ["regedit", "/S", WineLaunchSettings.registryWindowsPath],
-                environment: environment))
+                executable: wine, arguments: ["regedit", "/S", registry.windowsPath], environment: environment(prefix)))
+    }
+
+    private func environment(_ prefix: URL) -> [String: String] {
+        ["WINEPREFIX": prefix.path, "WINEDLLOVERRIDES": Self.disabledAddOns]
     }
 
     public func terminateProcesses(in prefix: URL) async throws {
@@ -120,10 +169,10 @@ public struct WineRuntime: CompatibilityRuntime {
     }
 
     private func runWineboot(_ mode: String, prefix: URL) async throws {
-        let environment = ["WINEPREFIX": prefix.path, "WINEDLLOVERRIDES": Self.disabledAddOns]
         try await runSuccessfully(
-            ProcessCommand(executable: wine, arguments: ["wineboot", mode], environment: environment))
-        try await runSuccessfully(ProcessCommand(executable: wineserver, arguments: ["-w"], environment: environment))
+            ProcessCommand(executable: wine, arguments: ["wineboot", mode], environment: environment(prefix)))
+        try await runSuccessfully(
+            ProcessCommand(executable: wineserver, arguments: ["-w"], environment: environment(prefix)))
     }
 
     private func inspect() async throws -> RuntimeInfo {

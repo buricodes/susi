@@ -159,6 +159,7 @@ LaunchRequest
 ├── settings.json
 ├── library.json               # user game entries
 ├── Runtimes/<id>/<version>/
+├── Downloads/                 # Windows component installers, named by SHA 256
 ├── Prefixes/<prefix id>/      # prefix.json, wine/, backups/<timestamp>/
 ├── Profiles/                  # user and cached catalogue profiles
 └── Logs/<game id>/<timestamp>/
