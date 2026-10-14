@@ -93,7 +93,7 @@ Honest limits, carried into later work:
 
 * [x] P3.1 Re validate the Steam client in the current runtime (FR-STM-01). 2026-10-14: installs, updates and shows its sign in window with patch 0003. An intermittent first update crash (3 of 5 runs while downloads were slow, 0 of 12 later) is handled in P3.2 by restarting Steam when its update stalls.
 * [x] P3.2 Dedicated Steam prefix management (FR-STM-02, FR-PFX-06). Done 2026-10-14 (ADR 0011): Set Up Steam in the Library; Steam is the reserved `steam` entry with its own prefix; its first update is watched and restarted if it stalls. Real test: setup, first update and sign in browser in about 4.5 minutes.
-* [ ] P3.3 Launch Steam client from the app; user signs in through Steam (FR-STM-03).
+* [x] P3.3 Launch Steam client from the app; user signs in through Steam (FR-STM-03). 2026-10-15: the maintainer started Steam with Play in the Library and signed in in Steam's own window; Susi never saw the credentials. A free game installed through Steam (Supermarket Together, 64 bit Unity) ran with Direct3D 11 on DXMT once the Steam entry had a program override for it; with wined3d it could not create a Direct3D 11 device. Found: closing Steam's window or pressing Command Q only hides it, `steam.exe -shutdown` quits it, and Susi loses track of a running Steam after Susi restarts. These go into P3.4 and P3.5.
 * [ ] P3.4 Detect installed Steam games by reading library manifests (read only, no session data) and associate profiles (FR-STM-05).
 * [ ] P3.5 Launch associated games from the library (FR-STM-06).
 * [ ] P3.6 Document unsupported launchers, DRM and anti cheat.
