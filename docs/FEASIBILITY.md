@@ -146,6 +146,12 @@ Findings:
 
 Phase 3 (Steam integration) stays contingent on getting the login window to render.
 
+### Phase 3 re validation (P3.1), 2026-10-14
+
+* **Cause found and fixed.** Steam's web helper draws in a separate GPU process, and Wine's Mac driver cannot draw into another process's window. With `--in-process-gpu` the sign in page renders; the maintainer saw it. Steam ignores `-cef-in-process-gpu`, so our Wine adds the flag when it starts `steamwebhelper.exe` (patch 0003, `Spikes/wine-build/README.md`). The Phase 0 transparency lead was not the cause.
+* **New problem:** our build sometimes crashes in Steam's 32 bit bootstrapper just as its update download starts (`virtual_setup_exception nested exception on signal stack`, once an unhandled page fault), so the update stalls; restarting continues it. WineHQ 11.0 downloaded without it the same day. To be investigated before Steam can be offered in the app.
+* Details in `Spikes/steam-client/README.md`.
+
 ---
 
 ## 5. Prior art (P0.6)

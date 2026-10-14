@@ -5,7 +5,7 @@ set -euo pipefail
 readonly installer_url="https://cdn.fastly.steamstatic.com/client/installer/SteamSetup.exe"
 readonly prefix_timeout_seconds=300
 readonly installer_timeout_seconds=600
-readonly observe_seconds=900
+readonly observe_seconds="${STEAM_OBSERVE_SECONDS:-900}"
 readonly poll_seconds=30
 
 spike_dir="$(cd "$(dirname "$0")" && pwd)"

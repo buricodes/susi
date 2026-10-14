@@ -30,6 +30,18 @@ What it changes:
 
 Known limits from the bug reports: dragging in at least one game (Gemporium) still fails. Not yet upstream; following the Wine bug rather than carrying our own variant (ADR 0005 patch rules).
 
+## Patch 0003: Steam's web helper draws in process
+
+`patches/0003-kernelbase-run-steam-web-helper-gpu-in-process.patch` makes Steam's sign in window and interface visible. Written by us on 2026-10-14 (roadmap item P3.1).
+
+Why: Steam's interface is Chromium (CEF, `steamwebhelper.exe`). Chromium draws in a separate GPU process and hands the picture to a window owned by the browser process. Wine's Mac driver cannot draw into another process's window (`macdrv_surface_create DC for window … of other process: not implemented`; DXMT has the same limit), so the window stays black. Seen in Phase 0 with WineHQ 11.0, again on 2026-10-14 with our build and with WineHQ development 11.18. CrossOver 26.3's Wine 11.0 source has the same limit in its Mac driver.
+
+What it changes: when a process starts `…\steamwebhelper.exe` and the command line has no `--type=` (so it is the browser itself, not one of its child processes), Wine appends `--in-process-gpu`, so Chromium does its GPU work inside the browser process. Wine logs `HACK: adding --in-process-gpu to …` each time. Nothing else is affected.
+
+Why in Wine and not elsewhere: Steam ignores `-cef-in-process-gpu` on its own command line (checked in `webhelper.txt`), and replacing Steam's files would be overwritten by Steam's updates and would tamper with the client. A test with a wrapper around `steamwebhelper.exe` proved the cause first; the maintainer saw the sign in page.
+
+Not suitable for upstream as it is, because it names one program; the real fix is cross process drawing in Wine's Mac driver. Kept as small as possible and logged until then (ADR 0005 patch rules).
+
 ## Scripts
 
 Shared helpers live in `Spikes/lib/common.sh`.
@@ -79,5 +91,7 @@ Downloads DXMT v0.80 (SHA 256 pinned) and installs it **beside** Wine's own Dire
 
 On 2026-10-13 a clean run of `build-wine.sh` then `install-dxmt.sh` (14 minutes on an M5) produced a Wine with patches 0001 and 0002, GnuTLS and both Direct3D backends that passed the fixture, prefix, install and launch tests; it replaced the hand assembled build as the maintainer's runtime. Compiled files differ byte for byte between builds (embedded install paths and build IDs), so equivalence is checked by tests, not hashes.
 
+
+On 2026-10-14 a clean run of both scripts with patches 0001 to 0003 (14 minutes, into `~/Wine/wine-11.0-clean-0003`) passed all seven fixtures (`make spike-wine`), the real Wine tests of RuntimeKit, PrefixKit, LaunchKit and LibraryFeature, and started Steam's web helper in process (`HACK: adding --in-process-gpu` logged, no separate GPU process). The maintainer's runtime `~/Wine/wine-11.0-dxmt-exports` got the same change by rebuilding only `kernelbase.dll` (x86_64 and i386) from the patched source; the previous files are kept as a backup.
 
 Recorded in `docs/FEASIBILITY.md` section 3 and `Spikes/runtime-evaluation/README.md`.

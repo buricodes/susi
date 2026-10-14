@@ -91,7 +91,7 @@ Honest limits, carried into later work:
 
 ## Phase 3: Steam integration (target months 3 to 4, contingent on P0.5)
 
-* [ ] P3.1 Re validate the Steam client in the current runtime (FR-STM-01).
+* [ ] P3.1 Re validate the Steam client in the current runtime (FR-STM-01). 2026-10-14: sign in window renders with patch 0003; intermittent crash during Steam's first update still open.
 * [ ] P3.2 Dedicated Steam prefix management (FR-STM-02, FR-PFX-06).
 * [ ] P3.3 Launch Steam client from the app; user signs in through Steam (FR-STM-03).
 * [ ] P3.4 Detect installed Steam games by reading library manifests (read only, no session data) and associate profiles (FR-STM-05).
