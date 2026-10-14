@@ -52,6 +52,10 @@ Each run writes to `output/<date and time>-<route label>/`, which Git ignores:
 | `prefix.*.log`, `installer.*.log`, `steam.*.log` | Wine output for each step |
 | `steam-logs/` | Steam's own logs (bootstrap, web helper, connection) |
 
+## Repeating Steam's first update
+
+`repeat-first-update.sh <folder> <wine bin folder> <runs> [WINEDEBUG]` starts Steam from a fresh copy of `<folder>/snapshot` (a prefix where `SteamSetup.exe /S` has just finished, made by hand), watches for 60 seconds, and prints how far the update download got and any Wine crash line. Copies are APFS clones, so each run costs little disk space. Delete `<folder>/run*` afterwards. It uses `set -uo pipefail` without `-e` on purpose, so one failed run does not stop the rest.
+
 ## Results log
 
 | Date | Route label | Wine version | Installer | steam.exe present | Web helper seen | Login window seen | Notes |
@@ -63,4 +67,5 @@ Each run writes to `output/<date and time>-<route label>/`, which Git ignores:
 | 2026-10-14 | (same prefix, by hand) | wine-11.0 own build | as above | yes | yes | **Black** | `-cef-in-process-gpu` is ignored by Steam: the web helper still starts a separate `--type=gpu-process`. Also black with WineHQ development 11.18 |
 | 2026-10-14 | (same prefix, wrapper) | wine-11.0 own build | as above | yes | yes | **Sign in page shown** | Test wrapper around `steamwebhelper.exe` adding `--in-process-gpu`; seen by the maintainer. Nobody signed in |
 | 2026-10-14 | (same prefix, patch 0003) | wine-11.0 own build plus patch 0003 | as above | yes | yes | **Sign in page shown** | Steam's files untouched; Wine adds the flag (`Spikes/wine-build/README.md`, patch 0003). Seen by the maintainer. Nobody signed in |
+| 2026-10-14 | repeat-first-update.sh, 12 runs | wine-11.0 own build: with patch 0003 (8 runs, 4 with `+loaddll`) and with the original `kernelbase.dll` (4 runs) | as above | yes | n/a | n/a | **No crash in 12 runs**; each downloaded 110 to 175 MB in about 60 seconds. Earlier the same day 3 of 5 first updates crashed while downloads were slow (about 120 KB/s even on WineHQ 11.0). Likely an error path under slow or failing connections in Steam's 32 bit bootstrapper under WoW64; not proven. Patch 0003 is not involved |
 
