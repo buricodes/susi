@@ -53,7 +53,17 @@
     ]
   },
   "compatibility": {
-    "status": "untested",
+    "status": "partiallyWorking",
+    "testedConfigurations": [
+      {
+        "macModel": "Mac17,2",
+        "chip": "M5",
+        "macOSVersion": "26.5.1",
+        "runtimeVersion": "11.0",
+        "testedOn": "2026-10-14",
+        "testRecord": "test-records/unigine-valley/2026-10-14.json"
+      }
+    ],
     "knownIssues": [
       {
         "summary": "No sound: with sound on (OpenAL or XAudio2) the benchmark falls to 1 to 3 FPS, because its 32 bit sound code is very slow under Rosetta. Sound is off by default",
@@ -65,6 +75,14 @@
       },
       {
         "summary": "32 bit program; the Inno Setup installer is unpacked with innoextract instead of being run",
+        "severity": "minor"
+      },
+      {
+        "summary": "Frame rate drops at times, occasionally to about 1 FPS, even with sound off",
+        "severity": "major"
+      },
+      {
+        "summary": "F9 did not always start the timed benchmark",
         "severity": "minor"
       }
     ]

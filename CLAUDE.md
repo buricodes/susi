@@ -8,7 +8,7 @@ We are building an open source, native macOS application (Swift and SwiftUI) tha
 
 ## Current phase
 
-**Phase 2: First gaming MVP.** Phase 0 and Phase 1 gates passed on 2026-10-12 (`docs/FEASIBILITY.md` section 7, `docs/ROADMAP.md` Phase 1 gate result). See `docs/ROADMAP.md`.
+**Phase 3: Steam integration.** Phase 0 and Phase 1 gates passed on 2026-10-12 and the Phase 2 gate on 2026-10-14 (`docs/ROADMAP.md`, gate results). Anything touching Steam needs the maintainer's approval first ("When to stop and ask"). See `docs/ROADMAP.md`.
 
 Do not build features that belong to a later phase. When a phase gate passes, the maintainer updates this line.
 

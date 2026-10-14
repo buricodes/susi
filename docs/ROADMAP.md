@@ -65,9 +65,27 @@ The test executable exercises the Direct3D 11 graphics path, so the graphics mil
 * [x] P2.6 Dependency installation from the allowlist. Done 2026-10-14: `vcrun2022` from Microsoft, pinned SHA 256, approved by the maintainer.
 * [x] P2.7 Failure classification across categories (FR-DIAG-02) and diagnostics export (FR-DIAG-04). Done 2026-10-14.
 * [ ] P2.8 Controller, audio and window behaviour checks (FR-LCH-07). Fixtures `audio-tone`, `controller-input` and `window-modes` pass on our build (2026-10-14); a real controller still to be tried. Per game checks are step `inputAudioDisplay` of each test record.
-* [ ] P2.9 Run the test protocol and publish records. Record format, validator checks and the first two records (Superposition, people watching: partially working) done 2026-10-14; more titles needed for the gate.
+* [x] P2.9 Run the test protocol and publish records. Four records, all partially working: Superposition, people watching, Heaven, Valley (2026-10-13 and 14).
 
 **Gate:** 3 to 5 games with reproducible test records at Verified or Partially working.
+
+**Gate result (2026-10-14): passed**, at the honest minimum.
+
+| Title | Kind | Record | Status and main evidence |
+|---|---|---|---|
+| Unigine Superposition 1.1 | Benchmark, 64 bit | `test-records/unigine-superposition/2026-10-13.json` | Partially working: about 60 to 65 FPS at 1080p Medium; launcher on wined3d, benchmark on DXMT |
+| people watching v0.7 | Game, 64 bit Unity | `test-records/people-watching/2026-10-13.json` | Partially working: played with mouse and sound (needs patch 0002); keyboard and relaunch not checked |
+| Unigine Heaven 4.0 | Benchmark, 32 bit | `test-records/unigine-heaven/2026-10-14.json` | Partially working: full benchmark, score 1044, 41.4 FPS average at 720p Medium |
+| Unigine Valley 1.0 | Benchmark, 32 bit | `test-records/unigine-valley/2026-10-14.json` | Partially working: just under 40 FPS with drops, sound must be off |
+
+Every record is checked by `ProfileValidator` against its catalogue profile (`ProfileCatalogueTests`), and the app ships both.
+
+Honest limits, carried into later work:
+
+* Three of the four are benchmarks from one developer; only one is a game. More free games (or bought ones) are needed for a convincing catalogue.
+* None is verified: each misses at least one check (sound by ear, full screen, keyboard or relaunch).
+* P2.1 has 7 candidates rather than 8 to 10, and P2.8's controller test still needs real hardware.
+* 32 bit programs work in some cases (Heaven, Valley) and fail in others (an Inno Setup installer, a 32 bit Unity game); see `docs/GAME_TESTS.md`.
 
 ---
 
