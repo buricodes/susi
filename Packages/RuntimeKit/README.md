@@ -57,7 +57,7 @@ Per program settings are how one game can use two backends: Superposition's laun
 ## Process runner details
 
 * The child gets the environment from `ProcessEnvironment`: the app's own without host settings that change Windows behaviour, with the command's environment on top. A stray `NoDefaultCurrentDirectoryInExePath` once stopped Superposition's starter from finding its launcher.
-* Standard output and error are read concurrently while the process runs, so a chatty program cannot fill a pipe and hang.
+* Standard output and error go to two temporary files (readable only by the user, deleted afterwards) and are read when the process ends. Pipes are not used: a program the command starts can keep a pipe open long after the command itself has ended, and reading the pipe then never finishes. That happened when Steam was asked to start a game: a Wine helper the request started kept the pipe open. Files also mean a chatty program cannot fill a pipe and hang.
 * Timeouts are checked every 20 ms; on timeout the process is terminated and `timedOut` is thrown.
 * Output that is not valid UTF-8 is read as ISO Latin 1, so it is never lost.
 

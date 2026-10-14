@@ -12,6 +12,25 @@ struct FoundationProcessRunnerTests {
         #expect(result == ProcessResult(exitCode: 0, standardOutput: "hello ; not a shell\n"))
     }
 
+    @Test func capturesStandardErrorSeparately() async throws {
+        let result = try await runner.run(
+            ProcessCommand(executable: URL(filePath: "/usr/bin/perl"), arguments: ["-e", "print STDERR 'oops'"]),
+            timeout: .seconds(5))
+        #expect(result.standardError == "oops")
+        #expect(result.standardOutput.isEmpty)
+    }
+
+    @Test func returnsWhenTheProgramExitsEvenIfItsChildKeepsTheOutputOpen() async throws {
+        let start = ContinuousClock.now
+        let result = try await runner.run(
+            ProcessCommand(
+                executable: URL(filePath: "/usr/bin/perl"),
+                arguments: ["-e", "$| = 1; print qq(parent\\n); exit 0 if fork(); sleep 10"]),
+            timeout: .seconds(5))
+        #expect(result.standardOutput == "parent\n")
+        #expect(ContinuousClock.now - start < .seconds(5))
+    }
+
     @Test func reportsNonZeroExitCodes() async throws {
         let result = try await runner.run(
             ProcessCommand(executable: URL(filePath: "/usr/bin/false"), arguments: []), timeout: .seconds(5))
