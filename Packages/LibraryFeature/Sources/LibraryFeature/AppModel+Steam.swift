@@ -30,7 +30,9 @@ extension AppModel {
             return
         }
         if hasSteam {
-            updateGraphics(of: SteamClient.gameID, backend: SteamClient.graphicsBackend, programBackends: [:])
+            updateGraphics(
+                of: SteamClient.gameID, backend: SteamClient.graphicsBackend,
+                programBackends: SteamClient.programBackends)
         }
     }
 

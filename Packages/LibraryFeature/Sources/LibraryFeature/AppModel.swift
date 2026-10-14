@@ -83,6 +83,8 @@ public final class AppModel {
             }.value
         }
         await refreshRuntimes()
+        await findSteamGames()
+        followRunningSteam()
     }
 
     public func activity(of game: GameID) -> GameActivity {
@@ -190,6 +192,15 @@ public final class AppModel {
         }
         entries[index] = changed
         saveLibrary()
+    }
+
+    func hasProgram(named name: String, in entry: LibraryEntry) async -> Bool {
+        let folder = entry.gameFolder
+        return await Task.detached {
+            InstalledProgramFinder.executables(under: folder).contains {
+                $0.lastPathComponent.caseInsensitiveCompare(name) == .orderedSame
+            }
+        }.value
     }
 
     public func prepareRemoval(of game: GameID) async -> PendingRemoval? {

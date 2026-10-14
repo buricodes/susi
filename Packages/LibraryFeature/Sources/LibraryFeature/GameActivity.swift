@@ -4,6 +4,7 @@ import LaunchKit
 public enum GameActivity: Sendable, Equatable {
     case idle
     case preparing
+    case startingInSteam
     case settingUpEnvironment
     case updatingEnvironment
     case installingComponent(WindowsComponentID)
@@ -12,6 +13,7 @@ public enum GameActivity: Sendable, Equatable {
     case backingUp
     case restoring
     case finished(LaunchOutcome)
+    case closed
     case failed(message: String, suggestions: [String])
 
     public var title: String {
@@ -20,6 +22,8 @@ public enum GameActivity: Sendable, Equatable {
             "Ready"
         case .preparing:
             "Starting…"
+        case .startingInSteam:
+            "Starting in Steam…"
         case .settingUpEnvironment:
             "Setting up Windows environment…"
         case .updatingEnvironment:
@@ -44,6 +48,8 @@ public enum GameActivity: Sendable, Equatable {
             "A program inside the game crashed"
         case .finished(.stoppedByUser):
             "Stopped"
+        case .closed:
+            "Not running"
         case .failed:
             "Could not start"
         }
@@ -53,13 +59,13 @@ public enum GameActivity: Sendable, Equatable {
         switch self {
         case .idle:
             "circle"
-        case .preparing, .stopping:
+        case .preparing, .startingInSteam, .stopping:
             "hourglass"
         case .settingUpEnvironment, .updatingEnvironment, .installingComponent, .backingUp, .restoring:
             "gearshape.2"
         case .running:
             "play.circle.fill"
-        case .finished(.exited(code: 0)), .finished(.stoppedByUser):
+        case .finished(.exited(code: 0)), .finished(.stoppedByUser), .closed:
             "stop.circle"
         case .finished:
             "exclamationmark.triangle.fill"
@@ -77,10 +83,10 @@ public enum GameActivity: Sendable, Equatable {
 
     public var isActive: Bool {
         switch self {
-        case .preparing, .settingUpEnvironment, .updatingEnvironment, .installingComponent, .running, .stopping,
-            .backingUp, .restoring:
+        case .preparing, .startingInSteam, .settingUpEnvironment, .updatingEnvironment, .installingComponent, .running,
+            .stopping, .backingUp, .restoring:
             true
-        case .idle, .finished, .failed:
+        case .idle, .finished, .closed, .failed:
             false
         }
     }

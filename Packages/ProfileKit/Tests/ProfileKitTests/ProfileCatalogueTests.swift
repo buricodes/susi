@@ -30,6 +30,15 @@ struct ProfileCatalogueTests {
         #expect(catalogue.profile(matchingSHA256: String(repeating: "b", count: 64)) == nil)
     }
 
+    @Test func findsAProfileBySteamAppID() throws {
+        var profile = ProfileSamples.valid()
+        profile["identifiers"] = ["steamAppId": 2_709_570]
+        try JSONSerialization.data(withJSONObject: profile).write(to: folder.appending(path: "game.json"))
+        let catalogue = ProfileCatalogue.load(from: folder, validator: ProfileSamples.validator)
+        #expect(catalogue.profile(matchingSteamAppID: 2_709_570)?.profileID == ProfileID("example-game"))
+        #expect(catalogue.profile(matchingSteamAppID: 1) == nil)
+    }
+
     @Test func skipsAndReportsInvalidProfiles() throws {
         try Data("{ not json".utf8).write(to: folder.appending(path: "broken.json"))
         try Data("ignored".utf8).write(to: folder.appending(path: "notes.txt"))

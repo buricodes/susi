@@ -1,0 +1,115 @@
+import Foundation
+import LaunchKit
+import Testing
+
+struct SteamLibraryTests {
+    @Test func findsInstalledGamesWithTheirMainProgram() throws {
+        let fixture = try SteamPrefixFixture()
+        try fixture.addGame(appID: "2709570", name: "Supermarket Together", installdir: "Supermarket Together")
+        let folder = fixture.gameFolder("Supermarket Together")
+        try Data().write(to: folder.appending(path: "UnityCrashHandler64.exe"))
+
+        let games = SteamLibrary.installedGames(in: fixture.wineprefix)
+
+        #expect(games.map(\.appID) == [2_709_570])
+        #expect(games.first?.name == "Supermarket Together")
+        #expect(games.first?.installFolder.standardizedFileURL == folder.standardizedFileURL)
+        #expect(games.first?.programRelativePath == "Game.exe")
+    }
+
+    @Test func findsProgramsInSubfoldersThroughLinkedFolders() throws {
+        let fixture = try SteamPrefixFixture()
+        try fixture.addGame(appID: "70", name: "Deep", installdir: "Deep", program: nil)
+        let binaries = fixture.gameFolder("Deep").appending(path: "Binaries/Win64")
+        try FileManager.default.createDirectory(at: binaries, withIntermediateDirectories: true)
+        try Data().write(to: binaries.appending(path: "Deep.exe"))
+        let linked = fixture.root.appending(path: "Linked")
+        try FileManager.default.createSymbolicLink(at: linked, withDestinationURL: fixture.wineprefix)
+
+        let games = SteamLibrary.installedGames(in: linked.appending(path: "", directoryHint: .isDirectory))
+
+        #expect(games.first?.programRelativePath == "Binaries/Win64/Deep.exe")
+    }
+
+    @Test func readsEveryLibraryOnDriveC() throws {
+        let fixture = try SteamPrefixFixture()
+        let second = fixture.wineprefix.appending(path: "drive_c/SteamLibrary")
+        try fixture.writeLibraryFolders([#"C:\Program Files (x86)\Steam"#, #"C:\SteamLibrary"#, #"D:\Games"#])
+        try fixture.addGame(appID: "10", name: "First", installdir: "First")
+        try fixture.addGame(appID: "20", name: "Second", installdir: "Second", library: second)
+
+        #expect(SteamLibrary.installedGames(in: fixture.wineprefix).map(\.appID) == [10, 20])
+    }
+
+    @Test func skipsSteamsOwnToolsAndGamesWithoutAProgram() throws {
+        let fixture = try SteamPrefixFixture()
+        try fixture.addGame(appID: "228980", name: "Steamworks Common Redistributables", installdir: "Shared")
+        try fixture.addGame(appID: "30", name: "Still downloading", installdir: "Downloading", program: nil)
+
+        #expect(SteamLibrary.installedGames(in: fixture.wineprefix).isEmpty)
+    }
+
+    @Test(arguments: ["../../../../Escape", "Sub/Folder", "..", "", "C:\\Escape"])
+    func rejectsUnsafeInstallFolders(_ installdir: String) throws {
+        let fixture = try SteamPrefixFixture()
+        try fixture.addGame(appID: "40", name: "Game", installdir: installdir, program: nil)
+        let escaped = fixture.wineprefix.appending(path: "drive_c/Escape")
+        try FileManager.default.createDirectory(at: escaped, withIntermediateDirectories: true)
+        try Data().write(to: escaped.appending(path: "Game.exe"))
+
+        #expect(SteamLibrary.installedGames(in: fixture.wineprefix).isEmpty)
+    }
+
+    @Test(arguments: ["Bad\u{07}Name", " ", ""])
+    func rejectsUnsafeNames(_ name: String) throws {
+        let fixture = try SteamPrefixFixture()
+        try fixture.addGame(appID: "41", name: name, installdir: "Game")
+
+        #expect(SteamLibrary.installedGames(in: fixture.wineprefix).isEmpty)
+    }
+
+    @Test func shortensVeryLongNames() throws {
+        let fixture = try SteamPrefixFixture()
+        try fixture.addGame(appID: "42", name: String(repeating: "a", count: 300), installdir: "Game")
+
+        #expect(SteamLibrary.installedGames(in: fixture.wineprefix).first?.name.count == 120)
+    }
+
+    @Test(arguments: ["0", "-5", "abc", "99999999999999999999"])
+    func rejectsInvalidAppIDs(_ appID: String) throws {
+        let fixture = try SteamPrefixFixture()
+        try fixture.addGame(appID: appID, name: "Game", installdir: "Game")
+
+        #expect(SteamLibrary.installedGames(in: fixture.wineprefix).isEmpty)
+    }
+
+    @Test func rejectsGameFoldersThatLinkOutsideTheLibrary() throws {
+        let fixture = try SteamPrefixFixture()
+        try fixture.addGame(appID: "50", name: "Linked", installdir: "Linked", program: nil)
+        let outside = fixture.root.appending(path: "Outside")
+        try FileManager.default.createDirectory(at: outside, withIntermediateDirectories: true)
+        try Data().write(to: outside.appending(path: "Game.exe"))
+        try FileManager.default.createDirectory(
+            at: fixture.gameFolder("Linked").deletingLastPathComponent(), withIntermediateDirectories: true)
+        try FileManager.default.createSymbolicLink(at: fixture.gameFolder("Linked"), withDestinationURL: outside)
+
+        #expect(SteamLibrary.installedGames(in: fixture.wineprefix).isEmpty)
+    }
+
+    @Test func ignoresLibrariesThatEscapeDriveC() throws {
+        let fixture = try SteamPrefixFixture()
+        try fixture.writeLibraryFolders([#"C:\..\..\Outside"#, #"Z:\Users"#, #"\\server\share"#])
+
+        #expect(SteamLibrary.installedGames(in: fixture.wineprefix).isEmpty)
+    }
+
+    @Test func ignoresOversizedManifests() throws {
+        let fixture = try SteamPrefixFixture()
+        try fixture.addGame(appID: "60", name: "Huge", installdir: "Huge")
+        let manifest = fixture.steamapps.appending(path: "appmanifest_60.acf")
+        let padding = String(repeating: " ", count: 1_048_577)
+        try Data((padding + (try String(contentsOf: manifest, encoding: .utf8))).utf8).write(to: manifest)
+
+        #expect(SteamLibrary.installedGames(in: fixture.wineprefix).isEmpty)
+    }
+}

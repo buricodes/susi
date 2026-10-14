@@ -17,6 +17,7 @@ Rules for candidates (`docs/LICENSING.md`, `CLAUDE.md` golden rule 2):
 | Unigine Valley 1.0 | Unigine, official site (free, EULA allows evaluation use) | Direct3D 9, Direct3D 11, OpenGL, **32 bit** | Benchmark, Inno Setup installer | **Partially working** through the app, 2026-10-14, sound off: just under 40 FPS with drops; 1 to 3 FPS with sound on (record `test-records/unigine-valley/2026-10-14.json`) |
 | A Game About Literally Doing Your Taxes | itch.io (free) | Direct3D 11, Unity 2018.2, **32 bit** | Game, zip | **Hangs or crashes** (32 bit, see results) |
 | people watching (v0.7, 5 Oct 2026) | itch.io, Octopi with Hats (name your own price) | Direct3D 11, recent Unity, 64 bit | Game, zip | **Playable** with patch 0002: graphics, mouse and sound work, smooth; keyboard not tried (see results) |
+| Supermarket Together | Steam (free) | Direct3D 11, Unity 2023.2, 64 bit | Game, Steam | **Starts through Steam in Susi with DXMT**, 2026-10-15; play test still to do (see results) |
 | More small free Unity games | itch.io, developers' pages | Usually Direct3D 11 | Games, zip | To be chosen: **prefer 64 bit** |
 | Older freeware game | Official site | Direct3D 9 | Game | To be chosen |
 
@@ -110,3 +111,12 @@ A technical note, not a game result.
 * Likely cause, unconfirmed: Valley plays many sounds (142 sound properties) and its engine decodes them with 32 bit code that Rosetta runs very slowly. Heaven uses the same engine and library with far fewer sounds and runs normally.
 * Result: the catalogue profile (version 2) starts Valley without sound and records it as a major known issue.
 * Through the app with sound off (profile version 2): five launches, free flight for 8.5 and 7 minutes, a timed run of 2 minutes 11 seconds ended early by the maintainer. The maintainer saw just under 40 FPS on average with drops, at times to about 1 FPS. F9 did not start the benchmark in four launches. Recorded as partially working.
+
+### Supermarket Together, 2026-10-15 (first Steam game)
+
+* Free on Steam (app 2709570), installed by the maintainer through Steam in Susi (P3.3). Unity 2023.2, 64 bit, Direct3D 11 (a `D3D12` folder is also shipped), about 11 GB. Co-op, playable alone. Whether it uses anti cheat was not checked; nothing in its folder or logs suggests it.
+* With Wine's own Direct3D (then the Steam prefix's default) Unity failed: `d3d11: failed to create device and context (80004005)`, then "Failed to initialize graphics".
+* With DXMT the game started, and its log shows `Direct3D 11.0 [level 11.1]` on the Apple M5. The maintainer reported "the game worked". First with a hand typed per program override (`Supermarket Together.exe`), then, after ADR 0012, with no game setting at all.
+* Through Susi's library (P3.5), automated: found from Steam's manifest, started by Steam with `-applaunch`, followed as running, stopped by Susi, about 25 to 30 seconds per run (`RealSteamTests`, `RealSteamGameTests`).
+* Not yet recorded as a test: smoothness, sound, controls and a longer play session still need the maintainer's report (`docs/TESTING.md` section 2.1).
+* Seen along the way: Steam shows a "Steam Service Error" asking to install its Windows service with administrator rights. Cancel is safe; games install and run without it. The service only matters for some anti cheat systems, which Susi does not support (P3.6).

@@ -1,22 +1,32 @@
 import Foundation
 
-enum InstalledProgramFinder {
+public enum InstalledProgramFinder {
     static let searchFolders = ["drive_c/Program Files", "drive_c/Program Files (x86)"]
-    static let helperPrefixes = ["unins", "uninst", "setup", "install", "vcredist", "vc_redist", "dxsetup", "dotnet"]
+    static let helperPrefixes = [
+        "unins", "uninst", "setup", "install", "vcredist", "vc_redist", "dxsetup", "dotnet", "unitycrashhandler",
+        "crashreport", "crashpad",
+    ]
+
+    public static func executables(under folder: URL) -> [URL] {
+        let enumerator = FileManager.default.enumerator(at: folder, includingPropertiesForKeys: nil)
+        return (enumerator?.allObjects as? [URL] ?? []).filter { $0.pathExtension.lowercased() == "exe" }
+    }
 
     static func programs(in wineprefix: URL) -> Set<URL> {
         Set(searchFolders.flatMap { executables(under: wineprefix.appending(path: $0)) }.map(\.standardizedFileURL))
     }
 
     static func candidates(in wineprefix: URL, excluding existing: Set<URL>) -> [URL] {
-        programs(in: wineprefix).subtracting(existing)
-            .filter(isGameProgram)
-            .sorted { ($0.pathComponents.count, $0.path) < ($1.pathComponents.count, $1.path) }
+        gamePrograms(programs(in: wineprefix).subtracting(existing))
     }
 
-    private static func executables(under folder: URL) -> [URL] {
-        let enumerator = FileManager.default.enumerator(at: folder, includingPropertiesForKeys: nil)
-        return (enumerator?.allObjects as? [URL] ?? []).filter { $0.pathExtension.lowercased() == "exe" }
+    static func mainProgram(in folder: URL) -> URL? {
+        gamePrograms(executables(under: folder).map(\.standardizedFileURL)).first
+    }
+
+    private static func gamePrograms(_ programs: some Sequence<URL>) -> [URL] {
+        programs.filter(isGameProgram)
+            .sorted { ($0.pathComponents.count, $0.path) < ($1.pathComponents.count, $1.path) }
     }
 
     private static func isGameProgram(_ url: URL) -> Bool {

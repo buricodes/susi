@@ -1,0 +1,51 @@
+import CoreModels
+import Foundation
+import LaunchKit
+import ProfileKit
+import RuntimeKit
+
+enum SteamGameEntries {
+    static func merged(
+        _ entries: [LibraryEntry], with games: [SteamGame], catalogue: ProfileCatalogue, keeping active: Set<GameID>
+    ) -> [LibraryEntry] {
+        let installed = Set(games.map(\.appID))
+        var result = entries.filter { entry in
+            entry.steamAppID.map { installed.contains($0) || active.contains(entry.id) } ?? true
+        }
+        for game in games {
+            if let index = result.firstIndex(where: { $0.steamAppID == game.appID }) {
+                result[index] = validated(entry(for: game, replacing: result[index])) ?? result[index]
+            } else if let entry = validated(newEntry(for: game, avoiding: Set(result.map(\.id)), catalogue: catalogue))
+            {
+                result.append(entry)
+            }
+        }
+        return result
+    }
+
+    private static func newEntry(for game: SteamGame, avoiding taken: Set<GameID>, catalogue: ProfileCatalogue)
+        -> LibraryEntry
+    {
+        var entry = LibraryEntry(
+            id: UserProfileBuilder.identifier(for: game.name, avoiding: taken.union([SteamClient.gameID])),
+            displayName: game.name, gameFolder: game.installFolder, executableName: game.programRelativePath,
+            arguments: [], steamAppID: game.appID)
+        if let profile = catalogue.profile(matchingSteamAppID: game.appID) {
+            entry.catalogueProfileID = profile.profileID
+            entry.arguments = profile.document.launch?.arguments ?? []
+        }
+        return entry
+    }
+
+    private static func entry(for game: SteamGame, replacing existing: LibraryEntry) -> LibraryEntry {
+        var entry = LibraryEntry(
+            id: existing.id, displayName: game.name, gameFolder: game.installFolder,
+            executableName: game.programRelativePath, arguments: existing.arguments, steamAppID: game.appID)
+        entry.catalogueProfileID = existing.catalogueProfileID
+        return entry
+    }
+
+    private static func validated(_ entry: LibraryEntry) -> LibraryEntry? {
+        (try? UserProfileBuilder.validatedProfile(for: entry, runtimeID: WineRuntime.runtimeID)).map { _ in entry }
+    }
+}

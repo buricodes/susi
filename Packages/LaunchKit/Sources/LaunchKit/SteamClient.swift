@@ -6,6 +6,17 @@ public enum SteamClient {
     public static let installerAddress = "https://cdn.fastly.steamstatic.com/client/installer/SteamSetup.exe"
     public static let installerHosts: Set<String> = ["cdn.fastly.steamstatic.com"]
     public static let silentInstall = ["/S"]
-    public static let clientRelativePath = "drive_c/Program Files (x86)/Steam/steam.exe"
-    public static let graphicsBackend = GraphicsBackend.wined3d
+    public static let clientFolderRelativePath = "drive_c/Program Files (x86)/Steam"
+    public static let clientRelativePath = "\(clientFolderRelativePath)/steam.exe"
+    public static let graphicsBackend = GraphicsBackend.dxmt
+    public static let programBackends: [String: GraphicsBackend] = [
+        "steam.exe": .wined3d, "steamwebhelper.exe": .wined3d,
+    ]
+    public static let shutdownArguments = ["-shutdown"]
+    static let webHelperProgram = "steamwebhelper.exe"
+    static let toolAppIDs: Set<Int> = [228_980]
+
+    public static func launchArguments(for appID: Int) -> [String] {
+        ["-applaunch", String(appID)]
+    }
 }

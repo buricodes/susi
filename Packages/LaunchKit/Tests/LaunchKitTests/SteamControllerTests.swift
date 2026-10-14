@@ -1,0 +1,149 @@
+import Foundation
+import LaunchKit
+import RuntimeKit
+import Testing
+
+struct WindowsPathTests {
+    private let wineprefix = URL(filePath: "/Prefixes/steam/wine")
+
+    @Test func turnsDriveCPathsIntoFolders() {
+        let url = WindowsPath.url(for: #"c:\Program Files (x86)\Steam"#, in: wineprefix)
+        #expect(url?.path == "/Prefixes/steam/wine/drive_c/Program Files (x86)/Steam")
+    }
+
+    @Test(arguments: [#"D:\Games"#, #"C:\..\Escape"#, #"C:\Games\..\..\Escape"#, "relative", ""])
+    func refusesPathsOutsideDriveC(_ path: String) {
+        #expect(WindowsPath.url(for: path, in: wineprefix) == nil)
+    }
+
+    @Test func turnsFoldersInDriveCIntoWindowsPaths() {
+        let folder = wineprefix.appending(path: "drive_c/Program Files (x86)/Steam/steamapps/common/Game")
+        #expect(
+            WindowsPath.string(for: folder, in: wineprefix) == #"C:\Program Files (x86)\Steam\steamapps\common\Game"#)
+        #expect(WindowsPath.string(for: URL(filePath: "/Elsewhere/Game"), in: wineprefix) == nil)
+    }
+}
+
+struct WindowsProcessListTests {
+    @Test func findsProcessesStartedFromAFolderIgnoringCase() async throws {
+        let runner = FakeProcessRunner(
+            processList: """
+                  412 C:\\Program Files (x86)\\Steam\\steamapps\\common\\Game\\Game.exe -windowed
+                  413 C:\\Program Files (x86)\\Steam\\steamapps\\common\\Game 2\\Game.exe
+                 9001 /usr/bin/other
+                """)
+        let found = try await WindowsProcessList(runner: runner)
+            .processIDs(runningFrom: [#"c:\program files (x86)\steam\steamapps\common\game\"#])
+        #expect(found == [412])
+        #expect(runner.commands.first?.arguments == ["-x", "-ww", "-o", "pid=,command="])
+    }
+}
+
+struct SteamControllerTests {
+    private static let clientLine = "  100 C:\\Program Files (x86)\\Steam\\steam.exe\n"
+    private static let webHelperLine = "  101 C:\\Program Files (x86)\\Steam\\bin\\cef\\cef.win64\\steamwebhelper.exe\n"
+    private static let gameLine = "  200 C:\\Program Files (x86)\\Steam\\steamapps\\common\\Game\\Game.exe\n"
+
+    private let fixture: SteamPrefixFixture
+    private let runtime = FakeRuntime()
+
+    init() throws {
+        fixture = try SteamPrefixFixture()
+    }
+
+    private func controller(_ runner: FakeProcessRunner) -> SteamController {
+        SteamController(
+            runtime: runtime, wineprefix: fixture.wineprefix, runner: runner, pollInterval: .milliseconds(5))
+    }
+
+    @Test func asksTheRunningClientToLaunchAGame() async throws {
+        let runner = FakeProcessRunner(processList: Self.clientLine + Self.webHelperLine)
+        try await controller(runner).requestLaunch(appID: 2_709_570, arguments: ["-windowed"])
+        let request = try #require(runner.requests.first)
+        #expect(request.arguments.first?.hasSuffix("drive_c/Program Files (x86)/Steam/steam.exe") == true)
+        #expect(Array(request.arguments.dropFirst()) == ["-applaunch", "2709570", "-windowed"])
+        #expect(request.environment["WINEPREFIX"] == fixture.wineprefix.path)
+    }
+
+    @Test func refusesToLaunchWhenTheClientIsNotRunning() async {
+        let runner = FakeProcessRunner()
+        await #expect(throws: SteamError.clientNotRunning) {
+            try await controller(runner).requestLaunch(appID: 10, arguments: [])
+        }
+        #expect(runner.requests.isEmpty)
+    }
+
+    @Test func waitsUntilTheClientIsReadyBeforeAskingIt() async throws {
+        let runner = FakeProcessRunner(processList: Self.clientLine)
+        let steam = controller(runner)
+        let request = Task { try await steam.requestLaunch(appID: 10, arguments: []) }
+        try await Task.sleep(for: .milliseconds(50))
+        #expect(runner.requests.isEmpty)
+        runner.show(Self.clientLine + Self.webHelperLine)
+        try await request.value
+        #expect(runner.requests.count == 1)
+    }
+
+    @Test func reportsARefusedRequest() async {
+        let runner = FakeProcessRunner(processList: Self.clientLine + Self.webHelperLine, exitCode: 1)
+        await #expect(throws: SteamError.requestRefused(exitCode: 1)) {
+            try await controller(runner).requestLaunch(appID: 10, arguments: [])
+        }
+    }
+
+    @Test func recognisesTheClientStartedByItsMacPath() async throws {
+        let client = fixture.client.appending(path: "steam.exe").path
+        #expect(try await controller(FakeProcessRunner(processList: "  7 \(client)\n")).isClientRunning())
+        #expect(try await !controller(FakeProcessRunner(processList: Self.gameLine)).isClientRunning())
+    }
+
+    @Test func shutsDownOnlyARunningClient() async throws {
+        let idle = FakeProcessRunner()
+        try await controller(idle).requestShutdown()
+        #expect(idle.requests.isEmpty)
+        let running = FakeProcessRunner(processList: Self.clientLine)
+        try await controller(running).requestShutdown()
+        #expect(running.requests.first?.arguments.last == "-shutdown")
+    }
+
+    @Test func waitsForAGameToStartAndClose() async throws {
+        let runner = FakeProcessRunner()
+        let steam = controller(runner)
+        let folder = fixture.gameFolder("Game")
+        #expect(try await !steam.waitUntilRunning(installFolder: folder, limit: .milliseconds(30)))
+        runner.show(Self.gameLine)
+        #expect(try await steam.waitUntilRunning(installFolder: folder, limit: .seconds(5)))
+        runner.show("")
+        try await steam.waitUntilClosed(installFolder: folder)
+    }
+
+    @Test func stopsOnlyTheGamesProcesses() async throws {
+        let process = try Self.startSleeping(trappingTerminate: false)
+        let runner = FakeProcessRunner(processList: Self.gameLine(for: process) + Self.clientLine)
+        try await controller(runner).stop(installFolder: fixture.gameFolder("Game"), limit: .milliseconds(1))
+        process.waitUntilExit()
+        #expect(process.terminationReason == .uncaughtSignal)
+        #expect(process.terminationStatus == SIGTERM)
+    }
+
+    @Test func endsAGameThatIgnoresTheRequestToStop() async throws {
+        let process = try Self.startSleeping(trappingTerminate: true)
+        try await Task.sleep(for: .milliseconds(200))
+        let runner = FakeProcessRunner(processList: Self.gameLine(for: process))
+        try await controller(runner).stop(installFolder: fixture.gameFolder("Game"), limit: .milliseconds(50))
+        process.waitUntilExit()
+        #expect(process.terminationStatus == SIGKILL)
+    }
+
+    private static func gameLine(for process: Process) -> String {
+        "  \(process.processIdentifier) C:\\Program Files (x86)\\Steam\\steamapps\\common\\Game\\x.exe\n"
+    }
+
+    private static func startSleeping(trappingTerminate: Bool) throws -> Process {
+        let process = Process()
+        process.executableURL = URL(filePath: trappingTerminate ? "/usr/bin/perl" : "/bin/sleep")
+        process.arguments = trappingTerminate ? ["-e", "$SIG{TERM} = 'IGNORE'; sleep 30"] : ["30"]
+        try process.run()
+        return process
+    }
+}

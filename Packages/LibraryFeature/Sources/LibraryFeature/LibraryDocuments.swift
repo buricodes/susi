@@ -13,6 +13,7 @@ public struct LibraryEntry: Codable, Sendable, Equatable, Identifiable {
     public var catalogueProfileID: ProfileID?
     public var runtimeInstallation: URL?
     public var components: [WindowsComponentID]?
+    public var steamAppID: Int?
 
     public var effectiveGraphicsBackend: GraphicsBackend {
         graphicsBackend ?? .dxmt

@@ -17,6 +17,12 @@ Launches a game, supervises it, captures its output and stops it cleanly (roadma
 | `GameInstaller` | Actor that runs a Windows installer in a new prefix, finds what it installed, and cleans up on failure or cancellation |
 | `InstallPhase`, `InstallError` | Installer progress and errors |
 | `SteamClient` | Everything the app knows about the Steam client: reserved `steam` identifier, Valve's installer address and host, `/S`, the client's path in the prefix and its graphics (ADR 0011) |
+| `SteamLibrary`, `SteamGame` | Reads the games installed through Steam from its manifests: app id, name, install folder and main program only (ADR 0012) |
+| `SteamController` | Asks the running Steam client to start a game (`-applaunch`) or quit (`-shutdown`), tells whether Steam or a game is running, and stops a game without stopping Steam |
+| `SteamError` | Steam problems with plain English messages and suggestions |
+| `WindowsProcessList` | Finds the user's own processes whose command line contains given paths (`/bin/ps -x`), which is how Wine shows Windows programs |
+| `WindowsPath` | Turns `C:\…` paths into folders inside a prefix and back, refusing other drives and `..` |
+| `InstalledProgramFinder` | Lists `.exe` files under a folder and picks a game's main program, leaving out uninstallers, setup helpers and crash reporters |
 | `SteamUpdateWatchdog` | Reads only the update progress lines of Steam's `bootstrap_log.txt` and reports a stall after 90 seconds without progress, or a finished update |
 | `InnoSetupUnpacker` | Unpacks Inno Setup installers with innoextract instead of running them |
 | `WindowsExecutableInspector` | Reads a Windows program's architecture from its PE header (32 or 64 bit) and recognises already installed games by engine files beside it: `<name>_Data` or `UnityPlayer.dll` (Unity), `<name>.pck` (Godot), `Engine` (Unreal) |
@@ -64,6 +70,16 @@ Launches a game, supervises it, captures its output and stops it cleanly (roadma
 
 **Installer options.** `install(_:for:arguments:)` passes options to installers that are run (not unpacked), for example `/S` for Steam's silent install.
 
+## Steam games
+
+ADR 0012 explains the choices; in short:
+
+* **Finding them.** `SteamLibrary.installedGames(in:)` reads `steamapps/libraryfolders.vdf` and every `steamapps/appmanifest_<id>.acf` in each library on `C:`. Only `appid`, `name` and `installdir` are used, and nothing from these files is logged. Unsafe values are skipped: files over 1 MB, malformed files, ids that are not positive numbers, names with control characters (long names are shortened to 120 characters), install folders that are not one plain folder name or that lead outside `steamapps/common` through a link, libraries on other drives or with `..`. Steam's own tools (Steamworks Common Redistributables) and folders without a Windows program are left out.
+* **Starting them.** `SteamController.requestLaunch(appID:arguments:)` runs `steam.exe -applaunch <id> <launch options>` in Steam's prefix, so Steam checks ownership and updates as usual (FR-STM-07). It waits until Steam is ready (its web helper is running), at most two minutes: a request sent while Steam is still starting starts a second copy of Steam. The second `steam.exe` hands the request to the running Steam and exits at once.
+* **Following them.** A game is running while any of the user's processes has a command line in the game's folder (Wine shows Windows programs by their Windows path). `ps -x` lists only the user's own processes; the list is matched in memory and never logged, because command lines can hold private values (Steam's web helper gets the account's Steam id). `waitUntilRunning` gives Steam five minutes, enough for an update or a first start.
+* **Stopping them.** `stop(installFolder:)` sends SIGTERM to the game's processes, then SIGKILL to any still there after 10 seconds. Steam keeps running.
+* **Quitting Steam.** `requestShutdown()` runs `steam.exe -shutdown`. Closing Steam's window or pressing ⌘Q only hides it.
+
 ## Design notes
 
 * **Why polling for the startup period.** Racing "process ended" against "timer fired" in a task group does not work: a task group waits for all its tasks, and "process ended" never finishes while the game runs. `launch` would hang for the whole game. The supervisor instead polls a small table of outcomes that is only filled while a launch is in its startup period, so an old result can never be mistaken for a new launch's.
@@ -78,3 +94,13 @@ RUNTIMEKIT_WINE="$HOME/Wine/wine-11.0-dxmt-exports" swift test --package-path Pa
 ```
 
 On 2026-10-12 both passed: the triangle ran after startup and exited with 0 (about 30 seconds); the fixture installer installed exactly one program, which launched and printed its marker (about 22 seconds).
+
+`SteamLibraryTests`, `SteamKeyValuesTests` and `SteamControllerTests` use small fake prefixes and a fake `ps`, including malicious manifests. `RealSteamTests` starts the real Steam client in a prefix where the user has signed in, asks it to start an installed game, waits for the game, stops it and quits Steam, cleaning up even when a step fails:
+
+```bash
+RUNTIMEKIT_WINE="$HOME/Wine/wine-11.0-dxmt-exports" \
+LAUNCHKIT_STEAM_PREFIX="$HOME/Library/Application Support/dev.susi.app/Prefixes/steam/wine" \
+LAUNCHKIT_STEAM_APP_ID=2709570 swift test --package-path Packages/LaunchKit --filter RealSteamTests
+```
+
+On 2026-10-15 it passed in about 25 seconds with Supermarket Together (app 2709570).

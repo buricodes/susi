@@ -6,10 +6,11 @@ The app's screens and the logic behind them (roadmap item P1.9; FR-APP-02 to FR-
 
 | Screen | What it shows |
 |---|---|
-| Library | Each game with its name, its state as text and an icon, and Play or Stop. Add Game is in the toolbar (⌘N) |
+| Library | Each game with its name, its state as text and an icon, and Play or Stop; Steam games are marked Steam. Add Game is in the toolbar (⌘N), and so is Find Steam Games once Steam is set up |
 | Add Game | Either choose an already installed `.exe`, or run an installer: a new Windows environment is created, the installer runs in it with a Cancel button, and the installed program is found automatically (or chosen from a list, or picked by hand starting in the environment's `C:` drive). Every entry is checked by `ProfileValidator` before it is added (FR-INS-01 to FR-INS-05). Choosing an already installed game in installer mode switches to Already installed with a note, and 32 bit programs get a warning |
-| Game Details | State, failure message and suggestions, program path, **Runtime** (Default, meaning the runtime chosen in Runtimes, or one specific runtime for this game; a chosen runtime that is missing or broken stops the launch with a clear error instead of quietly using another, FR-RT-05), launch options, **Graphics** (default backend, DXMT or Wine's own, plus per program exceptions such as `launcher.exe`), logs in Finder, Export Diagnostics… (saves a zip and shows it in Finder; nothing is uploaded, FR-DIAG-05), problems found in the last launch's log, **Windows Components** (Microsoft Visual C++ Runtime switch; a catalogue profile's `dependencies` turn it on automatically; installed at the next launch), **Windows Environment** (Back Up Now, list of backups, Restore… with confirmation), Remove from Library |
+| Game Details | State, failure message and suggestions, program path, **Runtime** (Default, meaning the runtime chosen in Runtimes, or one specific runtime for this game; a chosen runtime that is missing or broken stops the launch with a clear error instead of quietly using another, FR-RT-05), launch options, **Graphics** (default backend, DXMT or Wine's own, plus per program exceptions such as `launcher.exe`; a typed name that matches no `.exe` in the game's folder gets a warning), logs in Finder, Export Diagnostics… (saves a zip and shows it in Finder; nothing is uploaded, FR-DIAG-05), problems found in the last launch's log, **Windows Components** (Microsoft Visual C++ Runtime switch; a catalogue profile's `dependencies` turn it on automatically; installed at the next launch), **Windows Environment** (Back Up Now, list of backups, Restore… with confirmation), Remove from Library |
 | Runtimes | Every Wine installation found, by a readable name, with its health; selecting one shows its location, version, architecture, suggested fixes and a button to use it for games, plus this Mac's chip, macOS version and architecture |
+| Steam game details | For a game installed through Steam: its folder, Steam app id and launch options (passed to the game by Steam), and a note that Steam installs, updates and starts it. No runtime, graphics, components, backups or Remove: Steam's own settings and prefix apply, and uninstalling in Steam removes it |
 | Set Up Steam | Library toolbar button, shown until Steam is set up: explains that Susi never sees the Steam login, then downloads Valve's installer, installs Steam silently and adds the **Steam** entry (ADR 0011). While Steam runs, its first update is watched and Steam is restarted if the download stalls |
 | Diagnostics | Games that have been launched, the last outcome and problem type, possible problems found in the log with suggestions, Export Diagnostics…, and the last 200 lines of output and errors |
 | Settings | Folders to search for Wine (the macOS Settings window, ⌘,) |
@@ -18,12 +19,13 @@ The app's screens and the logic behind them (roadmap item P1.9; FR-APP-02 to FR-
 
 | Type | Purpose |
 |---|---|
-| `AppModel` | `@MainActor @Observable` model for every screen, split by concern: `AppModel.swift` (library and settings), `AppModel+Launching.swift` and `AppModel+Installing.swift`. Slow work (health checks, prefixes, launches, log reading) runs in the kits' actors or detached tasks, so the interface never blocks (FR-APP-06) |
+| `AppModel` | `@MainActor @Observable` model for every screen, split by concern: `AppModel.swift` (library and settings), `AppModel+Launching.swift`, `AppModel+Installing.swift`, `AppModel+Steam.swift` (setting up Steam) and `AppModel+SteamGames.swift` (finding, playing and following Steam games, quitting Steam). Slow work (health checks, prefixes, launches, log reading) runs in the kits' actors or detached tasks, so the interface never blocks (FR-APP-06) |
 | `AppEnvironment` | Where state, prefixes, logs and runtimes live: `~/Library/Application Support/<bundle id>/` |
 | `LibraryEntry`, `LibraryDocument` | The user's games, saved with `PersistenceKit` as `State/library.json`. Graphics settings are optional fields, so libraries saved before they existed still load and use DXMT |
 | `AppSettings` | Runtime search folders and the preferred runtime, saved as `State/settings.json` (FR-APP-04) |
 | `UserProfileBuilder` | Turns a game name into a profile identifier, and a library entry into a profile that is validated before use |
-| `GameActivity` | Ready, setting up or updating the Windows environment, starting, running, stopping, closed, crashed, stopped or could not start, each with distinct text and an icon (FR-APP-03, NFR-ACC-02). Finished states can carry a plain English explanation |
+| `SteamGameEntries` | Keeps the library's Steam games in step with what Steam has installed: new games are added (with a matching catalogue profile's launch options), found games keep their identifier and launch options, uninstalled games are removed unless running |
+| `GameActivity` | Ready, setting up or updating the Windows environment, starting, starting in Steam, running, stopping, closed, not running, crashed, stopped or could not start, each with distinct text and an icon (FR-APP-03, NFR-ACC-02). Finished states can carry a plain English explanation |
 | `LogTail` | Reads the end of a log file off the main thread |
 | `RuntimeNaming` | Readable runtime names: the folder name, or the app name for Wine inside an app bundle |
 
@@ -35,6 +37,8 @@ The app's screens and the logic behind them (roadmap item P1.9; FR-APP-02 to FR-
 * **Installed games live inside their prefix**, so deleting the Windows environment also deletes the game; the confirmation dialog says so.
 * **Abandoning an install** at the program choice step deletes the new environment too.
 * **Removing a game** asks `PrefixManager` for a deletion request first; the confirmation dialog shows the folder that would be deleted, and only that request can delete it.
+* **Steam games** (ADR 0012) are found when the app starts, when Steam stops and with Find Steam Games. Play asks Steam to start the game: if Steam is not running, Steam is started with the request; if it is, the request is handed to it. The game shows as running while a process from its folder runs, and Stop ends only the game. Steam's own Stop asks Steam to quit and ends its processes only if it has not quit after 30 seconds.
+* **Steam after Susi restarts.** If Steam or a Steam game is already running when the app starts, it shows as running and Stop works, even though Susi did not start it this time. The same happens when Steam restarts itself after an update.
 * **Launch options** are split on spaces, so a single option containing a space is not yet possible.
 
 ## Not yet done
@@ -44,4 +48,14 @@ The app's screens and the logic behind them (roadmap item P1.9; FR-APP-02 to FR-
 
 ## Tests
 
-`AppModelTests` use a temporary support folder: adding, saving and reloading games, launch options, settings and the preferred runtime, removal, and a launch with no runtime failing cleanly. Launching itself is tested in `LaunchKit`.
+`AppModelTests` use a temporary support folder: adding, saving and reloading games, launch options, settings and the preferred runtime, removal, and a launch with no runtime failing cleanly. Launching itself is tested in `LaunchKit`. `SteamGameEntriesTests` cover keeping Steam games in step.
+
+`RealSteamGameTests` uses the real Steam prefix (through a link from a temporary support folder): Find Steam Games, Play until the game runs, Stop, then a restarted model sees Steam still running and quits it:
+
+```bash
+RUNTIMEKIT_WINE="$HOME/Wine/wine-11.0-dxmt-exports" \
+LIBRARYFEATURE_STEAM_PREFIXES="$HOME/Library/Application Support/dev.susi.app/Prefixes" \
+LAUNCHKIT_STEAM_APP_ID=2709570 swift test --package-path Packages/LibraryFeature --filter RealSteamGameTests
+```
+
+On 2026-10-15 it passed in about 28 seconds with Supermarket Together, and the game ran with Direct3D 11 on DXMT.

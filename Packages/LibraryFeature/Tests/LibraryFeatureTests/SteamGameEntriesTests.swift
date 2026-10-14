@@ -1,0 +1,81 @@
+import CoreModels
+import Foundation
+import LaunchKit
+import ProfileKit
+import Testing
+
+@testable import LibraryFeature
+
+struct SteamGameEntriesTests {
+    private static let common = URL(filePath: "/Prefixes/steam/wine/drive_c/Program Files (x86)/Steam/steamapps/common")
+    private static let ownGame = LibraryEntry(
+        id: GameID("own-game"), displayName: "Own Game", gameFolder: URL(filePath: "/Games/Own"),
+        executableName: "Own.exe", arguments: [])
+
+    private static func game(_ appID: Int, _ name: String, program: String = "Game.exe") -> SteamGame {
+        SteamGame(appID: appID, name: name, installFolder: common.appending(path: name), programRelativePath: program)
+    }
+
+    private static func merged(
+        _ entries: [LibraryEntry], with games: [SteamGame],
+        catalogue: ProfileCatalogue = ProfileCatalogue(profiles: []),
+        keeping active: Set<GameID> = []
+    ) -> [LibraryEntry] {
+        SteamGameEntries.merged(entries, with: games, catalogue: catalogue, keeping: active)
+    }
+
+    @Test func addsInstalledSteamGamesBesideOtherGames() throws {
+        let entries = Self.merged([Self.ownGame], with: [Self.game(2_709_570, "Supermarket Together")])
+        #expect(entries.first == Self.ownGame)
+        let steamGame = try #require(entries.last)
+        #expect(steamGame.id == GameID("supermarket-together"))
+        #expect(steamGame.steamAppID == 2_709_570)
+        #expect(steamGame.executableName == "Game.exe")
+        #expect(steamGame.gameFolder == Self.common.appending(path: "Supermarket Together"))
+    }
+
+    @Test func keepsProgramsInSubfolders() {
+        let entries = Self.merged([], with: [Self.game(10, "Deep", program: "Binaries/Win64/Deep.exe")])
+        #expect(entries.first?.executableName == "Binaries/Win64/Deep.exe")
+    }
+
+    @Test func keepsTheIdentifierAndLaunchOptionsWhenAGameIsFoundAgain() {
+        var first = Self.merged([], with: [Self.game(10, "Game")])
+        first[0].arguments = ["-windowed"]
+        let again = Self.merged(first, with: [Self.game(10, "Game Renamed")])
+        #expect(again.map(\.id) == [GameID("game")])
+        #expect(again.first?.arguments == ["-windowed"])
+        #expect(again.first?.displayName == "Game Renamed")
+    }
+
+    @Test func removesUninstalledGamesUnlessTheyAreRunning() {
+        let entries = Self.merged([Self.ownGame], with: [Self.game(10, "First"), Self.game(20, "Second")])
+        #expect(Self.merged(entries, with: [Self.game(20, "Second")]).map(\.steamAppID) == [nil, 20])
+        #expect(Self.merged(entries, with: [], keeping: [GameID("first")]).map(\.steamAppID) == [nil, 10])
+    }
+
+    @Test func neverTakesTheSteamClientsIdentifier() {
+        #expect(Self.merged([], with: [Self.game(30, "Steam")]).first?.id != SteamClient.gameID)
+    }
+
+    @Test func avoidsIdentifiersOfOtherGames() {
+        let entries = Self.merged([Self.ownGame], with: [Self.game(40, "Own Game")])
+        #expect(entries.map(\.id) == [GameID("own-game"), GameID("own-game-2")])
+    }
+
+    @Test func usesTheCatalogueProfileForTheSameSteamApp() throws {
+        let profile: [String: Any] = [
+            "schemaVersion": 1, "profileId": "catalogue-game", "profileVersion": 1, "displayName": "Catalogue Game",
+            "identifiers": ["steamAppId": 50],
+            "installation": ["method": "steam", "executableRelativePath": "Game.exe"],
+            "runtime": ["runtimeId": "wine"], "graphics": ["backend": "dxmt"],
+            "launch": ["arguments": ["-dx11"]], "compatibility": ["status": "untested"],
+        ]
+        let validated = try ProfileValidator(supportedRuntimes: [RuntimeID("wine")])
+            .validate(JSONSerialization.data(withJSONObject: profile))
+        let entries = Self.merged(
+            [], with: [Self.game(50, "Catalogue Game")], catalogue: ProfileCatalogue(profiles: [validated]))
+        #expect(entries.first?.catalogueProfileID == ProfileID("catalogue-game"))
+        #expect(entries.first?.arguments == ["-dx11"])
+    }
+}

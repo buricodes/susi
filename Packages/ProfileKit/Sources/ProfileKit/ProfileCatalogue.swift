@@ -34,4 +34,8 @@ public struct ProfileCatalogue: Sendable {
             (profile.document.identifiers?.executableSHA256 ?? []).contains { $0.lowercased() == wanted }
         }
     }
+
+    public func profile(matchingSteamAppID appID: Int) -> ValidatedProfile? {
+        profiles.first { $0.document.identifiers?.steamAppId == appID }
+    }
 }

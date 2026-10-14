@@ -34,7 +34,8 @@ struct RealSteamSetupTests {
         let steam = try #require(model.entries.first { $0.id == SteamClient.gameID })
         #expect(steam.executableName == "steam.exe")
         #expect(steam.gameFolder.path.hasSuffix("drive_c/Program Files (x86)/Steam"))
-        #expect(steam.graphicsBackend == .wined3d)
+        #expect(steam.graphicsBackend == SteamClient.graphicsBackend)
+        #expect(steam.programBackends == SteamClient.programBackends)
         #expect(model.installProgress == nil)
 
         model.play(SteamClient.gameID)

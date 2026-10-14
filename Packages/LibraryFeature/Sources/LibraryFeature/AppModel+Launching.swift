@@ -12,12 +12,27 @@ extension AppModel {
         }
         activities[game] = .preparing
         Task {
-            await run(entry)
+            if let appID = entry.steamAppID {
+                await playSteamGame(entry, appID: appID)
+            } else {
+                await run(entry)
+            }
         }
     }
 
     public func stop(_ game: GameID) {
-        guard activity(of: game) == .running, let supervisor = runningSupervisors[game] else {
+        guard activity(of: game) == .running, let entry = entries.first(where: { $0.id == game }) else {
+            return
+        }
+        if entry.steamAppID != nil {
+            stopSteamGame(entry)
+            return
+        }
+        if game == SteamClient.gameID {
+            stopSteamClient()
+            return
+        }
+        guard let supervisor = runningSupervisors[game] else {
             return
         }
         activities[game] = .stopping
@@ -53,11 +68,20 @@ extension AppModel {
                     await finish(entry.id, outcome: outcome, logs: logs)
                 }
             }
-        } catch let error as any UserFacingError {
-            activities[entry.id] = .failed(message: error.userMessage, suggestions: error.suggestedActions.map(\.title))
         } catch {
-            activities[entry.id] = .failed(message: "\(error)", suggestions: [])
+            fail(entry.id, with: error)
         }
+        if entry.id == SteamClient.gameID {
+            await steamClientSessionEnded()
+        }
+    }
+
+    func fail(_ game: GameID, with error: any Error) {
+        guard let error = error as? any UserFacingError else {
+            activities[game] = .failed(message: "\(error)", suggestions: [])
+            return
+        }
+        activities[game] = .failed(message: error.userMessage, suggestions: error.suggestedActions.map(\.title))
     }
 
     func show(_ phase: LaunchPhase, for game: GameID) {

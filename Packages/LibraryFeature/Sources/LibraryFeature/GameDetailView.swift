@@ -3,6 +3,10 @@ import CoreModels
 import SwiftUI
 
 struct GameDetailView: View {
+    static let steamGameNote =
+        "Steam installs, updates and starts this game in its own Windows environment, with Steam's settings. "
+        + "To remove it, uninstall it in Steam."
+
     @Environment(AppModel.self) private var model
     let game: GameID
     @State private var arguments = ""
@@ -23,27 +27,34 @@ struct GameDetailView: View {
                     LaunchFindingsView(findings: model.lastLaunches[game]?.findings ?? [])
                     PlayStopButton(game: game)
                 }
-                Section("Game") {
-                    LabeledContent("Program", value: entry.executable.path)
-                    RuntimePicker(entry: entry)
-                    TextField("Launch options", text: $arguments, prompt: Text("for example -windowed"))
-                        .onChange(of: arguments) {
-                            model.updateArguments(
-                                of: game, to: arguments.split(whereSeparator: \.isWhitespace).map(String.init))
-                        }
+                if let appID = entry.steamAppID {
+                    Section("Game") {
+                        LabeledContent("Folder", value: entry.gameFolder.path)
+                        LabeledContent("Steam app", value: String(appID))
+                        launchOptionsField
+                        Text(Self.steamGameNote).foregroundStyle(.secondary)
+                    }
+                } else {
+                    Section("Game") {
+                        LabeledContent("Program", value: entry.executable.path)
+                        RuntimePicker(entry: entry)
+                        launchOptionsField
+                    }
+                    GraphicsSettingsView(entry: entry)
+                    WindowsComponentsView(entry: entry)
+                    PrefixBackupsView(game: game)
                 }
-                GraphicsSettingsView(entry: entry)
-                WindowsComponentsView(entry: entry)
-                PrefixBackupsView(game: game)
                 Section {
                     if let logs = model.lastLaunches[game]?.logs {
                         Button("Show Logs in Finder") { NSWorkspace.shared.activateFileViewerSelecting([logs]) }
                     }
                     ExportDiagnosticsButton(game: game, displayName: entry.displayName)
-                    Button("Remove from Library…", role: .destructive) {
-                        Task { removal = await model.prepareRemoval(of: game) }
+                    if entry.steamAppID == nil {
+                        Button("Remove from Library…", role: .destructive) {
+                            Task { removal = await model.prepareRemoval(of: game) }
+                        }
+                        .disabled(model.activity(of: game).isActive)
                     }
-                    .disabled(model.activity(of: game).isActive)
                 }
             }
             .formStyle(.grouped)
@@ -65,6 +76,13 @@ struct GameDetailView: View {
         } else {
             ContentUnavailableView("Game not found", systemImage: "questionmark")
         }
+    }
+
+    private var launchOptionsField: some View {
+        TextField("Launch options", text: $arguments, prompt: Text("for example -windowed"))
+            .onChange(of: arguments) {
+                model.updateArguments(of: game, to: arguments.split(whereSeparator: \.isWhitespace).map(String.init))
+            }
     }
 
     private func removalMessage(for pending: AppModel.PendingRemoval) -> String {

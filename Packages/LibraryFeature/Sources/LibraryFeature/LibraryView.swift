@@ -13,7 +13,13 @@ struct LibraryView: View {
             HStack {
                 VStack(alignment: .leading) {
                     Text(entry.displayName).font(.headline)
-                    StatusLabel(activity: model.activity(of: entry.id)).font(.caption)
+                    HStack {
+                        StatusLabel(activity: model.activity(of: entry.id))
+                        if entry.steamAppID != nil {
+                            Text("Steam").foregroundStyle(.secondary)
+                        }
+                    }
+                    .font(.caption)
                 }
                 Spacer()
                 PlayStopButton(game: entry.id)
@@ -28,7 +34,9 @@ struct LibraryView: View {
         }
         .navigationTitle("Library")
         .toolbar {
-            if !model.hasSteam {
+            if model.hasSteam {
+                Button("Find Steam Games", systemImage: "arrow.clockwise") { Task { await model.findSteamGames() } }
+            } else {
                 Button("Set Up Steam", systemImage: "arrow.down.app") { isSettingUpSteam = true }
             }
             Button("Add Game", systemImage: "plus") { isAddingGame = true }
@@ -51,8 +59,8 @@ struct PlayStopButton: View {
         switch model.activity(of: game) {
         case .running:
             Button("Stop", systemImage: "stop.fill") { model.stop(game) }
-        case .preparing, .settingUpEnvironment, .updatingEnvironment, .installingComponent, .stopping, .backingUp,
-            .restoring:
+        case .preparing, .startingInSteam, .settingUpEnvironment, .updatingEnvironment, .installingComponent, .stopping,
+            .backingUp, .restoring:
             ProgressView().controlSize(.small).accessibilityLabel("Working")
         default:
             Button("Play", systemImage: "play.fill") { model.play(game) }

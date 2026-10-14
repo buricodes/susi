@@ -21,7 +21,7 @@ For the installer:
 
 ## Decision
 
-Option 2 for both. "Set Up Steam" downloads `https://cdn.fastly.steamstatic.com/client/installer/SteamSetup.exe` (host allowlist, HTTPS only), runs it with `/S` through `GameInstaller` in the prefix for `steam`, adds the library entry for `drive_c/Program Files (x86)/Steam/steam.exe` with Wine's own Direct3D, and reserves `steam` so no game can take it. Games installed through Steam later live in the same prefix (FR-PFX-06).
+Option 2 for both. "Set Up Steam" downloads `https://cdn.fastly.steamstatic.com/client/installer/SteamSetup.exe` (host allowlist, HTTPS only), runs it with `/S` through `GameInstaller` in the prefix for `steam`, adds the library entry for `drive_c/Program Files (x86)/Steam/steam.exe` with Wine's own Direct3D (changed by ADR 0012: DXMT as the default, Wine's own for Steam's programs), and reserves `steam` so no game can take it. Games installed through Steam later live in the same prefix (FR-PFX-06).
 
 While Steam runs, the app reads only the update progress lines of Steam's `logs/bootstrap_log.txt` and restarts Steam when the download has not moved for 90 seconds, at most three times. It never reads, copies or logs Steam's configuration, login or session files (`SECURITY.md` 2.7).
 
@@ -30,4 +30,4 @@ While Steam runs, the app reads only the update progress lines of Steam's `logs/
 * Steam gets Play, Stop, logs, Diagnostics export, backups and a runtime choice with no new code paths. Backups of the Steam prefix may include Steam's registry settings; they stay on the Mac like every backup.
 * Steam needs a runtime with patch 0003; with another runtime its window stays black. To do: warn when the chosen runtime lacks it.
 * The installer is not pinned. If Valve's CDN host changes, setup fails with a clear download error until the allowlist is updated.
-* Follow up: detect games installed through Steam and launch them from the library (P3.4, P3.5).
+* Follow up: detect games installed through Steam and launch them from the library (P3.4, P3.5; done, ADR 0012).

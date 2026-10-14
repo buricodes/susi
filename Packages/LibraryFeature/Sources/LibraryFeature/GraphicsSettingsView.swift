@@ -5,11 +5,15 @@ struct GraphicsSettingsView: View {
     static let choices: [GraphicsBackend] = [.dxmt, .wined3d]
     static let explanation =
         "DXMT draws Direct3D 10 and 11 with Metal. Some programs, such as some game launchers, need Wine's own."
+    static let unknownProgramWarning =
+        "No program with this name is in the game's folder. The name must match the program's file name exactly."
+    static let typingPause = Duration.milliseconds(400)
 
     @Environment(AppModel.self) private var model
     let entry: LibraryEntry
     @State private var newProgram = ""
     @State private var newBackend = GraphicsBackend.wined3d
+    @State private var isUnknownProgram = false
 
     var body: some View {
         Section {
@@ -31,16 +35,28 @@ struct GraphicsSettingsView: View {
                     ForEach(Self.choices, id: \.self) { Text(Self.name(of: $0)).tag($0) }
                 }
                 .labelsHidden()
-                Button("Add") { save(adding: newProgram.trimmingCharacters(in: .whitespaces)) }
-                    .disabled(newProgram.trimmingCharacters(in: .whitespaces).isEmpty)
+                Button("Add") { save(adding: typedProgram) }
+                    .disabled(typedProgram.isEmpty)
+            }
+            if isUnknownProgram {
+                Label(Self.unknownProgramWarning, systemImage: "exclamationmark.triangle")
             }
         } header: {
             Text("Graphics")
         } footer: {
-            Text(
-                "DXMT draws Direct3D 10 and 11 with Metal. Some programs, such as some game launchers, need Wine's own."
-            )
+            Text(Self.explanation)
         }
+        .task(id: typedProgram) {
+            isUnknownProgram = false
+            guard !typedProgram.isEmpty, (try? await Task.sleep(for: Self.typingPause)) != nil else {
+                return
+            }
+            isUnknownProgram = await !model.hasProgram(named: typedProgram, in: entry)
+        }
+    }
+
+    private var typedProgram: String {
+        newProgram.trimmingCharacters(in: .whitespaces)
     }
 
     static func name(of backend: GraphicsBackend) -> String {
