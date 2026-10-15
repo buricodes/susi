@@ -51,7 +51,12 @@ public struct SteamController: Sendable {
     }
 
     private func isClientReady() async throws -> Bool {
-        guard try await !processes.processIDs(runningFrom: [SteamClient.webHelperProgram]).isEmpty else {
+        let folder =
+            WindowsPath.string(for: client.deletingLastPathComponent(), in: wineprefix).map { [$0 + "\\"] } ?? []
+        let hasWebHelper = try await processes.programs(runningFrom: folder).contains {
+            $0.commandLine.contains(SteamClient.webHelperProgram)
+        }
+        guard hasWebHelper else {
             return false
         }
         return try await isClientRunning()
@@ -84,12 +89,25 @@ public struct SteamController: Sendable {
         }
     }
 
+    public func forceStopClient() async throws {
+        let folder = client.deletingLastPathComponent()
+        let windowsFolder = WindowsPath.string(for: folder, in: wineprefix).map { [$0 + "\\"] } ?? []
+        try await signal(SIGKILL, toProcessesFrom: [folder.path + "/"] + windowsFolder)
+    }
+
     public func terminateEverything() async throws {
         try await runtime.terminateProcesses(in: wineprefix)
     }
 
     private func signal(_ signal: Int32, to installFolder: URL) async throws {
-        for processID in try await processIDs(in: installFolder) {
+        guard let folder = WindowsPath.string(for: installFolder, in: wineprefix) else {
+            return
+        }
+        try await self.signal(signal, toProcessesFrom: [folder + "\\"])
+    }
+
+    private func signal(_ signal: Int32, toProcessesFrom paths: [String]) async throws {
+        for processID in try await processes.processIDs(runningFrom: paths) {
             guard kill(processID, signal) == 0 || errno == ESRCH else {
                 throw SteamError.cannotStop(errorNumber: errno)
             }

@@ -64,18 +64,25 @@ extension AppModel {
         Task {
             do {
                 let steam = try await steamController()
-                try await steam.requestShutdown()
-                guard try await !steam.waitUntilClientClosed(limit: SteamController.shutdownLimit) else {
+                if await askToQuit(steam), try await steam.waitUntilClientClosed(limit: SteamController.shutdownLimit) {
                     return
                 }
                 if let supervisor = runningSupervisors[SteamClient.gameID] {
                     _ = try await supervisor.stop(SteamClient.gameID)
-                } else {
-                    try await steam.terminateEverything()
                 }
+                try await steam.forceStopClient()
             } catch {
                 report(error)
             }
+        }
+    }
+
+    private func askToQuit(_ steam: SteamController) async -> Bool {
+        do {
+            try await steam.requestShutdown()
+            return true
+        } catch {
+            return false
         }
     }
 

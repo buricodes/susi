@@ -13,7 +13,7 @@ public enum SteamClient {
         "steam.exe": .wined3d, "steamwebhelper.exe": .wined3d,
     ]
     public static let shutdownArguments = ["-shutdown"]
-    static let webHelperProgram = "steamwebhelper.exe"
+    static let webHelperProgram = #"\steamwebhelper.exe"#
     static let toolAppIDs: Set<Int> = [228_980]
 
     public static func launchArguments(for appID: Int) -> [String] {

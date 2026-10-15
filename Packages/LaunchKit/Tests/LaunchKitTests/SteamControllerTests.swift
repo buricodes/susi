@@ -39,6 +39,20 @@ struct WindowsProcessListTests {
     }
 }
 
+struct WindowsProcessMatchingTests {
+    @Test func countsOnlyProgramsStartedFromThePathNotCommandsMentioningIt() async throws {
+        let runner = FakeProcessRunner(
+            processList: """
+                  10 "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Game\\Game.exe"
+                  11 /bin/zsh -c tail -f C:\\Program Files (x86)\\Steam\\steamapps\\common\\Game\\log.txt
+                  12 /usr/bin/grep Game
+                """)
+        let found = try await WindowsProcessList(runner: runner)
+            .processIDs(runningFrom: [#"C:\Program Files (x86)\Steam\steamapps\common\Game\"#])
+        #expect(found == [10])
+    }
+}
+
 struct SteamControllerTests {
     private static let clientLine = "  100 C:\\Program Files (x86)\\Steam\\steam.exe\n"
     private static let webHelperLine = "  101 C:\\Program Files (x86)\\Steam\\bin\\cef\\cef.win64\\steamwebhelper.exe\n"
@@ -133,6 +147,19 @@ struct SteamControllerTests {
         try await controller(runner).stop(installFolder: fixture.gameFolder("Game"), limit: .milliseconds(50))
         process.waitUntilExit()
         #expect(process.terminationStatus == SIGKILL)
+    }
+
+    @Test func forceStopEndsOnlyProgramsFromTheSteamFolder() async throws {
+        let steamProgram = try Self.startSleeping(trappingTerminate: true)
+        let other = try Self.startSleeping(trappingTerminate: false)
+        defer { other.terminate() }
+        let runner = FakeProcessRunner(
+            processList: "  \(steamProgram.processIdentifier) C:\\Program Files (x86)\\Steam\\steam.exe\n"
+                + "  \(other.processIdentifier) C:\\Games\\Other\\Other.exe\n")
+        try await controller(runner).forceStopClient()
+        steamProgram.waitUntilExit()
+        #expect(steamProgram.terminationStatus == SIGKILL)
+        #expect(other.isRunning)
     }
 
     private static func gameLine(for process: Process) -> String {
