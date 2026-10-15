@@ -100,6 +100,17 @@ Honest limits, carried into later work:
 
 **Gate:** Steam acceptance criteria in `PRD.md` 7.4 met for validated titles.
 
+**Gate result (2026-10-15): passed**, with one title.
+
+| Criterion (PRD 7.4) | Evidence |
+|---|---|
+| Sign in through the official client | The maintainer signed in in Steam's own window (P3.3); Susi never saw the login |
+| Install a game they are entitled to | Supermarket Together (free, app 2709570), installed by the maintainer through Steam in Susi |
+| Launch a supported title | Play in Susi's Library started it through Steam; record `test-records/supermarket-together/2026-10-15.json`, partially working: smooth, controls and sound work, no crashes |
+| Repeat after restarting the app | After Susi restarted, it found the game again and Play started it (maintainer, 2026-10-15); `RealSteamGameTests` also checks a restarted model |
+
+Honest limits: one title only; saving and loading, full screen and app switching not checked; no frame rate measured.
+
 ---
 
 ## Phase 4: Alpha and community testing (target months 4 to 5)

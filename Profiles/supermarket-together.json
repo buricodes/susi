@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "profileId": "supermarket-together",
+  "profileVersion": 1,
+  "displayName": "Supermarket Together",
+  "identifiers": {
+    "steamAppId": 2709570,
+    "executableSHA256": [
+      "7cfc69b400bd45c6168681ef838e6656ef5e342821488212729bd1b9bf06e68b"
+    ]
+  },
+  "installation": {
+    "method": "steam",
+    "executableRelativePath": "Supermarket Together.exe"
+  },
+  "runtime": {
+    "runtimeId": "wine",
+    "minimumVersion": "11.0",
+    "testedVersions": [
+      "11.0"
+    ]
+  },
+  "graphics": {
+    "backend": "dxmt"
+  },
+  "compatibility": {
+    "status": "partiallyWorking",
+    "testedConfigurations": [
+      {
+        "macModel": "Mac17,2",
+        "chip": "M5",
+        "macOSVersion": "26.5.1",
+        "runtimeVersion": "11.0",
+        "testedOn": "2026-10-15",
+        "testRecord": "test-records/supermarket-together/2026-10-15.json"
+      }
+    ],
+    "knownIssues": [
+      {
+        "summary": "Installed and started through Steam in Susi; needs Steam set up in Susi and a runtime with patch 0003",
+        "severity": "minor"
+      },
+      {
+        "summary": "Saving and loading a game has not been checked yet",
+        "severity": "minor"
+      }
+    ]
+  }
+}

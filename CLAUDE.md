@@ -8,7 +8,7 @@ We are building an open source, native macOS application (Swift and SwiftUI) tha
 
 ## Current phase
 
-**Phase 3: Steam integration.** Phase 0 and Phase 1 gates passed on 2026-10-12 and the Phase 2 gate on 2026-10-14 (`docs/ROADMAP.md`, gate results). Anything touching Steam needs the maintainer's approval first ("When to stop and ask"). See `docs/ROADMAP.md`.
+**Phase 4: Alpha and community testing.** Phase 0 and Phase 1 gates passed on 2026-10-12, the Phase 2 gate on 2026-10-14 and the Phase 3 gate on 2026-10-15 (`docs/ROADMAP.md`, gate results). Anything touching Steam still needs the maintainer's approval first, and so does anything public: making the repository public, releases, signing and inviting testers ("When to stop and ask"). See `docs/ROADMAP.md`.
 
 Do not build features that belong to a later phase. When a phase gate passes, the maintainer updates this line.
 

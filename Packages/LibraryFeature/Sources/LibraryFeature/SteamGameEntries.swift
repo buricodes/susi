@@ -14,7 +14,8 @@ enum SteamGameEntries {
         }
         for game in games {
             if let index = result.firstIndex(where: { $0.steamAppID == game.appID }) {
-                result[index] = validated(entry(for: game, replacing: result[index])) ?? result[index]
+                result[index] =
+                    validated(entry(for: game, replacing: result[index], catalogue: catalogue)) ?? result[index]
             } else if let entry = validated(newEntry(for: game, avoiding: Set(result.map(\.id)), catalogue: catalogue))
             {
                 result.append(entry)
@@ -37,11 +38,14 @@ enum SteamGameEntries {
         return entry
     }
 
-    private static func entry(for game: SteamGame, replacing existing: LibraryEntry) -> LibraryEntry {
+    private static func entry(for game: SteamGame, replacing existing: LibraryEntry, catalogue: ProfileCatalogue)
+        -> LibraryEntry
+    {
         var entry = LibraryEntry(
             id: existing.id, displayName: game.name, gameFolder: game.installFolder,
             executableName: game.programRelativePath, arguments: existing.arguments, steamAppID: game.appID)
-        entry.catalogueProfileID = existing.catalogueProfileID
+        entry.catalogueProfileID =
+            existing.catalogueProfileID ?? catalogue.profile(matchingSteamAppID: game.appID)?.profileID
         return entry
     }
 

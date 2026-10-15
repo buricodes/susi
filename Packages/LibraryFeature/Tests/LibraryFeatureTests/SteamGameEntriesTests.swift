@@ -63,7 +63,22 @@ struct SteamGameEntriesTests {
         #expect(entries.map(\.id) == [GameID("own-game"), GameID("own-game-2")])
     }
 
+    @Test func linksAnAlreadyFoundGameToANewCatalogueProfile() throws {
+        let found = Self.merged([], with: [Self.game(50, "Catalogue Game")])
+        let entries = Self.merged(
+            found, with: [Self.game(50, "Catalogue Game")], catalogue: ProfileCatalogue(profiles: [try Self.profile()]))
+        #expect(entries.first?.catalogueProfileID == ProfileID("catalogue-game"))
+        #expect(entries.first?.arguments == [])
+    }
+
     @Test func usesTheCatalogueProfileForTheSameSteamApp() throws {
+        let entries = Self.merged(
+            [], with: [Self.game(50, "Catalogue Game")], catalogue: ProfileCatalogue(profiles: [try Self.profile()]))
+        #expect(entries.first?.catalogueProfileID == ProfileID("catalogue-game"))
+        #expect(entries.first?.arguments == ["-dx11"])
+    }
+
+    private static func profile() throws -> ValidatedProfile {
         let profile: [String: Any] = [
             "schemaVersion": 1, "profileId": "catalogue-game", "profileVersion": 1, "displayName": "Catalogue Game",
             "identifiers": ["steamAppId": 50],
@@ -71,11 +86,7 @@ struct SteamGameEntriesTests {
             "runtime": ["runtimeId": "wine"], "graphics": ["backend": "dxmt"],
             "launch": ["arguments": ["-dx11"]], "compatibility": ["status": "untested"],
         ]
-        let validated = try ProfileValidator(supportedRuntimes: [RuntimeID("wine")])
+        return try ProfileValidator(supportedRuntimes: [RuntimeID("wine")])
             .validate(JSONSerialization.data(withJSONObject: profile))
-        let entries = Self.merged(
-            [], with: [Self.game(50, "Catalogue Game")], catalogue: ProfileCatalogue(profiles: [validated]))
-        #expect(entries.first?.catalogueProfileID == ProfileID("catalogue-game"))
-        #expect(entries.first?.arguments == ["-dx11"])
     }
 }
