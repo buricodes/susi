@@ -14,6 +14,7 @@
 | 0010 | No App Sandbox | Accepted |
 | 0011 | The Steam client is a library entry with its own prefix | Accepted |
 | 0012 | Steam games are found in Steam's manifests and started by Steam | Accepted, to be reviewed |
+| 0013 | Vulkan through MoltenVK in our Wine build | Accepted |
 
 ## Backlog (to be decided in Phase 0)
 

@@ -12,6 +12,8 @@ readonly nettle_url="https://ftp.gnu.org/gnu/nettle/nettle-3.10.2.tar.gz"
 readonly nettle_sha256="fe9ff51cb1f2abb5e65a6b8c10a92da0ab5ab6eaf26e7fc2b675c45f1fb519b5"
 readonly gnutls_url="https://www.gnupg.org/ftp/gcrypt/gnutls/v3.8/gnutls-3.8.13.tar.xz"
 readonly gnutls_sha256="ffed8ec1bf09c2426d4f14aae377de4753b53e537d685e604e99a8b16ca9c97e"
+readonly moltenvk_url="https://github.com/KhronosGroup/MoltenVK/releases/download/v1.4.2/MoltenVK-macos.tar"
+readonly moltenvk_sha256="f95765a6229cb7b915990a2890ce12ebe36a730b021545d3d52ae69ce4c4024e"
 readonly deployment_target="14.0"
 
 spike_dir="$(cd "$(dirname "$0")" && pwd)"
@@ -76,6 +78,16 @@ make_relocatable() {
   done
 }
 
+add_moltenvk() {
+  local unpacked="$work_dir/moltenvk"
+  /bin/rm -rf "$unpacked"
+  /bin/mkdir -p "$unpacked"
+  /usr/bin/tar -xf "$1" -C "$unpacked"
+  /usr/bin/lipo "$unpacked/MoltenVK/MoltenVK/dynamic/dylib/macOS/libMoltenVK.dylib" -thin x86_64 \
+    -output "$deps_dir/lib/libMoltenVK.dylib"
+  /bin/cp "$unpacked/MoltenVK/LICENSE" "$deps_dir/MoltenVK-LICENSE"
+}
+
 build_dependencies() {
   /bin/rm -rf "$deps_dir"
   build_library "$1" --without-zlib --without-bzip2 --without-png --without-harfbuzz --without-brotli
@@ -84,6 +96,7 @@ build_dependencies() {
   build_library "$4" --with-included-unistring --with-included-libtasn1 --without-p11-kit --without-idn \
     --without-zstd --without-brotli --without-tpm --without-tpm2 --disable-doc --disable-tests --disable-tools \
     --disable-cxx --disable-guile --disable-nls
+  add_moltenvk "$5"
   make_relocatable
 }
 
@@ -106,7 +119,7 @@ build_wine() {
       --without-gssapi --without-gstreamer --without-inotify \
       --without-krb5 --without-netapi --without-opencl --without-oss --without-pcap \
       --without-pcsclite --without-pulse --without-sane --without-sdl --without-udev \
-      --without-usb --without-v4l2 --without-vulkan --without-wayland --without-x \
+      --without-usb --without-v4l2 --with-vulkan --without-wayland --without-x \
       BISON="$bison" \
       CC="clang -arch x86_64" \
       CROSSCFLAGS="-O2" \
@@ -114,18 +127,20 @@ build_wine() {
       FREETYPE_LIBS="-L$deps_dir/lib -lfreetype" \
       GNUTLS_CFLAGS="-I$deps_dir/include" \
       GNUTLS_LIBS="-L$deps_dir/lib -lgnutls" \
-      LDFLAGS="-Wl,-rpath,@loader_path/../../"
+      LDFLAGS="-L$deps_dir/lib -Wl,-rpath,@loader_path/../../"
     run_intel make -j "$jobs"
     run_intel make install-lib
   )
   /bin/cp -a "$deps_dir"/lib/*.dylib "$install_dir/lib/"
+  /bin/cp "$deps_dir/MoltenVK-LICENSE" "$install_dir/lib/"
 }
 
 build_dependencies \
   "$(download_verified "$freetype_url" 256 "$freetype_sha256" "$work_dir")" \
   "$(download_verified "$gmp_url" 256 "$gmp_sha256" "$work_dir")" \
   "$(download_verified "$nettle_url" 256 "$nettle_sha256" "$work_dir")" \
-  "$(download_verified "$gnutls_url" 256 "$gnutls_sha256" "$work_dir")"
+  "$(download_verified "$gnutls_url" 256 "$gnutls_sha256" "$work_dir")" \
+  "$(download_verified "$moltenvk_url" 256 "$moltenvk_sha256" "$work_dir")"
 build_wine "$(download_verified "$wine_url" 512 "$wine_sha512" "$work_dir")"
 
 echo

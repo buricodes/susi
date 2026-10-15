@@ -42,6 +42,12 @@ Why in Wine and not elsewhere: Steam ignores `-cef-in-process-gpu` on its own co
 
 Not suitable for upstream as it is, because it names one program; the real fix is cross process drawing in Wine's Mac driver. Kept as small as possible and logged until then (ADR 0005 patch rules).
 
+## Vulkan through MoltenVK
+
+Vulkan is the graphics interface Red Dead Redemption 2 and other recent games use, and the base for later translation layers. macOS has no Vulkan; [MoltenVK](https://github.com/KhronosGroup/MoltenVK) implements it on Metal (ADR 0013, approved by the maintainer on 2026-10-15).
+
+`build-wine.sh` downloads the official MoltenVK 1.4.2 macOS release (SHA 256 pinned), keeps only the Intel (`x86_64`) part of `libMoltenVK.dylib` with `lipo` (Wine runs as an Intel program under Rosetta 2), puts it beside the other libraries, and configures Wine `--with-vulkan`. Wine's configure finds no `libvulkan` on macOS and falls back to `libMoltenVK`, records its name (`@rpath/libMoltenVK.dylib`) and loads it at run time from the install's `lib` folder like FreeType. MoltenVK's licence is copied there as `MoltenVK-LICENSE`.
+
 ## Scripts
 
 Shared helpers live in `Spikes/lib/common.sh`.

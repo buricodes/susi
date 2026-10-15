@@ -19,6 +19,12 @@ if ! command -v "$compiler" >/dev/null; then
   exit 1
 fi
 
+vulkan_headers="$(brew --prefix vulkan-headers 2>/dev/null)/include"
+if [ ! -f "$vulkan_headers/vulkan/vulkan.h" ]; then
+  echo "Vulkan headers not found. Install them with: brew install vulkan-headers" >&2
+  exit 1
+fi
+
 /bin/mkdir -p "$build_dir"
 
 compile() {
@@ -43,6 +49,9 @@ compile window-modes -mconsole \
 compile d3d11-triangle -mwindows \
   "$programs_dir/d3d11-triangle/main.c" "$common_dir/fixture.c" \
   -ld3d11 -ld3dcompiler -ldxguid
+compile vulkan-clear -mconsole \
+  "$programs_dir/vulkan-clear/main.c" "$common_dir/fixture.c" \
+  -isystem "$vulkan_headers"
 
 echo
 echo "Toolchain: $("$compiler" --version | /usr/bin/head -n 1)"

@@ -48,17 +48,17 @@ The app runs at this point, but it needs a Wine runtime before it can launch any
 The test programs in `TestFixtures/WindowsPrograms/` are cross compiled with MinGW w64.
 
 ```bash
-brew install mingw-w64
+brew install mingw-w64 vulkan-headers
 make fixtures
 ```
 
-This writes `console-hello.exe`, `gui-window.exe`, `d3d11-triangle.exe` and `fixture-installer.exe` to `TestFixtures/WindowsPrograms/build/` and prints their SHA 256 hashes. Builds are reproducible: the same source and toolchain give the same hashes.
+This writes every test program (`console-hello.exe`, `d3d11-triangle.exe`, `vulkan-clear.exe` and the others listed in `TestFixtures/README.md`) to `TestFixtures/WindowsPrograms/build/` and prints their SHA 256 hashes. Builds are reproducible: the same source and toolchain give the same hashes.
 
 ---
 
 ## 4. Build the Wine runtime
 
-The app uses our own build of Wine 11.0 with one small patch, plus DXMT for Direct3D 11 (ADR 0005, ADR 0008). The scripts live in `Spikes/wine-build/` and are explained in its README.
+The app uses our own build of Wine 11.0 with three small patches, MoltenVK for Vulkan and DXMT for Direct3D 11 (ADR 0005, ADR 0008, ADR 0013). The scripts live in `Spikes/wine-build/` and are explained in its README.
 
 ```bash
 brew install bison mingw-w64
@@ -66,7 +66,7 @@ Spikes/wine-build/build-wine.sh ~/Wine/build ~/Wine/wine-11.0-dxmt-exports
 Spikes/wine-build/install-dxmt.sh ~/Wine/wine-11.0-dxmt-exports ~/Wine/build
 ```
 
-* The first command downloads the pinned Wine and FreeType sources, checks their checksums, and builds them. It took 8 minutes on an M5.
+* The first command downloads the pinned sources of Wine and the libraries it needs, plus MoltenVK, checks their checksums, and builds them. It took about 15 minutes on an M5.
 * The second downloads DXMT v0.80, checks its checksum and copies it into the build.
 * Downloads are kept in `~/Wine/build`, so rebuilding does not download again.
 

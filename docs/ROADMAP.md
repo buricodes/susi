@@ -113,6 +113,17 @@ Honest limits: one title only; saving and loading, full screen and app switching
 
 ---
 
+## Graphics track: big games (maintainer priority from 2026-10-15)
+
+The maintainer chose to make recent, demanding games run before the public steps of Phase 4, so Susi can show them. The goal is that any game runs when the technology allows it; profiles only record what was tested.
+
+* [x] G1 Vulkan through MoltenVK in our Wine build (ADR 0013). Done 2026-10-15: `vulkan-clear` test program passes on the Apple M5; all other fixtures and the real launch, install and Steam tests pass on `~/Wine/wine-11.0-vulkan`.
+* [ ] G2 A free Vulkan game tested end to end.
+* [ ] G3 Direct3D 12 through the user's own D3DMetal (Apple Game Porting Toolkit, installed by the user, never shipped; ADR 0003). Needs a design and the maintainer's approval.
+* [ ] G4 Rockstar Games Launcher, then GTA V (Legacy, Direct3D 11) and Red Dead Redemption 2 (Vulkan), once the maintainer owns them.
+
+---
+
 ## Phase 4: Alpha and community testing (target months 4 to 5)
 
 * [ ] P4.1 Diagnostics export polish and recovery tools.

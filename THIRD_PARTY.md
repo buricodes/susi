@@ -10,6 +10,7 @@ Every third party component that the project depends on, builds, downloads or in
 | GnuTLS (spike only) | 3.8.13, with its included libtasn1 and libunistring | LGPL 2.1 or later (GnuTLS, libtasn1); LGPL 3.0 or later or GPL 2.0 or later (libunistring) (pending review) | Built from source for the Wine build so Windows encryption works; inside our Wine build, not shipped yet | pending review | yes, if ever shipped | https://www.gnutls.org/ | P2 |
 | Nettle (spike only) | 3.10.2 | LGPL 3.0 or later or GPL 2.0 or later (pending review) | Built from source as a GnuTLS dependency | pending review | yes, if ever shipped | https://www.lysator.liu.se/~nisse/nettle/ | P2 |
 | GMP (spike only) | 6.3.0 | LGPL 3.0 or later or GPL 2.0 or later (pending review) | Built from source as a Nettle dependency | pending review | yes, if ever shipped | https://gmplib.org/ | P2 |
+| MoltenVK (spike only) | 1.4.2 (`MoltenVK-macos.tar`, SHA 256 `f95765a6…`, pinned in `build-wine.sh`) | Apache 2.0 (checked: `LICENSE` in the release archive) | Official release downloaded by the Wine build; its Intel part is placed beside Wine's libraries so Wine's Vulkan runs on Metal; licence copied as `lib/MoltenVK-LICENSE`; not shipped yet. Approved by the maintainer on 2026-10-15 (ADR 0013) | yes (Apache 2.0) | yes | https://github.com/KhronosGroup/MoltenVK | Vulkan |
 | DXMT (spike only) | v0.80 | MIT (checked: `LICENSE` at tag v0.80). Later releases are LGPL 2.1 or later | Downloaded release copied into test Wine builds, not shipped | pending review | yes, if ever shipped | https://github.com/3Shain/dxmt | P0.4 |
 
 ## Downloaded at the user's request (never stored in the repository or shipped)
@@ -25,7 +26,6 @@ Licences checked against each project's own licence file on 2026-10-12 (engineer
 
 | Component | Licence (as checked) | Source checked | Can an open source app ship it? |
 |---|---|---|---|
-| MoltenVK | Apache 2.0 | `LICENSE` in KhronosGroup/MoltenVK | Yes, with notice |
 | vkd3d | LGPL 2.1 or later | `COPYING` in wine/vkd3d (WineHQ GitLab) | Yes, with source obligations |
 | vkd3d-proton | LGPL 2.1 | `LICENSE` in HansKristian-Work/vkd3d-proton | Yes, with source obligations; not viable on MoltenVK today |
 | DXVK macOS | zlib/libpng | `LICENSE` in Gcenx/DXVK-macOS | Yes, with notice |
@@ -46,4 +46,5 @@ Licences checked against each project's own licence file on 2026-10-12 (engineer
 | swift-format (bundled with Xcode) | 6.3.0 | Apache 2.0 | Formatting checks in `make lint` and CI |
 | innoextract (via Homebrew `innoextract`) | 1.9 | zlib (as reported by Homebrew; pending review against https://constexpr.org/innoextract/) | Called by the app, when installed, to unpack Inno Setup installers instead of running them (Wine crashes on some, see `docs/GAME_TESTS.md`). Not bundled yet; bundling would need a notice |
 | GNU Bison (via Homebrew `bison`) | 3.8.2 | GPL 3.0 or later, with an exception for generated parsers (pending review) | Generates Wine's parsers during the Wine build spike |
+| Vulkan headers (via Homebrew `vulkan-headers`) | 1.4.363.0 | Apache 2.0 (as reported by Homebrew) | Header files for compiling the `vulkan-clear` test program; nothing from them is shipped |
 | MinGW w64 (via Homebrew `mingw-w64`) | 14.0.0 (Homebrew 14.0.0_3, GCC 16.2.0) | Mixed: ZPL 2.1, GPL 2.0 or later, GPL 3.0 or later, LGPL, GCC Runtime Library Exception 3.1 (as reported by Homebrew; pending review against https://www.mingw-w64.org/) | Cross compiles the Windows test programs in `TestFixtures/WindowsPrograms/`. Parts of its runtime and libgcc are linked into those test programs, which are not shipped |

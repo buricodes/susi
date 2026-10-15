@@ -92,7 +92,7 @@ Keep this section accurate whenever the `Makefile` changes.
 | `make test` | Runs every package's tests |
 | `make lint` | `swift format lint --strict` and `swiftlint lint --strict`; any warning fails |
 | `make format` | Rewrites Swift files with swift-format |
-| `make fixtures` | Builds the Windows test programs (needs MinGW w64) |
+| `make fixtures` | Builds the Windows test programs (needs MinGW w64 and Vulkan headers) |
 | `make spike-wine WINE=<path> LABEL=<label>` | Runs the fixtures in a Wine build (`Spikes/runtime-evaluation/`) |
 | `make app` | Builds `build/Susi.app` (ADR 0009) |
 | `make run` | Builds and opens the app |
