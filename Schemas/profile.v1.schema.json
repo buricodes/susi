@@ -144,7 +144,7 @@
     "dependencies": {
       "type": "array",
       "items": {
-        "enum": ["vcrun2022"]
+        "enum": ["vcrun2022", "winemono"]
       }
     },
     "launch": {

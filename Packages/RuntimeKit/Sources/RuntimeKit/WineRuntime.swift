@@ -4,7 +4,9 @@ import Foundation
 public struct WineRuntime: CompatibilityRuntime {
     static let versionTimeout = Duration.seconds(30)
     static let prefixTimeout = Duration.seconds(300)
-    static let disabledAddOns = "mscoree,mshtml="
+    static let dotNetAddOn = "mscoree"
+    static let browserAddOn = "mshtml"
+    static let disabledAddOns = "\(dotNetAddOn),\(browserAddOn)="
     static let updateTimestampFile = ".update-timestamp"
     static let disabledUpdatesMarker = "disable"
     static let componentListFile = ".susi-components"
@@ -42,7 +44,8 @@ public struct WineRuntime: CompatibilityRuntime {
 
     public func makeCommand(running program: WindowsProgram, prefix: URL) -> ProcessCommand {
         var environment = program.environment
-        environment["WINEDLLOVERRIDES"] = Self.dllOverrides(adding: program.environment["WINEDLLOVERRIDES"])
+        environment["WINEDLLOVERRIDES"] = Self.dllOverrides(
+            disabling: disabledAddOns(in: prefix), adding: program.environment["WINEDLLOVERRIDES"])
         environment["WINEPREFIX"] = prefix.path
         return ProcessCommand(
             executable: wine, arguments: [program.executable.path] + program.arguments, environment: environment,
@@ -74,8 +77,13 @@ public struct WineRuntime: CompatibilityRuntime {
         return seconds != String(Int(modified.timeIntervalSince1970))
     }
 
-    static func dllOverrides(adding programOverrides: String?) -> String {
-        [disabledAddOns, programOverrides].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ";")
+    static func dllOverrides(disabling addOns: String, adding programOverrides: String?) -> String {
+        [addOns, programOverrides].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ";")
+    }
+
+    func disabledAddOns(in prefix: URL) -> String {
+        let hasDotNet = installedComponents(in: prefix).contains { WindowsComponent.named($0).providesDotNet }
+        return hasDotNet ? "\(Self.browserAddOn)=" : Self.disabledAddOns
     }
 
     public var configurationFileNames: [String] {
@@ -121,8 +129,8 @@ public struct WineRuntime: CompatibilityRuntime {
             for (installer, file) in zip(component.installers, installers) {
                 let result = try await runner.run(
                     ProcessCommand(
-                        executable: wine, arguments: [file.path] + installer.arguments, environment: environment(prefix)
-                    ),
+                        executable: wine, arguments: Self.installArguments(for: installer, file: file),
+                        environment: environment(prefix)),
                     timeout: Self.componentTimeout)
                 guard installer.successExitCodes.contains(result.exitCode) else {
                     throw RuntimeError.failed(
@@ -141,6 +149,19 @@ public struct WineRuntime: CompatibilityRuntime {
         } catch {
             throw RuntimeError.componentInstallFailed(component: component.id, reason: "\(error)")
         }
+    }
+
+    static func installArguments(for installer: WindowsComponent.Installer, file: URL) -> [String] {
+        switch installer.kind {
+        case .program:
+            [file.path] + installer.arguments
+        case .windowsInstallerPackage:
+            ["msiexec", "/i", hostDrivePath(of: file)] + installer.arguments
+        }
+    }
+
+    static func hostDrivePath(of file: URL) -> String {
+        "Z:" + file.standardizedFileURL.path.replacingOccurrences(of: "/", with: "\\")
     }
 
     static func nativeOverrides(for component: WindowsComponent) -> [String] {

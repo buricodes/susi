@@ -14,7 +14,7 @@ public struct VerifiedDownloader: ComponentSource {
         fetch: @escaping @Sendable (URL) async throws -> (URL, URLResponse) = HTTPSDownload.sessionDownload
     ) {
         self.cacheFolder = cacheFolder
-        self.https = HTTPSDownload(allowedHosts: [WindowsComponent.allowedHost], fetch: fetch)
+        self.https = HTTPSDownload(allowedHosts: WindowsComponent.allowedHosts, fetch: fetch)
     }
 
     public func file(for installer: WindowsComponent.Installer) async throws -> URL {

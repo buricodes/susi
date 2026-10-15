@@ -56,10 +56,27 @@ struct WindowsComponentTests {
         #expect(runtime.installedComponents(in: prefix).isEmpty)
     }
 
-    @Test func pinsEveryInstallerToMicrosoftOverHTTPS() throws {
+    @Test func installsWineMonoWithWindowsInstallerAndKeepsDotNetOn() async throws {
+        let (runtime, runner) = runtime(installerExitCode: 0)
+        let package = URL(filePath: "/Downloads/wine-mono-10.4.1-x86.msi")
+        #expect(runtime.disabledAddOns(in: prefix) == "mscoree,mshtml=")
+        try await runtime.installComponent(WindowsComponent.named(.wineMono), installers: [package], in: prefix)
+        #expect(
+            runner.commands.first?.arguments == ["msiexec", "/i", #"Z:\Downloads\wine-mono-10.4.1-x86.msi"#, "/qn"])
+        #expect(runtime.installedComponents(in: prefix) == [.wineMono])
+        #expect(runtime.disabledAddOns(in: prefix) == "mshtml=")
+        let command = runtime.makeCommand(
+            running: WindowsProgram(executable: URL(filePath: "/Game.exe")), prefix: prefix)
+        #expect(command.environment["WINEDLLOVERRIDES"] == "mshtml=")
+    }
+
+    @Test func pinsEveryInstallerToItsPublisherOverHTTPS() throws {
+        let publishers: [WindowsComponentID: String] = [
+            .vcrun2022: WindowsComponent.microsoftHost, .wineMono: WindowsComponent.wineHQHost,
+        ]
         for component in WindowsComponentID.allCases.map(WindowsComponent.named) {
             for installer in component.installers {
-                #expect(URL(string: installer.address)?.host() == WindowsComponent.allowedHost)
+                #expect(URL(string: installer.address)?.host() == publishers[component.id])
                 #expect(installer.address.hasPrefix("https://"))
                 #expect(installer.sha256.wholeMatch(of: #/[0-9a-f]{64}/#) != nil)
             }
@@ -69,7 +86,7 @@ struct WindowsComponentTests {
 
 struct VerifiedDownloaderTests {
     private static let content = Data("installer".utf8)
-    private static let address = "https://\(WindowsComponent.allowedHost)/download/pr/x/setup.exe"
+    private static let address = "https://\(WindowsComponent.microsoftHost)/download/pr/x/setup.exe"
     private let root: URL
 
     init() throws {
@@ -82,7 +99,7 @@ struct VerifiedDownloaderTests {
         try Self.content.write(to: staged)
         return WindowsComponent.Installer(
             address: address, sha256: try sha256 ?? FileFingerprint.sha256(of: staged), arguments: [],
-            successExitCodes: [0])
+            successExitCodes: [0], kind: .program)
     }
 
     private func downloader(status: Int = 200) -> VerifiedDownloader {
@@ -119,7 +136,9 @@ struct VerifiedDownloaderTests {
         #expect(cached.isEmpty)
     }
 
-    @Test(arguments: ["http://\(WindowsComponent.allowedHost)/setup.exe", "https://example.com/setup.exe", "not a url"])
+    @Test(arguments: [
+        "http://\(WindowsComponent.microsoftHost)/setup.exe", "https://example.com/setup.exe", "not a url",
+    ])
     func refusesAddressesOutsideTheAllowedSite(address: String) async throws {
         let installer = try installer(address: address)
         await #expect(throws: RuntimeError.self) { try await downloader().file(for: installer) }

@@ -3,24 +3,34 @@ import Foundation
 
 public struct WindowsComponent: Sendable, Equatable {
     public struct Installer: Sendable, Equatable {
+        public enum Kind: Sendable, Equatable {
+            case program
+            case windowsInstallerPackage
+        }
+
         public let address: String
         public let sha256: String
         public let arguments: [String]
         public let successExitCodes: Set<Int32>
+        public let kind: Kind
     }
 
     public let id: WindowsComponentID
     public let installers: [Installer]
     public let nativeLibraries: [String]
+    public let providesDotNet: Bool
 
     public static func named(_ id: WindowsComponentID) -> WindowsComponent {
         switch id {
         case .vcrun2022: visualCPlusPlus2022
+        case .wineMono: wineMono
         }
     }
 
-    static let allowedHost = "download.visualstudio.microsoft.com"
-    private static let microsoftDownloads = "https://\(allowedHost)/download/pr/"
+    static let microsoftHost = "download.visualstudio.microsoft.com"
+    static let wineHQHost = "dl.winehq.org"
+    static let allowedHosts: Set<String> = [microsoftHost, wineHQHost]
+    private static let microsoftDownloads = "https://\(microsoftHost)/download/pr/"
     private static let quietInstall = ["/install", "/quiet", "/norestart"]
     private static let installerSuccessCodes: Set<Int32> = [0, 1638, 3010]
 
@@ -39,11 +49,22 @@ public struct WindowsComponent: Sendable, Equatable {
         nativeLibraries: [
             "concrt140", "msvcp140", "msvcp140_1", "msvcp140_2", "msvcp140_atomic_wait", "msvcp140_codecvt_ids",
             "vcamp140", "vccorlib140", "vcomp140", "vcruntime140", "vcruntime140_1",
-        ])
+        ],
+        providesDotNet: false)
+
+    private static let wineMono = WindowsComponent(
+        id: .wineMono,
+        installers: [
+            Installer(
+                address: "https://\(wineHQHost)/wine/wine-mono/10.4.1/wine-mono-10.4.1-x86.msi",
+                sha256: "071f4b2887e1c97a11d791ff3d65be9429eed6dec4c2708888bfd546ba358e23", arguments: ["/qn"],
+                successExitCodes: [0], kind: .windowsInstallerPackage)
+        ],
+        nativeLibraries: [], providesDotNet: true)
 
     private static func microsoftInstaller(path: String, sha256: String) -> Installer {
         Installer(
             address: microsoftDownloads + path, sha256: sha256, arguments: quietInstall,
-            successExitCodes: installerSuccessCodes)
+            successExitCodes: installerSuccessCodes, kind: .program)
     }
 }

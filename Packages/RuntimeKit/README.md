@@ -35,7 +35,7 @@ Finds Wine installations, checks they work and builds the commands that run Wind
 
 ## Commands
 
-* **Launching:** `makeCommand(running:prefix:)` returns `wine <executable> <arguments…>` with `WINEPREFIX` set. `WINEPREFIX` always wins over the program's own environment, so nothing can point a game at another game's prefix. `WINEDLLOVERRIDES` always starts with `mscoree,mshtml=`, followed by the program's own overrides, so Wine never prompts to install its optional .NET (Mono) or browser (Gecko) add ons.
+* **Launching:** `makeCommand(running:prefix:)` returns `wine <executable> <arguments…>` with `WINEPREFIX` set. `WINEPREFIX` always wins over the program's own environment, so nothing can point a game at another game's prefix. `WINEDLLOVERRIDES` always starts with `mscoree,mshtml=` (or only `mshtml=` once the prefix has Wine Mono), followed by the program's own overrides, so Wine never prompts to install its optional .NET (Mono) or browser (Gecko) add ons.
 * **Updates:** `prefixNeedsUpdate(_:)` repeats Wine's own check from `programs/wineboot/wineboot.c`: the prefix's `.update-timestamp` must hold the modification time, in seconds, of the runtime's `share/wine/wine.inf`. A missing file or a different time means Wine would update the prefix at the next start, which happens after switching Wine builds; `disable` turns updates off. `updatePrefix(at:)` runs `wineboot --update` then `wineserver -w`, with the add ons disabled.
 * **Stopping:** `terminateProcesses(in:)` runs `wineserver -k` for that prefix, ending every Wine process in it, including stuck ones and anything the game started.
 * **Settings files:** `configurationFileNames` lists the files in a prefix that hold its settings, for backups (PrefixKit): `system.reg`, `user.reg`, `userdef.reg`, `.update-timestamp` and `.susi-graphics-programs`.
@@ -67,9 +67,12 @@ Per program settings are how one game can use two backends: Superposition's laun
 
 ## Windows components
 
-The only component so far is `vcrun2022`, Microsoft's Visual C++ Redistributable 2015 to 2022 in both x64 and x86 (approved by the maintainer on 2026-10-14; `THIRD_PARTY.md`).
+Two components so far (`THIRD_PARTY.md`):
 
-* **Download:** only HTTPS addresses on `download.visualstudio.microsoft.com` are accepted. The pinned addresses are the fixed files behind Microsoft's `aka.ms/vs/17/release/vc_redist.*.exe` links (those short links always point to the newest file, which would break the hash). The file is checked against the pinned SHA 256; a wrong file is deleted and reported, with a suggestion to update Susi. A cached file with the right hash is reused, so the download happens once.
+* `vcrun2022`, Microsoft's Visual C++ Redistributable 2015 to 2022 in both x64 and x86 (approved by the maintainer on 2026-10-14).
+* `winemono`, Wine Mono 10.4.1, the open source .NET Framework replacement that Wine 11.0 expects (`MONO_VERSION` in Wine's source), from `dl.winehq.org` (approved on 2026-10-15). It is a Windows Installer package, installed with `wine msiexec /i Z:\… /qn`. Once it is in a prefix, that prefix's launches stop disabling `mscoree`, so .NET games can start (the Wukong benchmark needs it); prefixes without it keep `mscoree,mshtml=` so Wine never asks to install Mono.
+
+* **Download:** only HTTPS addresses on `download.visualstudio.microsoft.com` and `dl.winehq.org` are accepted. The pinned addresses are the fixed files behind Microsoft's `aka.ms/vs/17/release/vc_redist.*.exe` links (those short links always point to the newest file, which would break the hash). The file is checked against the pinned SHA 256; a wrong file is deleted and reported, with a suggestion to update Susi. A cached file with the right hash is reused, so the download happens once.
 * **Install:** `installComponent` runs each installer with `/install /quiet /norestart` in the game's prefix (10 minute limit). Exit codes 0, 1638 (a newer version is already there) and 3010 (restart needed, which Wine does not need) count as success. Then `wineserver -w`.
 * **Make Wine use it:** Wine keeps loading its own `msvcp140.dll` even after Microsoft's is installed (checked with `WINEDEBUG=+loaddll`). Like winetricks, `installComponent` imports `susi-components.reg`, which sets the component's DLLs (`msvcp140`, `vcruntime140`, `concrt140` and the rest) to `native,builtin` in `HKCU\Software\Wine\DllOverrides`. The per launch graphics settings only touch the Direct3D DLLs, so the two never overwrite each other.
 * **Remember it:** installed component IDs are listed in the prefix's `.susi-components`, which is part of `configurationFileNames`, so a backup and restore keeps the list and the registry in step.
@@ -86,7 +89,7 @@ RUNTIMEKIT_WINE="$HOME/Wine/wine-11.0-dxmt-exports" swift test --package-path Pa
 
 On 2026-10-12 it passed for our own Wine build and the WineHQ 11.0 build.
 
-`RealComponentTests` downloads the Visual C++ Redistributable from Microsoft, installs it into a new prefix and checks that Wine then loads Microsoft's `msvcp140.dll` (`native`). It needs the network, so it also needs `RUNTIMEKIT_DOWNLOADS=1`; it passed on 2026-10-14 in about 50 seconds:
+`RealComponentTests` downloads the Visual C++ Redistributable from Microsoft, installs it into a new prefix and checks that Wine then loads Microsoft's `msvcp140.dll` (`native`); it also downloads Wine Mono from WineHQ and installs it (`C:\windows\mono\mono-2.0` exists afterwards). It needs the network, so it also needs `RUNTIMEKIT_DOWNLOADS=1`; the Visual C++ test passed on 2026-10-14 in about 50 seconds, the Wine Mono test on 2026-10-15 in about 64 seconds:
 
 ```bash
 RUNTIMEKIT_WINE="$HOME/Wine/wine-11.0-dxmt-exports" RUNTIMEKIT_DOWNLOADS=1 swift test --package-path Packages/RuntimeKit --filter RealComponentTests
