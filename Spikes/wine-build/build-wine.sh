@@ -12,6 +12,9 @@ readonly nettle_url="https://ftp.gnu.org/gnu/nettle/nettle-3.10.2.tar.gz"
 readonly nettle_sha256="fe9ff51cb1f2abb5e65a6b8c10a92da0ab5ab6eaf26e7fc2b675c45f1fb519b5"
 readonly gnutls_url="https://www.gnupg.org/ftp/gcrypt/gnutls/v3.8/gnutls-3.8.13.tar.xz"
 readonly gnutls_sha256="ffed8ec1bf09c2426d4f14aae377de4753b53e537d685e604e99a8b16ca9c97e"
+readonly crossover_url="https://media.codeweavers.com/pub/crossover/source/crossover-sources-26.3.0.tar.gz"
+readonly crossover_sha256="ac99c8ca4b3848f3e81784135f023df266b61c2345726ea55a50b3e030dd6872"
+readonly crossover_has_patches=(0001 0002)
 readonly moltenvk_url="https://github.com/KhronosGroup/MoltenVK/releases/download/v1.4.2/MoltenVK-macos.tar"
 readonly moltenvk_sha256="f95765a6229cb7b915990a2890ce12ebe36a730b021545d3d52ae69ce4c4024e"
 readonly deployment_target="14.0"
@@ -19,7 +22,9 @@ readonly deployment_target="14.0"
 spike_dir="$(cd "$(dirname "$0")" && pwd)"
 source "$spike_dir/../lib/common.sh"
 
-[ "$#" -eq 2 ] || fail "Usage: $0 <work directory> <install directory>"
+[ "$#" -eq 2 ] || [ "$#" -eq 3 ] || fail "Usage: $0 <work directory> <install directory> [winehq|crossover]"
+source_kind="${3:-winehq}"
+[ "$source_kind" = "winehq" ] || [ "$source_kind" = "crossover" ] || fail "Source must be winehq or crossover"
 [ "$(/usr/bin/uname -m)" = "arm64" ] || fail "This script targets Apple Silicon Macs."
 /usr/bin/arch -x86_64 /usr/bin/true 2>/dev/null || fail "Rosetta 2 is required: softwareupdate --install-rosetta"
 command -v x86_64-w64-mingw32-gcc >/dev/null || fail "MinGW w64 is required: brew install mingw-w64"
@@ -100,11 +105,30 @@ build_dependencies() {
   make_relocatable
 }
 
+wine_source() {
+  if [ "$source_kind" = "winehq" ]; then
+    fresh_source "$1"
+    return
+  fi
+  local unpacked="$work_dir/crossover-wine"
+  /bin/rm -rf "$unpacked"
+  /bin/mkdir -p "$unpacked"
+  /usr/bin/tar -xzf "$1" -C "$unpacked" sources/wine
+  echo "$unpacked/sources/wine"
+}
+
+needs_patch() {
+  local number
+  number="$(/usr/bin/basename "$1" | /usr/bin/cut -c1-4)"
+  [ "$source_kind" = "winehq" ] || [[ ! " ${crossover_has_patches[*]} " == *" $number "* ]]
+}
+
 build_wine() {
   local source_dir
-  source_dir="$(fresh_source "$1")"
+  source_dir="$(wine_source "$1")"
   local patch
   for patch in "$spike_dir"/patches/*.patch; do
+    needs_patch "$patch" || continue
     /usr/bin/patch -d "$source_dir" -p1 --forward --quiet <"$patch"
   done
   /bin/ln -s "$deps_dir"/lib/*.dylib "$source_dir/"
@@ -141,7 +165,11 @@ build_dependencies \
   "$(download_verified "$nettle_url" 256 "$nettle_sha256" "$work_dir")" \
   "$(download_verified "$gnutls_url" 256 "$gnutls_sha256" "$work_dir")" \
   "$(download_verified "$moltenvk_url" 256 "$moltenvk_sha256" "$work_dir")"
-build_wine "$(download_verified "$wine_url" 512 "$wine_sha512" "$work_dir")"
+if [ "$source_kind" = "winehq" ]; then
+  build_wine "$(download_verified "$wine_url" 512 "$wine_sha512" "$work_dir")"
+else
+  build_wine "$(download_verified "$crossover_url" 256 "$crossover_sha256" "$work_dir")"
+fi
 
 echo
 echo "Built $("$install_dir/bin/wine" --version) in $install_dir"
