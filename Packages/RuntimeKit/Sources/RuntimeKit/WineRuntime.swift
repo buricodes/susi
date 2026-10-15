@@ -15,6 +15,7 @@ public struct WineRuntime: CompatibilityRuntime {
     static let crossOverMarker = "share/susi/crossover"
     static let openGLRenderer = "renderer=gl"
     static let libraryPathFirst = "WINEDLLPATH_PREPEND"
+    static let crossOverSettings = ["WINEMSYNC": "1"]
 
     public static let runtimeID = RuntimeID("wine")
 
@@ -64,6 +65,7 @@ public struct WineRuntime: CompatibilityRuntime {
         environment["WINEPREFIX"] = prefix.path
         if isCrossOverBased {
             environment["WINE_D3D_CONFIG"] = Self.openGLRenderer
+            environment.merge(Self.crossOverSettings) { _, runtimeValue in runtimeValue }
         }
         if usesD3DMetal, let d3dmetal {
             environment[Self.libraryPathFirst] = d3dmetal.libraryPath.path
@@ -206,7 +208,8 @@ public struct WineRuntime: CompatibilityRuntime {
     }
 
     private func environment(_ prefix: URL) -> [String: String] {
-        ["WINEPREFIX": prefix.path, "WINEDLLOVERRIDES": Self.disabledAddOns]
+        let base = ["WINEPREFIX": prefix.path, "WINEDLLOVERRIDES": Self.disabledAddOns]
+        return isCrossOverBased ? base.merging(Self.crossOverSettings) { _, runtimeValue in runtimeValue } : base
     }
 
     public func terminateProcesses(in prefix: URL) async throws {

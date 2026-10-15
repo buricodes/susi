@@ -28,7 +28,7 @@ Option 2.
 * Patch 0004 adds `WINEDLLPATH_PREPEND` to Wine's library search (standard and CrossOver source builds).
 * `build-wine.sh … crossover` builds the CrossOver source runtime and marks it with `share/susi/crossover`.
 * Settings has "Import from Game Porting Toolkit…": the user chooses Apple's "Evaluation environment for Windows games" disk image. Susi mounts it read only, checks that `D3DMetal.framework` satisfies `anchor apple and identifier "com.apple.D3DMetal"`, and copies `D3DMetal.framework`, `libd3dshared.dylib`, the `d3d10`, `d3d11`, `d3d12` and `dxgi` libraries (the Unix side ones are links to `libd3dshared.dylib`) and the licence into `~/Library/Application Support/dev.susi.app/D3DMetal`. The NVIDIA and AMD imitations are left out.
-* On a marked runtime, launches set `WINE_D3D_CONFIG=renderer=gl`, and, when D3DMetal is imported, `WINEDLLPATH_PREPEND` to that folder. A new graphics choice, "D3DMetal (DirectX 12)", uses Wine's builtin slots (which then resolve to D3DMetal) for `d3d11`, `dxgi` and `d3d10core`; DXMT stays the default for games.
+* On a marked runtime, every Wine command sets `WINEMSYNC=1` (added 2026-10-16 after the Wukong benchmark froze with low CPU use; `d3d12-clear` runs on D3DMetal with it), launches set `WINE_D3D_CONFIG=renderer=gl`, and, when D3DMetal is imported, `WINEDLLPATH_PREPEND` to that folder. A new graphics choice, "D3DMetal (DirectX 12)", uses Wine's builtin slots (which then resolve to D3DMetal) for `d3d11`, `dxgi` and `d3d10core`; DXMT stays the default for games.
 
 ## Consequences
 
