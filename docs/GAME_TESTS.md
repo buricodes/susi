@@ -121,3 +121,9 @@ A technical note, not a game result.
 * Through the new build, by the maintainer, 2026-10-15: Susi found the game by itself; Steam (now DXMT by default, its own programs on wined3d) showed a black window for a second, closed, reopened, was black in the middle until its data loaded, then looked fine, which is Steam's normal start up. Play in Susi's Library started the game quickly (Direct3D 11 on DXMT in its log); the maintainer closed it soon after.
 * Not yet recorded as a test: a 15 minute play session with a save, relaunch and load, and checks of smoothness, sound, keyboard and mouse still need the maintainer (`docs/TESTING.md` section 2.1).
 * Seen along the way: Steam shows a "Steam Service Error" asking to install its Windows service with administrator rights. Cancel is safe; games install and run without it. The service only matters for some anti cheat systems, which Susi does not support (P3.6).
+
+### Freedoom with GZDoom, 2026-10-15 (first Vulkan game, G2)
+
+* Free and open source: GZDoom 4.14.2 for Windows (GPL, official ZDoom release on GitHub; `gzdoom.exe` SHA 256 `ec706c2e…`, no checksum published by the project) and Freedoom 0.13.0 (BSD style licence; zip matched the project's signed `CHECKSUM` file). Freedoom is a free replacement for Doom's levels, monsters and sounds. Unpacked to `~/Games/Freedoom (GZDoom)` on the maintainer's Mac.
+* Run directly with the new runtime `wine-11.0-vulkan` and `-iwad freedoom2.wad +vid_preferbackend 1` for 40 seconds: GZDoom's log shows `Vulkan device: Apple M5`, Vulkan 1.2 through MoltenVK, OpenAL sound opened, MAP01 loaded and the demo playing ("Picked up some bullets"). No Vulkan errors in Wine's output.
+* Not yet seen by a player; not recorded as a test.
