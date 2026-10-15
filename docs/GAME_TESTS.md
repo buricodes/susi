@@ -170,3 +170,11 @@ Later the same evening:
 * **Steam works with it:** a fresh throwaway Steam on that runtime (`WINE_D3D_CONFIG=renderer=gl`) updated, its web helper started once with no crashes, and the maintainer saw its window. The crash loop seen earlier belonged to D3DMetal 4.0 beta 3.
 * **Steam on Apple's toolkit Wine 7.7 does not work:** after updating it ran without ever showing a window or a Dock icon.
 * Plan: a patch like Gcenx's `WINEDLLPATH_PREPEND` for our CrossOver source build, so Susi can put the user's own D3DMetal 3.0 ahead of Wine's libraries without changing the runtime; the maintainer downloads Game Porting Toolkit 3.0 from Apple.
+
+### Black Myth: Wukong Benchmark Tool, 2026-10-16 (first Direct3D 12 game on D3DMetal)
+
+* Free on Steam (app 3132990), Unreal Engine 5, Direct3D 12, needs .NET (Wine Mono). Through Susi only: D3DMetal 3.0 imported in Settings from the maintainer's "Evaluation environment for Windows games 3.0" download; Steam entry on `wine-cx26.3-vulkan`; per program graphics `b1-Win64-Shipping.exe` → D3DMetal (DirectX 12).
+* **Steam's own programs must not use D3DMetal:** with D3DMetal ahead of Wine's own libraries, Steam's web helper hung in its compositor thread (`DCompositionCreateDevice3`, then `loader_section` wait timed out) and Steam showed only its loading spinner. With `steam.exe` and `steamwebhelper.exe` on DXMT, Steam's library loaded.
+* Steam had registered itself to start with Windows (`-silent`); Wine started it during Susi's environment update without Susi's settings (black window), and Susi waited for it forever. Ended by asking that Steam to quit.
+* **The benchmark started on D3DMetal:** Unreal Engine showed its "known issues with the AMD graphics driver" box naming "AMD Compatibility Mode", which is D3DMetal's adapter; after "No" a dark scene with a small lit shape appeared, and D3DMetal's shader cache for the benchmark grew to 15 MB. The maintainer stopped it after a few minutes without further progress on screen. Whether it was still translating shaders on first run is not known yet.
+* After quitting Steam from the Dock, a leftover web helper kept Susi's output pipes open and Susi stayed at "Stopping…" until Steam's Wine processes were ended.
