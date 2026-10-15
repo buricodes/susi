@@ -75,10 +75,13 @@ public struct WineRuntime: CompatibilityRuntime {
 
     public func initialisePrefix(at prefix: URL) async throws {
         try await runWineboot("--init", prefix: prefix)
+        try await runSuccessfully(
+            ProcessCommand(executable: wineserver, arguments: ["-w"], environment: environment(prefix)))
     }
 
     public func updatePrefix(at prefix: URL) async throws {
         try await runWineboot("--update", prefix: prefix)
+        try await terminateProcesses(in: prefix)
     }
 
     public func prefixNeedsUpdate(_ prefix: URL) -> Bool {
@@ -219,8 +222,6 @@ public struct WineRuntime: CompatibilityRuntime {
     private func runWineboot(_ mode: String, prefix: URL) async throws {
         try await runSuccessfully(
             ProcessCommand(executable: wine, arguments: ["wineboot", mode], environment: environment(prefix)))
-        try await runSuccessfully(
-            ProcessCommand(executable: wineserver, arguments: ["-w"], environment: environment(prefix)))
     }
 
     private func inspect() async throws -> RuntimeInfo {

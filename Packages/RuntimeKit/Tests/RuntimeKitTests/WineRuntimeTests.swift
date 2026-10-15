@@ -83,12 +83,12 @@ struct WineRuntimeTests {
         #expect(command.environment["WINEDLLOVERRIDES"] == "mscoree,mshtml=;d3d11=b;dxgi=n,b")
     }
 
-    @Test func updatesPrefixesWithWinebootThenWaitsForWineserver() async throws {
+    @Test func updatesPrefixesWithWinebootThenEndsProgramsTheUpdateStarted() async throws {
         let runner = FakeProcessRunner.healthyWine()
         let runtime = WineRuntime(installation: fixture.installation, runner: runner)
         try await runtime.updatePrefix(at: URL(filePath: "/Prefixes/example"))
-        #expect(runner.commands.map(\.arguments) == [["wineboot", "--update"], ["-w"]])
-        #expect(runner.commands.allSatisfy { $0.environment["WINEDLLOVERRIDES"] == "mscoree,mshtml=" })
+        #expect(runner.commands.map(\.arguments) == [["wineboot", "--update"], ["-k"]])
+        #expect(runner.commands.first?.environment["WINEDLLOVERRIDES"] == "mscoree,mshtml=")
     }
 
     @Test func stopsEveryWineProcessInAPrefix() async throws {

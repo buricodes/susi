@@ -30,6 +30,21 @@ struct FoundationProcessLauncherTests {
         try FileManager.default.removeItem(at: folder)
     }
 
+    @Test func finishesWhenTheProgramExitsEvenIfItsChildKeepsTheOutputOpen() async throws {
+        let (output, errors) = try writers()
+        let start = ContinuousClock.now
+        let process = try FoundationProcessLauncher().launch(
+            ProcessCommand(
+                executable: URL(filePath: "/usr/bin/perl"),
+                arguments: ["-e", "$| = 1; print qq(parent\\n); exit 0 if fork(); sleep 20"]),
+            standardOutput: output, standardError: errors)
+        #expect(await process.waitForExit() == .exited(code: 0))
+        #expect(ContinuousClock.now - start < .seconds(10))
+        try await output.finish()
+        #expect(try String(contentsOf: folder.appending(path: "stdout.log"), encoding: .utf8) == "parent\n")
+        try FileManager.default.removeItem(at: folder)
+    }
+
     @Test func terminatesRunningProcesses() async throws {
         let (output, errors) = try writers()
         let process = try FoundationProcessLauncher().launch(

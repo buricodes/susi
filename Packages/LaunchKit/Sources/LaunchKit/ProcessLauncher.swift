@@ -1,6 +1,7 @@
 import DiagnosticsKit
 import Foundation
 import RuntimeKit
+import Synchronization
 
 public enum ProcessExit: Sendable, Equatable {
     case exited(code: Int32)
@@ -57,7 +58,7 @@ public struct FoundationProcessLauncher: ProcessLauncher {
 
     private static let bufferedChunkLimit = 256
 
-    private static func pump(_ handle: FileHandle, into writer: RedactedLogWriter) -> Task<Void, Never> {
+    private static func pump(_ handle: FileHandle, into writer: RedactedLogWriter) -> OutputPump {
         let (chunks, continuation) = AsyncStream.makeStream(
             of: Data.self, bufferingPolicy: .bufferingOldest(bufferedChunkLimit))
         handle.readabilityHandler = { readable in
@@ -69,23 +70,56 @@ public struct FoundationProcessLauncher: ProcessLauncher {
                 continuation.yield(data)
             }
         }
-        return Task {
+        let finished = OutputPump.Finished()
+        let task = Task {
             for await chunk in chunks {
                 try? await writer.append(chunk)
             }
+            finished.flag.withLock { $0 = true }
+        }
+        return OutputPump(task: task, finished: finished) {
+            handle.readabilityHandler = nil
+            continuation.finish()
         }
     }
 }
 
+struct OutputPump: Sendable {
+    final class Finished: Sendable {
+        let flag = Mutex(false)
+    }
+
+    let task: Task<Void, Never>
+    let finished: Finished
+    let stop: @Sendable () -> Void
+
+    var isFinished: Bool {
+        finished.flag.withLock { $0 }
+    }
+
+    func cancel() {
+        stop()
+        task.cancel()
+    }
+}
+
 struct FoundationRunningProcess: RunningProcess {
+    static let outputGracePeriod = Duration.seconds(2)
+    static let outputPollInterval = Duration.milliseconds(20)
+
     let process: Process
     let exits: AsyncStream<ProcessExit>
-    let pumps: [Task<Void, Never>]
+    let pumps: [OutputPump]
 
     func waitForExit() async -> ProcessExit {
         let exit = await exits.first { _ in true } ?? .exited(code: process.terminationStatus)
+        let deadline = ContinuousClock.now + Self.outputGracePeriod
+        while ContinuousClock.now < deadline, !pumps.allSatisfy(\.isFinished) {
+            try? await Task.sleep(for: Self.outputPollInterval)
+        }
         for pump in pumps {
-            await pump.value
+            pump.stop()
+            await pump.task.value
         }
         return exit
     }
