@@ -144,3 +144,22 @@ A technical note with the new `d3d12-clear` test program.
 * In CrossOver's Wine, Wine's own Direct3D uses its Vulkan renderer by default, which failed to compile Steam's shaders (black Steam window); `WINE_D3D_CONFIG=renderer=gl` brings back the OpenGL renderer standard Wine uses.
 * Repeated manual restarts left orphaned Wine processes whose server had been ended (several Steam icons in the Dock, glitched windows); the maintainer asked to close everything. Lesson: experiments with the maintainer's own Steam must go through one controlled start and stop, not repeated restarts.
 * The Wukong benchmark itself has not been tried on D3DMetal yet. It needs Wine Mono (`.NET`), now installed in Steam's environment (component `winemono`).
+
+### D3DMetal versions and Wine versions, 2026-10-15 (G3)
+
+What works, tested with `d3d12-clear` only, all in throwaway environments (Steam untouched):
+
+| Wine | D3DMetal | Result |
+|---|---|---|
+| Apple's toolkit Wine 7.7, Gcenx release `game-porting-toolkit-3.0-3` (SHA 256 matches his Homebrew cask) | 3.0 (bundled in that release) | **Works**: adapter "AMD Compatibility Mode", which only D3DMetal reports; 760 frames |
+| Same | 4.0 beta 3 (the maintainer's download) | `d3d12.dll` failed to initialize (`c0000142`) |
+| CrossOver 26.3 source (Wine 11.0), our build | 4.0 beta 3, ahead of Wine's own libraries | Crash on an empty function pointer at start |
+
+How the open source setups do it (read from their public sources, not from Apple's binaries):
+
+* Gcenx's MacPorts recipe for the toolkit Wine adds one patch, `1002-ntdll-d3dmetal-env.diff`: a `WINEDLLPATH_PREPEND` setting whose folders come before Wine's own, and links Wine with an rpath to D3DMetal's `external` folder. His launcher sets `WINEDLLPATH_PREPEND` to the D3DMetal folder, plus `WINEESYNC=1` and `MTL_HUD_ENABLED=1`.
+* In D3DMetal 3.0 and 4.0 beta 3 the Wine side `.so` files are links to `../../external/libd3dshared.dylib`.
+* Whisky (archived, GPL) used the toolkit Wine with D3DMetal inside the Wine folder and only set ordinary settings (`WINEESYNC`, `MTL_HUD_ENABLED`, `D3DM_SUPPORT_DXR`, `ROSETTA_ADVERTISE_AVX`).
+* Apple's readme says to replace `lib/wine` with D3DMetal's; for the toolkit Wine package that would delete Wine's own 686 libraries, so the files have to be laid over it instead.
+
+Conclusion so far: a working D3DMetal path exists with the toolkit Wine 7.7 and D3DMetal 3.0. Whether Steam (and our patch 0003) works on Wine 7.7 is untested.
