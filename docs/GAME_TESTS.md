@@ -163,3 +163,10 @@ How the open source setups do it (read from their public sources, not from Apple
 * Apple's readme says to replace `lib/wine` with D3DMetal's; for the toolkit Wine package that would delete Wine's own 686 libraries, so the files have to be laid over it instead.
 
 Conclusion so far: a working D3DMetal path exists with the toolkit Wine 7.7 and D3DMetal 3.0. Whether Steam (and our patch 0003) works on Wine 7.7 is untested.
+
+Later the same evening:
+
+* **D3DMetal 3.0 works with our CrossOver 26.3 source Wine 11** when its libraries come before Wine's own (throwaway copy of the runtime with D3DMetal's `d3d10`, `d3d11`, `d3d12`, `dxgi` in the Wine library folder, `.so` files as links to `external/libd3dshared.dylib`): `d3d12-clear` reported "AMD Compatibility Mode", about 750 frames. It needs D3DMetal's own `dxgi` (with `dxgi` disabled it does not start); `CX_APPLEGPTK_LIBD3DSHARED_PATH` is not needed.
+* **Steam works with it:** a fresh throwaway Steam on that runtime (`WINE_D3D_CONFIG=renderer=gl`) updated, its web helper started once with no crashes, and the maintainer saw its window. The crash loop seen earlier belonged to D3DMetal 4.0 beta 3.
+* **Steam on Apple's toolkit Wine 7.7 does not work:** after updating it ran without ever showing a window or a Dock icon.
+* Plan: a patch like Gcenx's `WINEDLLPATH_PREPEND` for our CrossOver source build, so Susi can put the user's own D3DMetal 3.0 ahead of Wine's libraries without changing the runtime; the maintainer downloads Game Porting Toolkit 3.0 from Apple.
