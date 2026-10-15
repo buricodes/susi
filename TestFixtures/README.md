@@ -6,13 +6,14 @@ Never commit compiled binaries or anything we did not write ourselves.
 
 ## Windows test programs (roadmap item P0.3)
 
-Eight tiny 64 bit Windows programs, linked against the Universal C Runtime (UCRT), each testing one capability of a compatibility runtime. Each exits on its own and reports what happened through its exit code.
+Nine tiny 64 bit Windows programs, linked against the Universal C Runtime (UCRT), each testing one capability of a compatibility runtime. Each exits on its own and reports what happened through its exit code.
 
 | Program | Tests | Success means |
 |---|---|---|
 | `console-hello` | Starting a console program; passing output and exit code back | Prints `FIXTURE console-hello OK` and exits with 0 |
 | `gui-window` | Opening a window and drawing text with Win32 and GDI | Window shows "Hello from a Windows GUI program" for 10 seconds, then exits with 0 |
 | `d3d11-triangle` | Hardware Direct3D 11: device, run time shader compilation, presenting frames | Window shows a red, green and blue triangle for 10 seconds, then exits with 0 |
+| `d3d12-clear` | Direct3D 12, used by many recent games: device, command queue, flip model swap chain, command lists, fences, presenting frames | Window fills with a colour that slowly shifts between red and blue for 10 seconds, then prints `FIXTURE d3d12-clear OK, adapter: <name>, frames: N` and exits with 0 |
 | `vulkan-clear` | Vulkan, the graphics interface RDR 2 and other recent games use: loading `vulkan-1.dll`, a hardware device, a window surface, a swap chain and presenting frames | Window fills with a colour that slowly shifts between blue and red for 10 seconds, then prints `FIXTURE vulkan-clear OK, device: <graphics chip>, frames: N` and exits with 0 |
 | `audio-tone` | Sound output through Windows audio (`waveOut`, which Wine runs on the same Core Audio driver as WASAPI and XAudio2) (P2.8) | Plays a 440 Hz tone for 1.5 seconds, prints `FIXTURE audio-tone OK` and exits with 0 |
 | `controller-input` | Game controllers through XInput (P2.8) | Listens for 10 seconds, prints each controller that connects and each button press, then `FIXTURE controller-input OK, controllers seen: N` and exits with 0. Passing with N = 0 only proves XInput works; plug in a controller and press buttons to test input |
@@ -32,9 +33,9 @@ Defined once in `WindowsPrograms/common/fixture.h`. Keep this table in step with
 | 10 | Could not write to standard output |
 | 11 | Could not create the window |
 | 12 | Window opened but the text was never drawn |
-| 13 | Could not create a hardware Direct3D 11 device |
+| 13 | Could not create a hardware Direct3D 11 or Direct3D 12 device |
 | 14 | Shader compilation or shader object creation failed (details on standard error) |
-| 15 | Could not create a Direct3D resource (render target or vertex buffer) |
+| 15 | Could not create a graphics resource (render target, vertex buffer, swap chain, command list or fence) |
 | 16 | Presenting a frame failed, or no frame was presented |
 | 17 | The installer could not find `console-hello.exe` beside itself, create the install folder or copy the program |
 | 18 | No audio output device |
@@ -60,6 +61,7 @@ WindowsPrograms/
 ├── audio-tone/
 ├── controller-input/
 ├── window-modes/
+├── d3d12-clear/
 ├── vulkan-clear/
 └── build/           # Build output, ignored by Git
 ```

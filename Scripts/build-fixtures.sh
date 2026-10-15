@@ -49,6 +49,9 @@ compile window-modes -mconsole \
 compile d3d11-triangle -mwindows \
   "$programs_dir/d3d11-triangle/main.c" "$common_dir/fixture.c" \
   -ld3d11 -ld3dcompiler -ldxguid
+compile d3d12-clear -mconsole \
+  "$programs_dir/d3d12-clear/main.c" "$common_dir/fixture.c" \
+  -ld3d12 -ldxgi -ldxguid
 compile vulkan-clear -mconsole \
   "$programs_dir/vulkan-clear/main.c" "$common_dir/fixture.c" \
   -isystem "$vulkan_headers"

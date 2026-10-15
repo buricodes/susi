@@ -118,8 +118,8 @@ Honest limits: one title only; saving and loading, full screen and app switching
 The maintainer chose to make recent, demanding games run before the public steps of Phase 4, so Susi can show them. The goal is that any game runs when the technology allows it; profiles only record what was tested.
 
 * [x] G1 Vulkan through MoltenVK in our Wine build (ADR 0013). Done 2026-10-15: `vulkan-clear` test program passes on the Apple M5; all other fixtures and the real launch, install and Steam tests pass on `~/Wine/wine-11.0-vulkan`.
-* [ ] G2 A free Vulkan game tested end to end.
-* [ ] G3 Direct3D 12 through the user's own D3DMetal (Apple Game Porting Toolkit, installed by the user, never shipped; ADR 0003). Needs a design and the maintainer's approval.
+* [x] G2 A free Vulkan game tested end to end. 2026-10-15: Freedoom on GZDoom 4.14.2 ran a level with GZDoom's Vulkan renderer on the Apple M5; the maintainer played it briefly (`docs/GAME_TESTS.md`).
+* [ ] G3 Direct3D 12. 2026-10-15: Wine's own Direct3D 12 (vkd3d) on MoltenVK passes the new `d3d12-clear` test; the user's own D3DMetal (Game Porting Toolkit 4.0 beta 3) crashes with our Wine because it expects a CrossOver style Wine (`docs/GAME_TESTS.md`). Next: a free Direct3D 12 game on vkd3d, and a decision on a CrossOver source based runtime for D3DMetal (changes ADR 0005, needs the maintainer).
 * [ ] G4 Rockstar Games Launcher, then GTA V (Legacy, Direct3D 11) and Red Dead Redemption 2 (Vulkan), once the maintainer owns them.
 
 ---

@@ -4,8 +4,8 @@ set -euo pipefail
 
 readonly prefix_timeout_seconds=300
 readonly fixture_timeout_seconds=60
-readonly fixtures=(console-hello gui-window d3d11-triangle vulkan-clear audio-tone controller-input window-modes)
-readonly visual_fixtures=(gui-window d3d11-triangle vulkan-clear)
+readonly fixtures=(console-hello gui-window d3d11-triangle d3d12-clear vulkan-clear audio-tone controller-input window-modes)
+readonly visual_fixtures=(gui-window d3d11-triangle d3d12-clear vulkan-clear)
 readonly dxmt_libraries=(d3d11 dxgi d3d10core)
 
 spike_dir="$(cd "$(dirname "$0")" && pwd)"
