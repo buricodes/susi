@@ -2,7 +2,7 @@ import CoreModels
 import SwiftUI
 
 struct GraphicsSettingsView: View {
-    static let choices: [GraphicsBackend] = [.dxmt, .wined3d]
+    static let baseChoices: [GraphicsBackend] = [.dxmt, .wined3d]
     static let explanation =
         "DXMT draws Direct3D 10 and 11 with Metal. Some programs, such as some game launchers, need Wine's own."
     static let unknownProgramWarning =
@@ -18,7 +18,7 @@ struct GraphicsSettingsView: View {
     var body: some View {
         Section {
             Picker("Default", selection: defaultBackend) {
-                ForEach(Self.choices, id: \.self) { Text(Self.name(of: $0)).tag($0) }
+                ForEach(choices, id: \.self) { Text(Self.name(of: $0)).tag($0) }
             }
             ForEach(programs, id: \.self) { program in
                 LabeledContent(program) {
@@ -32,7 +32,7 @@ struct GraphicsSettingsView: View {
             HStack {
                 TextField("Program", text: $newProgram, prompt: Text("for example launcher.exe"))
                 Picker("Backend", selection: $newBackend) {
-                    ForEach(Self.choices, id: \.self) { Text(Self.name(of: $0)).tag($0) }
+                    ForEach(choices, id: \.self) { Text(Self.name(of: $0)).tag($0) }
                 }
                 .labelsHidden()
                 Button("Add") { save(adding: typedProgram) }
@@ -63,9 +63,13 @@ struct GraphicsSettingsView: View {
         switch backend {
         case .dxmt: "DXMT (Metal)"
         case .wined3d: "Wine's own (wined3d)"
-        case .d3dmetal: "D3DMetal"
+        case .d3dmetal: "D3DMetal (DirectX 12)"
         case .dxvk: "DXVK"
         }
+    }
+
+    private var choices: [GraphicsBackend] {
+        model.hasD3DMetal ? Self.baseChoices + [.d3dmetal] : Self.baseChoices
     }
 
     private var programs: [String] {

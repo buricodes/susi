@@ -15,6 +15,7 @@ public enum RuntimeError: UserFacingError, Equatable {
     case downloadFailed(address: String, reason: String)
     case checksumMismatch(address: String, expected: String, actual: String)
     case componentInstallFailed(component: WindowsComponentID, reason: String)
+    case d3dmetalImportFailed(reason: String)
 
     public var category: FailureCategory {
         switch self {
@@ -28,7 +29,7 @@ public enum RuntimeError: UserFacingError, Equatable {
             .unknown
         case .checksumMismatch, .componentInstallFailed:
             .missingDependency
-        case .unsupportedGraphicsBackend, .unsafeProgramName:
+        case .unsupportedGraphicsBackend, .unsafeProgramName, .d3dmetalImportFailed:
             .configurationError
         }
     }
@@ -57,6 +58,8 @@ public enum RuntimeError: UserFacingError, Equatable {
             "A downloaded Windows component was not the expected file, so it was deleted and not installed."
         case .componentInstallFailed(let component, _):
             "\(component.displayName) could not be installed."
+        case .d3dmetalImportFailed:
+            "D3DMetal could not be taken from that file."
         }
     }
 
@@ -90,6 +93,8 @@ public enum RuntimeError: UserFacingError, Equatable {
             "\(address) has SHA 256 \(actual), expected \(expected)"
         case .componentInstallFailed(let component, let reason):
             "Installing \(component.rawValue) failed: \(reason)"
+        case .d3dmetalImportFailed(let reason):
+            "D3DMetal import failed: \(reason)"
         }
     }
 
@@ -101,6 +106,11 @@ public enum RuntimeError: UserFacingError, Equatable {
             [SuggestedAction(title: "Open System Settings, Privacy & Security, and choose Open Anyway for Wine")]
         case .checksumMismatch:
             [SuggestedAction(title: "Microsoft may have replaced the file. Update Susi, which pins the expected file")]
+        case .d3dmetalImportFailed:
+            [
+                SuggestedAction(
+                    title: "Choose the Game Porting Toolkit disk image you downloaded from developer.apple.com")
+            ]
         default:
             []
         }

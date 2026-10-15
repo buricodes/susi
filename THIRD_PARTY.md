@@ -31,7 +31,7 @@ Licences checked against each project's own licence file on 2026-10-12 (engineer
 | vkd3d-proton | LGPL 2.1 | `LICENSE` in HansKristian-Work/vkd3d-proton | Yes, with source obligations; not viable on MoltenVK today |
 | DXVK macOS | zlib/libpng | `LICENSE` in Gcenx/DXVK-macOS | Yes, with notice |
 | DXMT after v0.80 | LGPL 2.1 or later, copyright "Feifan He for CodeWeavers" | `LICENSE` on DXMT `main` | Yes, with source obligations |
-| Apple D3DMetal (Game Porting Toolkit) | Apple proprietary. Checked 2026-10-15 in the evaluation environment 4.0 beta 3 `License.rtf` (EA18380): personal use on Apple hardware to develop, test or evaluate games; non-commercial distribution of the framework or redistributables allowed | `License.rtf` in Apple's download (by the maintainer) | Possibly non-commercially, but Susi keeps it user installed and optional only (`docs/LICENSING.md` rule 2). Not working with our Wine yet (`docs/GAME_TESTS.md`) |
+| Apple D3DMetal (Game Porting Toolkit) | Apple proprietary. Checked 2026-10-15 in the evaluation environment 4.0 beta 3 `License.rtf` (EA18380): personal use on Apple hardware to develop, test or evaluate games; non-commercial distribution of the framework or redistributables allowed | `License.rtf` in Apple's download (by the maintainer) | Possibly non-commercially, but Susi keeps it user installed and optional only (`docs/LICENSING.md` rule 2). Version 3.0 works with our CrossOver source runtime; the user imports it from their own download (ADR 0014) |
 | Sparkle | MIT | `LICENSE` on sparkle-project/Sparkle `2.x` | Yes, with notice |
 
 ## Swift package dependencies

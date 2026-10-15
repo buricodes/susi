@@ -1,0 +1,53 @@
+--- a/dlls/ntdll/unix/loader.c
++++ b/dlls/ntdll/unix/loader.c
+@@ -358,24 +358,36 @@
+     }
+ }
+ 
+-static void set_dll_path(void)
++static int count_dll_paths( const char *list )
+ {
+-    char *p, *path = getenv( "WINEDLLPATH" );
+-    int i, count = 0;
+-
+-    if (path) for (p = path, count = 1; *p; p++) if (*p == ':') count++;
++    const char *p;
++    int count;
+ 
+-    dll_paths = malloc( (count + 2) * sizeof(*dll_paths) );
+-    count = 0;
++    if (!list) return 0;
++    for (p = list, count = 1; *p; p++) if (*p == ':') count++;
++    return count;
++}
+ 
+-    if (!build_dir) dll_paths[count++] = dll_dir;
++static int add_dll_paths( const char *list, int count )
++{
++    char *copy, *p;
++
++    if (!list) return count;
++    copy = strdup( list );
++    for (p = strtok( copy, ":" ); p; p = strtok( NULL, ":" )) dll_paths[count++] = strdup( p );
++    free( copy );
++    return count;
++}
+ 
+-    if (path)
+-    {
+-        path = strdup(path);
+-        for (p = strtok( path, ":" ); p; p = strtok( NULL, ":" )) dll_paths[count++] = strdup( p );
+-        free( path );
+-    }
++static void set_dll_path(void)
++{
++    const char *path = getenv( "WINEDLLPATH" ), *prepend = getenv( "WINEDLLPATH_PREPEND" );
++    int i, count = 0;
++
++    dll_paths = malloc( (count_dll_paths( prepend ) + count_dll_paths( path ) + 2) * sizeof(*dll_paths) );
++    count = add_dll_paths( prepend, count );
++    if (!build_dir) dll_paths[count++] = dll_dir;
++    count = add_dll_paths( path, count );
+ 
+     for (i = 0; i < count; i++) dll_path_maxlen = max( dll_path_maxlen, strlen(dll_paths[i]) );
+     dll_paths[count] = NULL;

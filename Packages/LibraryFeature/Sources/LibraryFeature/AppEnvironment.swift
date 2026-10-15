@@ -37,6 +37,10 @@ public struct AppEnvironment: Sendable {
         supportFolder.appending(path: "Downloads", directoryHint: .isDirectory)
     }
 
+    var d3dmetalFolder: URL {
+        supportFolder.appending(path: "D3DMetal", directoryHint: .isDirectory)
+    }
+
     var runtimesFolder: URL {
         supportFolder.appending(path: "Runtimes", directoryHint: .isDirectory)
     }

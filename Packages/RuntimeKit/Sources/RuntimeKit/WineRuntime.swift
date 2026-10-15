@@ -12,16 +12,31 @@ public struct WineRuntime: CompatibilityRuntime {
     static let componentListFile = ".susi-components"
     static let componentRegistry = WineRegistryFile(name: "susi-components.reg")
     static let componentTimeout = Duration.seconds(600)
+    static let crossOverMarker = "share/susi/crossover"
+    static let openGLRenderer = "renderer=gl"
+    static let libraryPathFirst = "WINEDLLPATH_PREPEND"
 
     public static let runtimeID = RuntimeID("wine")
 
     public let id = runtimeID
     public let installation: URL
     private let runner: any ProcessRunner
+    private let d3dmetal: D3DMetalLibraries?
 
-    public init(installation: URL, runner: any ProcessRunner = FoundationProcessRunner()) {
+    public init(
+        installation: URL, runner: any ProcessRunner = FoundationProcessRunner(), d3dmetal: D3DMetalLibraries? = nil
+    ) {
         self.installation = installation
         self.runner = runner
+        self.d3dmetal = d3dmetal
+    }
+
+    public var isCrossOverBased: Bool {
+        FileManager.default.fileExists(atPath: installation.appending(path: Self.crossOverMarker).path)
+    }
+
+    public var usesD3DMetal: Bool {
+        isCrossOverBased && d3dmetal?.isComplete == true
     }
 
     var wine: URL {
@@ -47,6 +62,12 @@ public struct WineRuntime: CompatibilityRuntime {
         environment["WINEDLLOVERRIDES"] = Self.dllOverrides(
             disabling: disabledAddOns(in: prefix), adding: program.environment["WINEDLLOVERRIDES"])
         environment["WINEPREFIX"] = prefix.path
+        if isCrossOverBased {
+            environment["WINE_D3D_CONFIG"] = Self.openGLRenderer
+        }
+        if usesD3DMetal, let d3dmetal {
+            environment[Self.libraryPathFirst] = d3dmetal.libraryPath.path
+        }
         return ProcessCommand(
             executable: wine, arguments: [program.executable.path] + program.arguments, environment: environment,
             workingDirectory: program.workingDirectory)
@@ -94,8 +115,14 @@ public struct WineRuntime: CompatibilityRuntime {
     }
 
     public var supportedGraphicsBackends: Set<GraphicsBackend> {
-        WineLaunchSettings.dxmtAvailable(in: installation)
-            ? [.wined3d, .dxmt] : [.wined3d]
+        var backends: Set<GraphicsBackend> = [.wined3d]
+        if WineLaunchSettings.dxmtAvailable(in: installation) {
+            backends.insert(.dxmt)
+        }
+        if usesD3DMetal {
+            backends.insert(.d3dmetal)
+        }
+        return backends
     }
 
     public func applyLaunchSettings(_ configuration: GraphicsConfiguration, in prefix: URL) async throws {

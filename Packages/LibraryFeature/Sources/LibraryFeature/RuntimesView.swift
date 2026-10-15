@@ -78,6 +78,9 @@ struct RuntimeDetailView: View {
             LabeledContent("Status") { Label("Working", systemImage: "checkmark.circle.fill") }
             LabeledContent("Wine version", value: info.version)
             LabeledContent("Architecture", value: info.architectures.map(\.rawValue).sorted().joined(separator: ", "))
+            if model.makeRuntime(status.installation).isCrossOverBased {
+                LabeledContent("DirectX 12", value: model.hasD3DMetal ? "D3DMetal" : "Import D3DMetal in Settings")
+            }
             if model.settings.preferredRuntime == status.installation {
                 LabeledContent("Used for games") { Label("Yes", systemImage: "star.fill") }
             } else {

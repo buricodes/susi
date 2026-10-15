@@ -12,7 +12,7 @@ struct WineLaunchSettings {
         #"[HKEY_CURRENT_USER\Software\Wine\WineDbg]"#, #""ShowCrashDialog"=dword:00000000"#, "",
     ]
     static let programListFile = ".susi-graphics-programs"
-    static let overrideModes: [GraphicsBackend: String] = [.wined3d: "builtin", .dxmt: "native"]
+    static let overrideModes: [GraphicsBackend: String] = [.wined3d: "builtin", .dxmt: "native", .d3dmetal: "builtin"]
 
     let installation: URL
     let prefix: URL

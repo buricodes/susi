@@ -22,6 +22,7 @@ Finds Wine installations, checks they work and builds the commands that run Wind
 | `WindowsComponent` | An allowlisted Windows component (`CoreModels.WindowsComponentID`): Microsoft's installers with pinned address, SHA 256, quiet arguments and success exit codes, and the DLLs Wine should then take from Microsoft |
 | `VerifiedDownloader`, `ComponentSource` | Downloads an installer, checks its SHA 256 and keeps it in a cache folder; `ComponentSource` is the protocol LaunchKit uses, so tests need no network |
 | `InstallerDownloader` | Downloads an installer over HTTPS from an allowed host into a folder and reports its SHA 256, without pinning it (used for Steam's installer, ADR 0011). Shares `HTTPSDownload` with `VerifiedDownloader` |
+| `D3DMetalLibraries`, `D3DMetalImporter` | The user's own D3DMetal (Apple Game Porting Toolkit): imports it from Apple's disk image after checking Apple's signature, and describes the imported folder (ADR 0014) |
 | `ProcessEnvironment` | Builds every child process's environment: the app's own, minus host settings that change Windows behaviour (`NoDefaultCurrentDirectoryInExePath`, any `WINE…`), plus the command's settings |
 
 ## Health check
@@ -40,6 +41,14 @@ Finds Wine installations, checks they work and builds the commands that run Wind
 * **Stopping:** `terminateProcesses(in:)` runs `wineserver -k` for that prefix, ending every Wine process in it, including stuck ones and anything the game started.
 * **Settings files:** `configurationFileNames` lists the files in a prefix that hold its settings, for backups (PrefixKit): `system.reg`, `user.reg`, `userdef.reg`, `.update-timestamp` and `.susi-graphics-programs`.
 * **New prefixes:** `initialisePrefix(at:)` runs `wine wineboot --init`, then `wineserver -w` to wait until Wine has finished, with the add ons disabled.
+
+## D3DMetal (ADR 0014)
+
+`D3DMetalImporter.importLibraries(from:into:)` mounts the disk image read only (`hdiutil attach -readonly -nobrowse -noautoopen`, always detached afterwards), checks `redist/lib/external/D3DMetal.framework` against the code requirement `anchor apple and identifier "com.apple.D3DMetal"` with the Security framework, and copies `D3DMetal.framework`, `libd3dshared.dylib`, the `d3d10`, `d3d11`, `d3d12` and `dxgi` libraries (the Unix side `.so` files are links to `../../external/libd3dshared.dylib` and stay links) and `License.rtf` into a staging folder, which then replaces the destination. Apple's NVIDIA and AMD imitations are not copied; `nvapi64` crashed Steam's web helper. A failure leaves nothing behind.
+
+`WineRuntime(installation:d3dmetal:)`: when the installation is marked `share/susi/crossover`, every command gets `WINE_D3D_CONFIG=renderer=gl`; when the D3DMetal folder is also complete, `WINEDLLPATH_PREPEND` points at its `wine` folder (Wine patch 0004), so Wine's builtin `d3d10`, `d3d11`, `d3d12` and `dxgi` are D3DMetal's. Such a runtime offers the `d3dmetal` graphics backend, which sets those slots to `builtin`.
+
+Tested: the real import from "Evaluation environment for Windows games 3.0" (`RealD3DMetalImportTests`, `RUNTIMEKIT_GPTK_DMG`), and a forged framework is refused.
 
 ## Graphics backends
 

@@ -42,6 +42,16 @@ Why in Wine and not elsewhere: Steam ignores `-cef-in-process-gpu` on its own co
 
 Not suitable for upstream as it is, because it names one program; the real fix is cross process drawing in Wine's Mac driver. Kept as small as possible and logged until then (ADR 0005 patch rules).
 
+## Patch 0004: a library folder searched before Wine's own
+
+`patches/0004-ntdll-search-wine-dll-path-prepend-first.patch` adds a `WINEDLLPATH_PREPEND` setting: its folders are searched before Wine's own library folder, while `WINEDLLPATH` stays searched after it. Written by us on 2026-10-15 for D3DMetal (ADR 0014); the same idea as `1002-ntdll-d3dmetal-env.diff` in Gcenx's open source MacPorts recipe for Apple's toolkit Wine.
+
+Why: Wine always found its own `d3d12.dll` and `dxgi.dll` first, so with `WINEDLLPATH` Apple's D3DMetal was never used (checked with the process's loaded libraries: MoltenVK, no `D3DMetal.framework`). Applies to standard Wine 11 and CrossOver 26.3 source alike.
+
+## CrossOver source builds
+
+`build-wine.sh <work> <install> crossover` builds CodeWeavers' published CrossOver 26.3.0 source (Wine 11.0, LGPL, SHA 256 pinned) instead of WineHQ's. CrossOver's Wine already provides what patches 0001 (its own `macdrv_functions`) and 0002 (pointer messages) add, so those are skipped; 0003 and 0004 are applied. The install is marked with `share/susi/crossover`, which Susi uses to set `WINE_D3D_CONFIG=renderer=gl` (CrossOver's Wine otherwise draws its own Direct3D with Vulkan, which failed for Steam's window) and the D3DMetal folder.
+
 ## Vulkan through MoltenVK
 
 Vulkan is the graphics interface Red Dead Redemption 2 and other recent games use, and the base for later translation layers. macOS has no Vulkan; [MoltenVK](https://github.com/KhronosGroup/MoltenVK) implements it on Metal (ADR 0013, approved by the maintainer on 2026-10-15).

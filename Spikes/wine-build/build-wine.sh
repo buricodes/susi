@@ -157,6 +157,10 @@ build_wine() {
   )
   /bin/cp -a "$deps_dir"/lib/*.dylib "$install_dir/lib/"
   /bin/cp "$deps_dir/MoltenVK-LICENSE" "$install_dir/lib/"
+  if [ "$source_kind" = "crossover" ]; then
+    /bin/mkdir -p "$install_dir/share/susi"
+    /usr/bin/touch "$install_dir/share/susi/crossover"
+  fi
 }
 
 build_dependencies \

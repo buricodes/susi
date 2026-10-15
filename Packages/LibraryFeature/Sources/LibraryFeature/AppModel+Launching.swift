@@ -113,7 +113,7 @@ extension AppModel {
         let preferredFirst = runtimeStatuses.filter(isPreferred) + runtimeStatuses.filter { !isPreferred($0) }
         for status in preferredFirst {
             if case .healthy = status.health {
-                return WineRuntime(installation: status.installation)
+                return makeRuntime(status.installation)
             }
         }
         if case .unhealthy(let error) = runtimeStatuses.first?.health {
@@ -130,7 +130,11 @@ extension AppModel {
         if case .unhealthy(let error) = status.health {
             throw LaunchError.runtimeUnavailable(error)
         }
-        return WineRuntime(installation: installation)
+        return makeRuntime(installation)
+    }
+
+    func makeRuntime(_ installation: URL) -> WineRuntime {
+        WineRuntime(installation: installation, d3dmetal: importedD3DMetal)
     }
 
     func supervisor(for runtime: WineRuntime) throws -> LaunchSupervisor {
