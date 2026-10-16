@@ -38,7 +38,7 @@ Story or single player modes of games whose online modes use anti cheat sometime
 | Limit | Effect |
 |---|---|
 | Direct3D 12 | **Not supported yet.** Needs vkd3d with Vulkan, or Apple's D3DMetal, which Susi cannot ship (ADR 0003) |
-| Vulkan | **Not supported yet.** Susi's Wine build has no MoltenVK. Red Dead Redemption 2 needs Vulkan or Direct3D 12 |
+| Vulkan | **Supported since 2026-10-15** through MoltenVK in Susi's Wine build (ADR 0013); Freedoom on GZDoom played with it. Red Dead Redemption 2 can use Vulkan or Direct3D 12 (D3DMetal), neither tried with it yet |
 | 32 bit games | **Often slow or crash** under Rosetta on Apple Silicon (`docs/GAME_TESTS.md`). Prefer 64 bit games |
 | Controllers | Untested so far |
 
