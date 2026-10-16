@@ -4,6 +4,7 @@ import Foundation
 public enum WindowsPath {
     static let systemDrive = "C:"
     static let systemDriveFolder = "drive_c"
+    static let rootDrive = "Z:"
 
     public static func url(for windowsPath: String, in wineprefix: URL) -> URL? {
         let parts = windowsPath.split(separator: "\\", omittingEmptySubsequences: true).map(String.init)
@@ -27,5 +28,10 @@ public enum WindowsPath {
             return nil
         }
         return ([systemDrive] + target.dropFirst(drive.count)).joined(separator: "\\")
+    }
+
+    public static func programPrefixes(in folder: URL, wineprefix: URL) -> [String] {
+        let root = ([rootDrive] + folder.standardizedFileURL.pathComponents.dropFirst()).joined(separator: "\\")
+        return [string(for: folder, in: wineprefix), root].compactMap { $0 }.map { $0 + "\\" }
     }
 }

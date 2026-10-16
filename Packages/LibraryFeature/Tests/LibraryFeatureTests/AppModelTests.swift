@@ -30,6 +30,22 @@ struct AppModelTests {
         #expect(restarted.entries == model.entries)
     }
 
+    @Test func offersAnotherSetupOnlyForFrozenOrCrashedGames() async throws {
+        let model = AppModel(environment: environment)
+        await model.load()
+        let game = try #require(
+            await model.addGame(executable: URL(filePath: "/Games/Example/Game.exe"), displayName: "Example")
+        ).id
+        model.activities[game] = .running
+        #expect(!model.canTryAnotherSetup(game))
+        model.frozenGames.insert(game)
+        #expect(model.canTryAnotherSetup(game))
+        model.activities[game] = .finished(.crashed(signal: 11))
+        #expect(model.canTryAnotherSetup(game))
+        model.activities[game] = .finished(.exited(code: 0))
+        #expect(!model.canTryAnotherSetup(game))
+    }
+
     @Test func refusesGamesWithInvalidNames() async {
         let model = AppModel(environment: environment)
         await model.load()

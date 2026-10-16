@@ -12,19 +12,29 @@ public struct SetupAdvice: Sendable, Equatable {
 
 public enum GameSetupAdvisor {
     public static func advice(for inspection: GameInspection, available: Set<GraphicsBackend>) -> SetupAdvice {
-        SetupAdvice(
-            backend: backend(for: inspection.graphicsAPIs, available: available),
-            components: components(for: inspection))
+        let backend = inspection.graphicsAPIs.isEmpty ? nil : backends(for: inspection, available: available).first
+        return SetupAdvice(backend: backend, components: components(for: inspection))
     }
 
-    private static func backend(for apis: Set<GraphicsAPI>, available: Set<GraphicsBackend>) -> GraphicsBackend? {
-        if apis.contains(.direct3D11), available.contains(.dxmt) {
-            return .dxmt
-        }
-        if apis.contains(.direct3D12) {
-            return available.contains(.d3dmetal) ? .d3dmetal : .wined3d
-        }
-        return apis.isEmpty ? nil : .wined3d
+    public static func backends(for inspection: GameInspection, available: Set<GraphicsBackend>) -> [GraphicsBackend] {
+        let apis = inspection.graphicsAPIs
+        let ranked: [GraphicsBackend] =
+            if apis.contains(.direct3D11) {
+                [.dxmt, .d3dmetal, .wined3d]
+            } else if apis.contains(.direct3D12) {
+                [.d3dmetal, .wined3d]
+            } else if apis.isEmpty {
+                [.dxmt, .wined3d, .d3dmetal]
+            } else {
+                [.wined3d]
+            }
+        return ranked.filter(available.contains)
+    }
+
+    public static func nextBackend(
+        for inspection: GameInspection, available: Set<GraphicsBackend>, tried: [GraphicsBackend]
+    ) -> GraphicsBackend? {
+        backends(for: inspection, available: available).first { !tried.contains($0) }
     }
 
     private static func components(for inspection: GameInspection) -> [WindowsComponentID] {

@@ -46,6 +46,7 @@ enum SteamGameEntries {
             executableName: game.programRelativePath, arguments: existing.arguments, steamAppID: game.appID)
         entry.catalogueProfileID =
             existing.catalogueProfileID ?? catalogue.profile(matchingSteamAppID: game.appID)?.profileID
+        entry.failedBackends = existing.failedBackends
         return entry
     }
 

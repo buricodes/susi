@@ -49,6 +49,7 @@ public final class AppModel {
     public internal(set) var settings: AppSettings
     public internal(set) var problem: String?
     public internal(set) var isImportingD3DMetal = false
+    public internal(set) var frozenGames: Set<GameID> = []
     public let host = HostInfo.current()
 
     let environment: AppEnvironment

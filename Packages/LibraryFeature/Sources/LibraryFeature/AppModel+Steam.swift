@@ -74,9 +74,7 @@ extension AppModel {
             report(error)
             return
         }
-        while activity(of: game).isActive {
-            try? await Task.sleep(for: .milliseconds(200))
-        }
+        await waitUntilIdle(game)
         play(game)
     }
 }

@@ -25,6 +25,7 @@ struct GameDetailView: View {
                         ForEach(suggestions, id: \.self) { Label($0, systemImage: "lightbulb") }
                     }
                     LaunchFindingsView(findings: model.lastLaunches[game]?.findings ?? [])
+                    TryAnotherSetupView(entry: entry)
                     PlayStopButton(game: game)
                 }
                 if let appID = entry.steamAppID {

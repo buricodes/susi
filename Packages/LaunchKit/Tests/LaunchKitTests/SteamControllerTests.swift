@@ -28,14 +28,14 @@ struct WindowsProcessListTests {
     @Test func findsProcessesStartedFromAFolderIgnoringCase() async throws {
         let runner = FakeProcessRunner(
             processList: """
-                  412 C:\\Program Files (x86)\\Steam\\steamapps\\common\\Game\\Game.exe -windowed
-                  413 C:\\Program Files (x86)\\Steam\\steamapps\\common\\Game 2\\Game.exe
-                 9001 /usr/bin/other
+                  412 0:01.00 C:\\Program Files (x86)\\Steam\\steamapps\\common\\Game\\Game.exe -windowed
+                  413 0:01.00 C:\\Program Files (x86)\\Steam\\steamapps\\common\\Game 2\\Game.exe
+                 9001 0:01.00 /usr/bin/other
                 """)
         let found = try await WindowsProcessList(runner: runner)
             .processIDs(runningFrom: [#"c:\program files (x86)\steam\steamapps\common\game\"#])
         #expect(found == [412])
-        #expect(runner.commands.first?.arguments == ["-x", "-ww", "-o", "pid=,command="])
+        #expect(runner.commands.first?.arguments == ["-x", "-ww", "-o", "pid=,time=,command="])
     }
 }
 
@@ -43,9 +43,9 @@ struct WindowsProcessMatchingTests {
     @Test func countsOnlyProgramsStartedFromThePathNotCommandsMentioningIt() async throws {
         let runner = FakeProcessRunner(
             processList: """
-                  10 "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Game\\Game.exe"
-                  11 /bin/zsh -c tail -f C:\\Program Files (x86)\\Steam\\steamapps\\common\\Game\\log.txt
-                  12 /usr/bin/grep Game
+                  10 0:01.00 "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Game\\Game.exe"
+                  11 0:01.00 /bin/zsh -c tail -f C:\\Program Files (x86)\\Steam\\steamapps\\common\\Game\\log.txt
+                  12 0:01.00 /usr/bin/grep Game
                 """)
         let found = try await WindowsProcessList(runner: runner)
             .processIDs(runningFrom: [#"C:\Program Files (x86)\Steam\steamapps\common\Game\"#])
@@ -54,9 +54,10 @@ struct WindowsProcessMatchingTests {
 }
 
 struct SteamControllerTests {
-    private static let clientLine = "  100 C:\\Program Files (x86)\\Steam\\steam.exe\n"
-    private static let webHelperLine = "  101 C:\\Program Files (x86)\\Steam\\bin\\cef\\cef.win64\\steamwebhelper.exe\n"
-    private static let gameLine = "  200 C:\\Program Files (x86)\\Steam\\steamapps\\common\\Game\\Game.exe\n"
+    private static let clientLine = "  100 0:01.00 C:\\Program Files (x86)\\Steam\\steam.exe\n"
+    private static let webHelperLine =
+        "  101 0:01.00 C:\\Program Files (x86)\\Steam\\bin\\cef\\cef.win64\\steamwebhelper.exe\n"
+    private static let gameLine = "  200 0:01.00 C:\\Program Files (x86)\\Steam\\steamapps\\common\\Game\\Game.exe\n"
 
     private let fixture: SteamPrefixFixture
     private let runtime = FakeRuntime()
@@ -107,7 +108,7 @@ struct SteamControllerTests {
 
     @Test func recognisesTheClientStartedByItsMacPath() async throws {
         let client = fixture.client.appending(path: "steam.exe").path
-        #expect(try await controller(FakeProcessRunner(processList: "  7 \(client)\n")).isClientRunning())
+        #expect(try await controller(FakeProcessRunner(processList: "  7 0:01.00 \(client)\n")).isClientRunning())
         #expect(try await !controller(FakeProcessRunner(processList: Self.gameLine)).isClientRunning())
     }
 
@@ -154,8 +155,8 @@ struct SteamControllerTests {
         let other = try Self.startSleeping(trappingTerminate: false)
         defer { other.terminate() }
         let runner = FakeProcessRunner(
-            processList: "  \(steamProgram.processIdentifier) C:\\Program Files (x86)\\Steam\\steam.exe\n"
-                + "  \(other.processIdentifier) C:\\Games\\Other\\Other.exe\n")
+            processList: "  \(steamProgram.processIdentifier) 0:01.00 C:\\Program Files (x86)\\Steam\\steam.exe\n"
+                + "  \(other.processIdentifier) 0:01.00 C:\\Games\\Other\\Other.exe\n")
         try await controller(runner).forceStopClient()
         steamProgram.waitUntilExit()
         #expect(steamProgram.terminationStatus == SIGKILL)
@@ -163,7 +164,7 @@ struct SteamControllerTests {
     }
 
     private static func gameLine(for process: Process) -> String {
-        "  \(process.processIdentifier) C:\\Program Files (x86)\\Steam\\steamapps\\common\\Game\\x.exe\n"
+        "  \(process.processIdentifier) 0:01.00 C:\\Program Files (x86)\\Steam\\steamapps\\common\\Game\\x.exe\n"
     }
 
     private static func startSleeping(trappingTerminate: Bool) throws -> Process {

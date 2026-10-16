@@ -20,15 +20,16 @@ Launches a game, supervises it, captures its output and stops it cleanly (roadma
 | `SteamLibrary`, `SteamGame` | Reads the games installed through Steam from its manifests: app id, name, install folder and main program only (ADR 0012) |
 | `SteamController` | Asks the running Steam client to start a game (`-applaunch`) or quit (`-shutdown`), tells whether Steam or a game is running, and stops a game without stopping Steam |
 | `SteamError` | Steam problems with plain English messages and suggestions |
-| `WindowsProcessList` | Finds the user's own processes whose command line contains given paths (`/bin/ps -x`), which is how Wine shows Windows programs |
-| `WindowsPath` | Turns `C:\…` paths into folders inside a prefix and back, refusing other drives and `..` |
+| `WindowsProcessList` | Finds the user's own processes whose command line starts with given paths (`/bin/ps -x`), which is how Wine shows Windows programs, with each one's total processor time |
+| `FreezeWatchdog` | Decides from processor time samples whether a running game looks frozen: after 45 seconds of start up, less than 5% of one processor core over the last minute (ADR 0016) |
+| `WindowsPath` | Turns `C:\…` paths into folders inside a prefix and back, refusing other drives and `..`, and gives the forms Wine shows a folder's programs under (`C:\…` inside the prefix, `Z:\…` anywhere on the Mac) |
 | `InstalledProgramFinder` | Lists `.exe` files under a folder and picks a game's main program, leaving out uninstallers, setup helpers and crash reporters, and preferring Unreal Engine's real program (`…-Shipping.exe`) over the small launcher beside it |
 | `SteamUpdateWatchdog` | Reads only the update progress lines of Steam's `bootstrap_log.txt` and reports a stall after 90 seconds without progress, or a finished update |
 | `InnoSetupUnpacker` | Unpacks Inno Setup installers with innoextract instead of running them |
 | `WindowsExecutableInspector` | Reads a Windows program's architecture from its PE header (32 or 64 bit) and recognises already installed games by their engine (`GameInspector`) |
 | `GameInspector`, `GameInspection` | Looks at a game without running it (ADR 0015): its engine from files beside it (`<name>_Data` or `UnityPlayer.dll` for Unity, `<name>.pck` for Godot, `Engine` or a `…-Shipping.exe` name for Unreal), the graphics interfaces it imports (DirectX 9, 11 and 12, Vulkan, OpenGL; for Unity also those of `UnityPlayer.dll`; for Unreal a `D3D12` folder means DirectX 12), and whether it imports .NET (`mscoree.dll`) or Visual C++ libraries it does not ship itself |
 | `PEImports` | Reads the names of the libraries a Windows program imports (import and delayed import tables) by seeking through the file: at most 1024 entries, names of at most 256 printable characters, and every offset checked, so a damaged or hostile file gives an empty list |
-| `GameSetupAdvisor`, `SetupAdvice` | Turns an inspection into starting settings: DXMT when the game can use DirectX 11, D3DMetal for DirectX 12 only games when it is imported (otherwise Wine's own), Wine's own for older or other interfaces, nothing when nothing was found; plus Visual C++ 2015 to 2022 and Wine Mono when needed |
+| `GameSetupAdvisor`, `SetupAdvice` | Turns an inspection into starting settings: DXMT when the game can use DirectX 11, D3DMetal for DirectX 12 only games when it is imported (otherwise Wine's own), Wine's own for older or other interfaces, nothing when nothing was found; plus Visual C++ 2015 to 2022 and Wine Mono when needed. `backends` gives every useful choice in order and `nextBackend` the first one not yet tried |
 | `LoggedProcess`, `ProcessStarter` | Shared by launches and installs: create the log folder, start the process with redacted logging, flush the logs when it ends |
 
 ## Pipeline

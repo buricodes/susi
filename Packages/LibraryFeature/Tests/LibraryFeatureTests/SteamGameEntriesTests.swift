@@ -48,6 +48,12 @@ struct SteamGameEntriesTests {
         #expect(again.first?.displayName == "Game Renamed")
     }
 
+    @Test func remembersTheSetupsThatFailedWhenAGameIsFoundAgain() {
+        var first = Self.merged([], with: [Self.game(10, "Game")])
+        first[0].failedBackends = [.dxmt]
+        #expect(Self.merged(first, with: [Self.game(10, "Game")]).first?.failedBackends == [.dxmt])
+    }
+
     @Test func removesUninstalledGamesUnlessTheyAreRunning() {
         let entries = Self.merged([Self.ownGame], with: [Self.game(10, "First"), Self.game(20, "Second")])
         #expect(Self.merged(entries, with: [Self.game(20, "Second")]).map(\.steamAppID) == [nil, 20])

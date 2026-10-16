@@ -30,6 +30,6 @@ Option 2.
 ## Consequences
 
 * Most games start with a sensible setup instead of DXMT for everything. Advice never changes a game's status: an advised game stays Untested until tested (`docs/TESTING.md`).
-* Games that load graphics libraries by name at run time, or offer several interfaces, can be detected wrongly; the user can still change the setting. Step 2 of the plan (spotting a frozen game and offering "Try another setup") covers what inspection cannot know.
+* Games that load graphics libraries by name at run time, or offer several interfaces, can be detected wrongly; the user can still change the setting. Spotting a frozen game and offering Try Another Setup (ADR 0016) covers what inspection cannot know.
 * D3DMetal is still unproven with real DirectX 12 games (ADR 0014), so DirectX 12 only games may need the user's help for now.
 * Revisit when shared, learned profiles exist (step 3), which should take priority over inspection.

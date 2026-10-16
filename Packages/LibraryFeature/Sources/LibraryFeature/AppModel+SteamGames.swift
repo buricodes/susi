@@ -127,6 +127,7 @@ extension AppModel {
 
     private func follow(_ entry: LibraryEntry, with steam: SteamController) async throws {
         activities[entry.id] = .running
+        watchForFreezes(of: entry)
         try await steam.waitUntilClosed(installFolder: entry.gameFolder)
         activities[entry.id] = .closed
     }

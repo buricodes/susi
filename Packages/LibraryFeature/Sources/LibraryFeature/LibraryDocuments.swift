@@ -14,6 +14,7 @@ public struct LibraryEntry: Codable, Sendable, Equatable, Identifiable {
     public var runtimeInstallation: URL?
     public var components: [WindowsComponentID]?
     public var steamAppID: Int?
+    public var failedBackends: [GraphicsBackend]?
 
     public var effectiveGraphicsBackend: GraphicsBackend {
         graphicsBackend ?? .dxmt
