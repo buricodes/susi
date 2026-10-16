@@ -31,7 +31,9 @@ public enum WindowsPath {
     }
 
     public static func programPrefixes(in folder: URL, wineprefix: URL) -> [String] {
-        let root = ([rootDrive] + folder.standardizedFileURL.pathComponents.dropFirst()).joined(separator: "\\")
-        return [string(for: folder, in: wineprefix), root].compactMap { $0 }.map { $0 + "\\" }
+        let components = folder.standardizedFileURL.pathComponents.dropFirst()
+        let root = ([rootDrive] + components).joined(separator: "\\") + "\\"
+        let windows = string(for: folder, in: wineprefix).map { [$0 + "\\"] } ?? []
+        return windows + [root, "/" + components.joined(separator: "/") + "/"]
     }
 }

@@ -30,4 +30,4 @@ Option 2, only as a suggestion.
 * Beginners get a one button way out of the most common failure we have seen.
 * A game that really idles (a paused, minimised or turn based game) can be called frozen; the message only offers a choice, so the cost is a wrong hint.
 * The working setup stays saved, but it is not yet shared with anyone; that is step 3 (learned profiles). A test record is still needed before any status changes (FR-CMP-03).
-* Not yet seen working on a real frozen game on the maintainer's Mac.
+* On real Wine (2026-10-16, `RealFreezeTests`) an idle program is called frozen and a drawing one busy. Not yet seen on a real frozen game.

@@ -17,10 +17,16 @@ public struct FreezeWatchdog: Sendable {
     }
 
     private let startedAt: ContinuousClock.Instant
+    private let grace: Duration
+    private let span: Duration
     private var samples: [Sample] = []
 
-    public init(startedAt: ContinuousClock.Instant) {
+    public init(
+        startedAt: ContinuousClock.Instant, startupGrace: Duration = startupGrace, window: Duration = window
+    ) {
         self.startedAt = startedAt
+        grace = startupGrace
+        span = window
     }
 
     public mutating func check(processorSeconds: Double, at now: ContinuousClock.Instant) -> Decision {
@@ -28,10 +34,10 @@ public struct FreezeWatchdog: Sendable {
             samples.removeAll()
         }
         samples.append(Sample(instant: now, processorSeconds: processorSeconds))
-        while samples.count > 1, now - samples[1].instant >= Self.window {
+        while samples.count > 1, now - samples[1].instant >= span {
             samples.removeFirst()
         }
-        guard now - startedAt >= Self.startupGrace, let first = samples.first, now - first.instant >= Self.window
+        guard now - startedAt >= grace, let first = samples.first, now - first.instant >= span
         else {
             return .responsive
         }

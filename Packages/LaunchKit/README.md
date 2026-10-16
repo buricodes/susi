@@ -22,7 +22,7 @@ Launches a game, supervises it, captures its output and stops it cleanly (roadma
 | `SteamError` | Steam problems with plain English messages and suggestions |
 | `WindowsProcessList` | Finds the user's own processes whose command line starts with given paths (`/bin/ps -x`), which is how Wine shows Windows programs, with each one's total processor time |
 | `FreezeWatchdog` | Decides from processor time samples whether a running game looks frozen: after 45 seconds of start up, less than 5% of one processor core over the last minute (ADR 0016) |
-| `WindowsPath` | Turns `C:\…` paths into folders inside a prefix and back, refusing other drives and `..`, and gives the forms Wine shows a folder's programs under (`C:\…` inside the prefix, `Z:\…` anywhere on the Mac) |
+| `WindowsPath` | Turns `C:\…` paths into folders inside a prefix and back, refusing other drives and `..`, and gives the forms Wine shows a folder's programs under (`C:\…` inside the prefix, `Z:\…` anywhere on the Mac, and the Mac path itself, which is what `ps` shows for a program Wine was given a Mac path for) |
 | `InstalledProgramFinder` | Lists `.exe` files under a folder and picks a game's main program, leaving out uninstallers, setup helpers and crash reporters, and preferring Unreal Engine's real program (`…-Shipping.exe`) over the small launcher beside it |
 | `SteamUpdateWatchdog` | Reads only the update progress lines of Steam's `bootstrap_log.txt` and reports a stall after 90 seconds without progress, or a finished update |
 | `InnoSetupUnpacker` | Unpacks Inno Setup installers with innoextract instead of running them |
@@ -109,3 +109,11 @@ LAUNCHKIT_STEAM_APP_ID=2709570 swift test --package-path Packages/LaunchKit --fi
 ```
 
 On 2026-10-15 it passed in about 25 seconds with Supermarket Together (app 2709570).
+
+`RealFreezeTests` runs the `gui-window` fixture (idle) and the `d3d11-triangle` fixture (drawing) in a throwaway prefix and checks that `FreezeWatchdog`, with a short window, calls the first frozen and the second busy:
+
+```bash
+RUNTIMEKIT_WINE="$HOME/Wine/wine-11.0-dxmt-exports" swift test --package-path Packages/LaunchKit --filter RealFreezeTests
+```
+
+On 2026-10-16 it passed in about 20 seconds. Its first run found that `ps` shows a program started from a Mac path by that path, not as `Z:\…`.

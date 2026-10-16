@@ -68,10 +68,13 @@ struct ProcessorTimeTests {
         let wineprefix = URL(filePath: "/Prefixes/game/wine")
         #expect(
             WindowsPath.programPrefixes(in: URL(filePath: "/Users/me/Games/Old Game"), wineprefix: wineprefix)
-                == [#"Z:\Users\me\Games\Old Game\"#])
+                == [#"Z:\Users\me\Games\Old Game\"#, "/Users/me/Games/Old Game/"])
         #expect(
             WindowsPath.programPrefixes(in: wineprefix.appending(path: "drive_c/Games/X"), wineprefix: wineprefix)
-                == [#"C:\Games\X\"#, #"Z:\Prefixes\game\wine\drive_c\Games\X\"#])
+                == [
+                    #"C:\Games\X\"#, #"Z:\Prefixes\game\wine\drive_c\Games\X\"#,
+                    "/Prefixes/game/wine/drive_c/Games/X/",
+                ])
     }
 }
 
