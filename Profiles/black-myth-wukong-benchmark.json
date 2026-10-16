@@ -40,7 +40,7 @@
     ],
     "knownIssues": [
       {
-        "summary": "Runs with Direct3D 11 on DXMT: set b1-Win64-Shipping.exe to DXMT on the Steam entry. On D3DMetal (Direct3D 12) it froze after loading",
+        "summary": "Runs with Direct3D 11 on DXMT. With the user's own D3DMetal and -dx12 it runs with Direct3D 12 (80 FPS average on an M5) only with frame generation off; with it on D3DMetal freezes",
         "severity": "major"
       },
       {
