@@ -46,6 +46,21 @@ struct AppModelTests {
         #expect(!model.canTryAnotherSetup(game))
     }
 
+    @Test func remembersOnlyLongRunsThatEndedCleanly() async throws {
+        let model = AppModel(environment: environment)
+        await model.load()
+        let game = try #require(
+            await model.addGame(executable: URL(filePath: "/Games/Example/Game.exe"), displayName: "Example")
+        ).id
+        model.activities[game] = .finished(.crashed(signal: 11))
+        model.recordGoodRun(of: game, lasting: .seconds(1200))
+        model.activities[game] = .finished(.stoppedByUser)
+        model.recordGoodRun(of: game, lasting: .seconds(300))
+        #expect(model.entries.first?.goodRun == nil)
+        model.recordGoodRun(of: game, lasting: .seconds(1500))
+        #expect(model.entries.first?.goodRun?.minutes == 25)
+    }
+
     @Test func refusesGamesWithInvalidNames() async {
         let model = AppModel(environment: environment)
         await model.load()

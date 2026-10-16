@@ -15,6 +15,7 @@ Every log line the app writes passes through a `Redacting` value first (`CLAUDE.
 | `RedactedLogWriter` | Actor that writes process output to a file, redacting complete lines, with a size limit (64 MB by default) |
 | `LogClassifier`, `LogFinding` | Reads a launch's error log and reports known problems, each with a category, a plain English summary and a suggestion |
 | `DiagnosticsBundle` | Writes a zip of a game's latest launch logs and a report, redacted again on the way out |
+| `FolderArchive` | Zips a folder with the system's own archiver (`NSFileCoordinator` with `.forUploading`); also used by Share Setup |
 | `String(logData:)` | Turns log bytes into text: UTF-8, or Latin 1 when the bytes are not valid UTF-8, so nothing is lost |
 | `DiagnosticsError` | Errors with plain English messages, conforming to `UserFacingError` |
 

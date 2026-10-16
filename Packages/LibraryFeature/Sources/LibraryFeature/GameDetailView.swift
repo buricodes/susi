@@ -1,5 +1,6 @@
 import AppKit
 import CoreModels
+import LaunchKit
 import SwiftUI
 
 struct GameDetailView: View {
@@ -36,6 +37,7 @@ struct GameDetailView: View {
                         launchOptionsField
                         Text(Self.steamGameNote).foregroundStyle(.secondary)
                     }
+                    ShareSetupView(entry: entry)
                 } else {
                     Section("Game") {
                         LabeledContent("Program", value: entry.executable.path)
@@ -45,6 +47,9 @@ struct GameDetailView: View {
                     }
                     GraphicsSettingsView(entry: entry)
                     WindowsComponentsView(entry: entry)
+                    if game != SteamClient.gameID {
+                        ShareSetupView(entry: entry)
+                    }
                     PrefixBackupsView(game: game)
                 }
                 Section {

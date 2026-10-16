@@ -47,6 +47,7 @@ enum SteamGameEntries {
         entry.catalogueProfileID =
             existing.catalogueProfileID ?? catalogue.profile(matchingSteamAppID: game.appID)?.profileID
         entry.failedBackends = existing.failedBackends
+        entry.goodRun = existing.goodRun
         return entry
     }
 

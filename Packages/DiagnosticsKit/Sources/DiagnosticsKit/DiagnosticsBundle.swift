@@ -24,7 +24,7 @@ public struct DiagnosticsBundle: Sendable {
             for launch in try Self.latestLaunches(in: gameLogs) {
                 try copyLaunch(launch, into: contents.appending(path: launch.lastPathComponent))
             }
-            try Self.zip(contents, to: destination)
+            try FolderArchive.zip(contents, to: destination)
         } catch {
             throw DiagnosticsError.exportFailed(path: destination.path, reason: "\(error)")
         }
@@ -63,28 +63,5 @@ public struct DiagnosticsBundle: Sendable {
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
         encoder.dateEncodingStrategy = .iso8601
         return try encoder.encode(report)
-    }
-
-    private static func zip(_ folder: URL, to destination: URL) throws {
-        var coordinationError: NSError?
-        var copyError: (any Error)?
-        let coordinator = NSFileCoordinator()
-        coordinator.coordinate(readingItemAt: folder, options: .forUploading, error: &coordinationError) { archive in
-            do {
-                try replace(destination, with: archive)
-            } catch {
-                copyError = error
-            }
-        }
-        if let failure = coordinationError ?? copyError {
-            throw failure
-        }
-    }
-
-    private static func replace(_ destination: URL, with archive: URL) throws {
-        if FileManager.default.fileExists(atPath: destination.path) {
-            try FileManager.default.removeItem(at: destination)
-        }
-        try FileManager.default.copyItem(at: archive, to: destination)
     }
 }

@@ -15,6 +15,7 @@ public struct LibraryEntry: Codable, Sendable, Equatable, Identifiable {
     public var components: [WindowsComponentID]?
     public var steamAppID: Int?
     public var failedBackends: [GraphicsBackend]?
+    public var goodRun: GoodRun?
 
     public var effectiveGraphicsBackend: GraphicsBackend {
         graphicsBackend ?? .dxmt
@@ -23,6 +24,12 @@ public struct LibraryEntry: Codable, Sendable, Equatable, Identifiable {
     public var executable: URL {
         gameFolder.appending(path: executableName)
     }
+}
+
+public struct GoodRun: Codable, Sendable, Equatable {
+    public let backend: GraphicsBackend
+    public let minutes: Int
+    public let endedAt: Date
 }
 
 struct LibraryDocument: VersionedDocument, Equatable {

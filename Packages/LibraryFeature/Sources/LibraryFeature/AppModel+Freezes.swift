@@ -39,7 +39,9 @@ extension AppModel {
             }
             let paths = WindowsPath.programPrefixes(in: entry.gameFolder, wineprefix: wineprefix)
             let processes = WindowsProcessList()
-            var watchdog = FreezeWatchdog(startedAt: .now)
+            let started = ContinuousClock.now
+            var watchdog = FreezeWatchdog(startedAt: started)
+            var wasFrozen = false
             while activity(of: entry.id) == .running {
                 try? await Task.sleep(for: FreezeWatchdog.checkInterval)
                 guard let programs = try? await processes.programs(runningFrom: paths), !programs.isEmpty else {
@@ -47,10 +49,14 @@ extension AppModel {
                 }
                 let used = programs.map(\.processorSeconds).reduce(0, +)
                 if watchdog.check(processorSeconds: used, at: .now) == .frozen {
+                    wasFrozen = true
                     frozenGames.insert(entry.id)
                 } else {
                     frozenGames.remove(entry.id)
                 }
+            }
+            if !wasFrozen {
+                recordGoodRun(of: entry.id, lasting: .now - started)
             }
         }
     }
@@ -67,7 +73,7 @@ extension AppModel {
             return
         }
         let program = entry.executable.lastPathComponent
-        let current = owner.programBackends?[program] ?? owner.effectiveGraphicsBackend
+        let current = backendInUse(by: entry)
         let tried = (entry.failedBackends ?? []) + [current]
         let executable = entry.executable
         let available = availableBackends
