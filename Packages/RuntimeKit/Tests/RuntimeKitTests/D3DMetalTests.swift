@@ -105,6 +105,10 @@ struct D3DMetalTests {
         #expect(plain.environment["WINEMSYNC"] == nil)
 
         try markCrossOver()
+        let unused = command(WineRuntime(installation: fixture.installation, d3dmetal: libraries))
+        #expect(unused.environment["WINEDLLPATH_PREPEND"] == nil)
+        #expect(unused.environment["WINEMSYNC"] == "1")
+        try Data().write(to: fixture.root.appending(path: WineLaunchSettings.d3dmetalMarker))
         let crossOver = command(WineRuntime(installation: fixture.installation, d3dmetal: libraries))
         #expect(crossOver.environment["WINE_D3D_CONFIG"] == "renderer=gl")
         #expect(crossOver.environment["WINEMSYNC"] == "1")

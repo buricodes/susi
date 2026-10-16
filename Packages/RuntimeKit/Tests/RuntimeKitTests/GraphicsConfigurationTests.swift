@@ -1,7 +1,8 @@
 import CoreModels
 import Foundation
-import RuntimeKit
 import Testing
+
+@testable import RuntimeKit
 
 struct GraphicsConfigurationTests {
     private let fixture: WineInstallationFixture
@@ -67,6 +68,38 @@ struct GraphicsConfigurationTests {
         #expect(text.contains(([section] + values).joined(separator: "\r\n")))
         #expect(text.contains(#"[HKEY_CURRENT_USER\Software\Wine\DllOverrides]"#))
         #expect(text.contains(#""d3d12"="builtin""#))
+    }
+
+    private func d3dmetalRuntime() throws -> WineRuntime {
+        let marker = fixture.installation.appending(path: WineRuntime.crossOverMarker)
+        try FileManager.default.createDirectory(
+            at: marker.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try Data().write(to: marker)
+        let libraries = D3DMetalLibraries(folder: fixture.root.appending(path: "D3DMetal"))
+        for path in D3DMetalLibraries.requiredRelativePaths {
+            let file = libraries.folder.appending(path: path)
+            try FileManager.default.createDirectory(
+                at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try Data().write(to: file)
+        }
+        return WineRuntime(installation: fixture.installation, runner: runner, d3dmetal: libraries)
+    }
+
+    @Test func putsD3DMetalFirstOnlyWhenUsedAndThenGivesWinesOwnChoicesDXMT() async throws {
+        let runtime = try d3dmetalRuntime()
+        let steam = #"[HKEY_CURRENT_USER\Software\Wine\AppDefaults\steam.exe\DllOverrides]"#
+        let program = WindowsProgram(executable: URL(filePath: "/Game.exe"))
+        try await runtime.applyLaunchSettings(
+            GraphicsConfiguration(
+                defaultBackend: .dxmt, programOverrides: ["steam.exe": .wined3d, "Game.exe": .d3dmetal]),
+            in: prefix)
+        #expect(try registry().contains(steam + "\r\n" + #""d3d11"="native""#))
+        #expect(runtime.makeCommand(running: program, prefix: prefix).environment["WINEDLLPATH_PREPEND"] != nil)
+
+        try await runtime.applyLaunchSettings(
+            GraphicsConfiguration(defaultBackend: .dxmt, programOverrides: ["steam.exe": .wined3d]), in: prefix)
+        #expect(try registry().contains(steam + "\r\n" + #""d3d11"="builtin""#))
+        #expect(runtime.makeCommand(running: program, prefix: prefix).environment["WINEDLLPATH_PREPEND"] == nil)
     }
 
     @Test func switchesOffWinesCrashDialog() async throws {

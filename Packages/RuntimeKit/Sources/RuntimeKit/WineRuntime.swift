@@ -68,7 +68,9 @@ public struct WineRuntime: CompatibilityRuntime {
             environment["WINE_D3D_CONFIG"] = Self.openGLRenderer
             environment.merge(Self.crossOverSettings) { _, runtimeValue in runtimeValue }
         }
-        if usesD3DMetal, let d3dmetal {
+        if usesD3DMetal, let d3dmetal,
+            FileManager.default.fileExists(atPath: prefix.appending(path: WineLaunchSettings.d3dmetalMarker).path)
+        {
             environment[Self.libraryPathFirst] = d3dmetal.libraryPath.path
             environment[Self.rosettaCodeRegions] = d3dmetal.sharedLibrary.path
         }
@@ -142,11 +144,21 @@ public struct WineRuntime: CompatibilityRuntime {
             throw RuntimeError.unsafeProgramName(unsafe)
         }
         let setup = WineLaunchSettings(installation: installation, prefix: prefix)
+        let marker = prefix.appending(path: WineLaunchSettings.d3dmetalMarker)
+        let usesD3DMetalNow = usesD3DMetal && configuration.backends.contains(.d3dmetal)
+        let effective =
+            usesD3DMetalNow && supportedGraphicsBackends.contains(.dxmt)
+            ? configuration.replacing(.wined3d, with: .dxmt) : configuration
         do {
-            if configuration.backends.contains(.dxmt) {
+            if effective.backends.contains(.dxmt) {
                 try setup.copyDXMT()
             }
-            try setup.writeRegistryFile(for: configuration)
+            try setup.writeRegistryFile(for: effective)
+            if usesD3DMetalNow {
+                try Data().write(to: marker)
+            } else if FileManager.default.fileExists(atPath: marker.path) {
+                try FileManager.default.removeItem(at: marker)
+            }
         } catch {
             throw RuntimeError.graphicsSetupFailed(reason: "\(error)")
         }

@@ -33,7 +33,7 @@ Option 2.
 ## Consequences
 
 * The user must download the toolkit from Apple with their own Apple ID; version 3.0 is the one known to work.
-* With D3DMetal imported, the "Wine's own" choice on that runtime also reaches D3DMetal's `d3d11` and `dxgi`, because they come first. In the throwaway test Steam's programs survived that, but the maintainer's signed in Steam hung in its compositor (2026-10-16); with `steam.exe` and `steamwebhelper.exe` on DXMT it worked. So on such a runtime Steam's programs must use DXMT. Making that automatic (and checking DXMT for Steam on the standard runtime) is a follow up.
+* With D3DMetal imported, the "Wine's own" choice on that runtime also reached D3DMetal's `d3d11` and `dxgi`, because they came first. In the throwaway test Steam's programs survived that, but the maintainer's signed in Steam hung in its compositor (2026-10-16); with `steam.exe` and `steamwebhelper.exe` on DXMT it worked. So on such a runtime Steam's programs must use DXMT. Since 2026-10-16 this is automatic: D3DMetal's folder is put first only for launches whose settings use D3DMetal, and in those launches programs set to Wine's own get DXMT. Checking DXMT for Steam on the standard runtime is still a follow up.
 * Direct3D 12 games need "D3DMetal (DirectX 12)" set for their program; for Steam games that is a per program setting on the Steam entry for now. Choosing it automatically is a follow up.
 * A runtime without patch 0004 ignores the setting and quietly uses Wine's own Direct3D 12; the runtime detail screen only checks the CrossOver marker.
 * Not yet proven with a real Direct3D 12 game; the Wukong benchmark is the next test.
