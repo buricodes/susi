@@ -1,0 +1,30 @@
+import CoreModels
+
+public struct ClientSetup: Sendable, Equatable {
+    public let gameID: GameID
+    public let displayName: String
+    public let installerAddress: String
+    public let installerHosts: Set<String>
+    public let silentInstall: [String]
+    public let clientRelativePath: String
+    public let graphicsBackend: GraphicsBackend
+    public let programBackends: [String: GraphicsBackend]
+    public let prefersCrossOverRuntime: Bool
+}
+
+extension SteamClient {
+    public static let setup = ClientSetup(
+        gameID: gameID, displayName: displayName, installerAddress: installerAddress, installerHosts: installerHosts,
+        silentInstall: silentInstall, clientRelativePath: clientRelativePath, graphicsBackend: graphicsBackend,
+        programBackends: programBackends, prefersCrossOverRuntime: false)
+}
+
+public enum RockstarLauncher {
+    public static let gameID = GameID("rockstar-games-launcher")
+    public static let setup = ClientSetup(
+        gameID: gameID, displayName: "Rockstar Games Launcher",
+        installerAddress: "https://gamedownloads.rockstargames.com/public/installer/Rockstar-Games-Launcher.exe",
+        installerHosts: ["gamedownloads.rockstargames.com"], silentInstall: ["/quiet", "/norestart"],
+        clientRelativePath: "drive_c/Program Files/Rockstar Games/Launcher/Launcher.exe", graphicsBackend: .wined3d,
+        programBackends: [:], prefersCrossOverRuntime: true)
+}

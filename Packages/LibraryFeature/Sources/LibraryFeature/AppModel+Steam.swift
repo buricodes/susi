@@ -8,32 +8,54 @@ extension AppModel {
         entries.contains { $0.id == SteamClient.gameID }
     }
 
-    public func setUpSteam() {
-        guard installProgress == nil, !hasSteam else {
-            return
-        }
-        installProgress = InstallProgress(
-            gameID: SteamClient.gameID, displayName: SteamClient.displayName, stage: .downloading)
-        Task { await runSteamSetup() }
+    public var hasRockstarLauncher: Bool {
+        entries.contains { $0.id == RockstarLauncher.gameID }
     }
 
-    private func runSteamSetup() async {
-        let downloader = InstallerDownloader(
-            folder: environment.downloadsFolder, allowedHosts: SteamClient.installerHosts)
+    public func setUpSteam() {
+        setUp(SteamClient.setup)
+    }
+
+    public func setUpRockstarLauncher() {
+        setUp(RockstarLauncher.setup)
+    }
+
+    private func setUp(_ client: ClientSetup) {
+        guard installProgress == nil, !entries.contains(where: { $0.id == client.gameID }) else {
+            return
+        }
+        installProgress = InstallProgress(gameID: client.gameID, displayName: client.displayName, stage: .downloading)
+        Task { await runSetup(of: client) }
+    }
+
+    private func runSetup(of client: ClientSetup) async {
+        let downloader = InstallerDownloader(folder: environment.downloadsFolder, allowedHosts: client.installerHosts)
+        await refreshRuntimes()
+        let runtime = client.prefersCrossOverRuntime ? crossOverRuntime : nil
         do {
-            let installer = try await downloader.download(SteamClient.installerAddress)
+            let installer = try await downloader.download(client.installerAddress)
             await runInstall(
-                installer.file, for: SteamClient.gameID, arguments: SteamClient.silentInstall,
-                expecting: SteamClient.clientRelativePath)
+                installer.file, for: client.gameID, arguments: client.silentInstall,
+                expecting: client.clientRelativePath, on: runtime)
         } catch {
             installProgress?.stage = .failed(message: (error as? any UserFacingError)?.userMessage ?? "\(error)")
             return
         }
-        if hasSteam {
-            updateGraphics(
-                of: SteamClient.gameID, backend: SteamClient.graphicsBackend,
-                programBackends: SteamClient.programBackends)
+        if entries.contains(where: { $0.id == client.gameID }) {
+            updateGraphics(of: client.gameID, backend: client.graphicsBackend, programBackends: client.programBackends)
+            if let runtime {
+                updateRuntime(of: client.gameID, to: runtime)
+            }
         }
+    }
+
+    private var crossOverRuntime: URL? {
+        runtimeStatuses.first { status in
+            guard case .healthy = status.health else {
+                return false
+            }
+            return makeRuntime(status.installation).isCrossOverBased
+        }?.installation
     }
 
     static let steamUpdateGaveUp =

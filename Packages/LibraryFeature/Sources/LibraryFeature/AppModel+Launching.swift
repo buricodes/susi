@@ -127,7 +127,7 @@ extension AppModel {
             .missingFiles(path: settings.runtimeSearchFolders.map(\.path).joined(separator: ", ")))
     }
 
-    private func healthyRuntime(at installation: URL) throws -> WineRuntime {
+    func healthyRuntime(at installation: URL) throws -> WineRuntime {
         guard let status = runtimeStatuses.first(where: { $0.installation == installation }) else {
             throw LaunchError.runtimeUnavailable(.missingFiles(path: installation.path))
         }

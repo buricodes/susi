@@ -7,7 +7,7 @@ struct LibraryView: View {
     @Binding var selection: GameID?
     let showRuntimes: () -> Void
     @State private var isAddingGame = false
-    @State private var isSettingUpSteam = false
+    @State private var settingUp: ClientSetupView.Client?
 
     var body: some View {
         List(model.entries, selection: $selection) { entry in
@@ -49,7 +49,10 @@ struct LibraryView: View {
             if model.hasSteam {
                 Button("Find Steam Games", systemImage: "arrow.clockwise") { Task { await model.findSteamGames() } }
             } else {
-                Button("Set Up Steam", systemImage: "arrow.down.app") { isSettingUpSteam = true }
+                Button("Set Up Steam", systemImage: "arrow.down.app") { settingUp = .steam }
+            }
+            if !model.hasRockstarLauncher {
+                Button("Set Up Rockstar Games Launcher", systemImage: "star.square") { settingUp = .rockstar }
             }
             Button("Add Game", systemImage: "plus") { isAddingGame = true }
                 .keyboardShortcut("n")
@@ -57,8 +60,8 @@ struct LibraryView: View {
         .sheet(isPresented: $isAddingGame) {
             AddGameView { entry in selection = entry.id }
         }
-        .sheet(isPresented: $isSettingUpSteam) {
-            SteamSetupView { selection = SteamClient.gameID }
+        .sheet(item: $settingUp) { client in
+            ClientSetupView(client: client) { selection = client.setup.gameID }
         }
     }
 }

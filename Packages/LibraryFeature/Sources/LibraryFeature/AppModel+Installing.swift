@@ -13,7 +13,11 @@ extension AppModel {
         let name = displayName.trimmingCharacters(in: .whitespacesAndNewlines)
         let game = UserProfileBuilder.identifier(for: name, avoiding: takenIdentifiers)
         installProgress = InstallProgress(gameID: game, displayName: name, stage: .settingUp)
-        Task { await runInstall(installer, for: game) }
+        Task {
+            let arguments = await Task.detached { WindowsExecutableInspector.silentInstallArguments(for: installer) }
+                .value
+            await runInstall(installer, for: game, arguments: arguments)
+        }
     }
 
     @discardableResult
@@ -46,11 +50,13 @@ extension AppModel {
         }
     }
 
-    func runInstall(_ installer: URL, for game: GameID, arguments: [String] = [], expecting program: String? = nil)
-        async
-    {
+    func runInstall(
+        _ installer: URL, for game: GameID, arguments: [String] = [], expecting program: String? = nil,
+        on installation: URL? = nil
+    ) async {
         do {
-            let runtime = try await healthyRuntime()
+            let runtime =
+                if let installation { try healthyRuntime(at: installation) } else { try await healthyRuntime() }
             let gameInstaller = GameInstaller(
                 runtime: runtime, prefixes: prefixes, logsRoot: environment.logsFolder, redactor: try makeRedactor())
             activeInstaller = gameInstaller

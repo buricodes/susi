@@ -11,6 +11,7 @@ enum PEImports {
     static let delayNameOffset = 4
 
     private struct Section {
+        let name: String
         let virtualAddress: UInt32
         let virtualSize: UInt32
         let rawOffset: UInt32
@@ -37,6 +38,14 @@ enum PEImports {
                     in: image, directory: delayImportDirectory, size: delayDescriptorSize, nameOffset: delayNameOffset))
     }
 
+    static func sectionNames(of executable: URL) -> [String] {
+        guard let handle = try? FileHandle(forReadingFrom: executable) else {
+            return []
+        }
+        defer { try? handle.close() }
+        return image(handle)?.sections.map(\.name) ?? []
+    }
+
     private static func image(_ handle: FileHandle) -> Image? {
         let header = read(handle, at: 0, count: WindowsExecutableInspector.headerBytes)
         guard let peOffset = WindowsExecutableInspector.peOffset(inHeader: header) else {
@@ -60,7 +69,9 @@ enum PEImports {
             guard start + 40 <= header.count else {
                 return nil
             }
+            let nameBytes = header[start..<start + 8].prefix { $0 != 0 }
             return Section(
+                name: String(bytes: nameBytes, encoding: .ascii) ?? "",
                 virtualAddress: value(header, at: start + 12, count: 4),
                 virtualSize: value(header, at: start + 8, count: 4),
                 rawOffset: value(header, at: start + 20, count: 4), rawSize: value(header, at: start + 16, count: 4))

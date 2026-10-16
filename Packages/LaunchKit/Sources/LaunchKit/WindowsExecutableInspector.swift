@@ -13,10 +13,16 @@ public struct WindowsExecutableInfo: Sendable, Equatable {
 public enum WindowsExecutableInspector {
     static let headerBytes = 4096
     static let peOffsetLocation = 0x3C
+    static let wixBundleSection = ".wixburn"
+    static let wixSilentInstall = ["/quiet", "/norestart"]
     static let machines: [UInt16: WindowsArchitecture] = [0x014C: .x86, 0x8664: .x64]
 
     public static func inspect(_ executable: URL) -> WindowsExecutableInfo {
         WindowsExecutableInfo(architecture: architecture(of: executable), isInstalledGame: isInstalledGame(executable))
+    }
+
+    public static func silentInstallArguments(for installer: URL) -> [String] {
+        PEImports.sectionNames(of: installer).contains(wixBundleSection) ? wixSilentInstall : []
     }
 
     static func architecture(inHeader bytes: [UInt8]) -> WindowsArchitecture? {

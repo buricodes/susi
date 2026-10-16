@@ -43,6 +43,18 @@ struct GameInspectorTests {
         #expect(PEImports.libraries(of: file).isEmpty)
     }
 
+    @Test func runsWiXInstallersSilentlyAndOthersAsTheyAre() throws {
+        let installer = try fixture("fixture-installer.exe")
+        #expect(PEImports.sectionNames(of: installer).contains(".text"))
+        #expect(WindowsExecutableInspector.silentInstallArguments(for: installer).isEmpty)
+        var bytes = try Data(contentsOf: installer)
+        let section = try #require(bytes.range(of: Data(".text\0\0\0".utf8)))
+        bytes.replaceSubrange(section, with: Data(".wixburn".utf8))
+        let bundle = folder.appending(path: "Bundle.exe")
+        try bytes.write(to: bundle)
+        #expect(WindowsExecutableInspector.silentInstallArguments(for: bundle) == ["/quiet", "/norestart"])
+    }
+
     @Test func recognisesUnityGamesAndReadsTheirPlayerLibrary() throws {
         try Data(contentsOf: try fixture("d3d11-triangle.exe")).write(to: folder.appending(path: "UnityPlayer.dll"))
         try Data(contentsOf: try fixture("console-hello.exe")).write(to: folder.appending(path: "Game.exe"))
