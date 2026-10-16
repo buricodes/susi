@@ -14,6 +14,7 @@ extension AppModel {
                 return
             }
             let games = await Task.detached { SteamLibrary.installedGames(in: wineprefix) }.value
+            let known = Set(entries.compactMap(\.steamAppID))
             let active = Set(entries.map(\.id).filter { activity(of: $0).isActive })
             let merged = SteamGameEntries.merged(entries, with: games, catalogue: catalogue, keeping: active)
             guard merged != entries else {
@@ -21,6 +22,7 @@ extension AppModel {
             }
             entries = merged
             saveLibrary()
+            await adviseSteam(about: games.filter { !known.contains($0.appID) })
         } catch {
             report(error)
         }

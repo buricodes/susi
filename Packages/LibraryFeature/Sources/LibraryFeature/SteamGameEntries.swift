@@ -49,6 +49,25 @@ enum SteamGameEntries {
         return entry
     }
 
+    static func advised(_ steam: LibraryEntry, with advice: [String: SetupAdvice]) -> LibraryEntry {
+        var result = steam
+        for (program, setup) in advice.sorted(by: { $0.key < $1.key }) {
+            var candidate = result
+            var overrides = candidate.programBackends ?? [:]
+            if let backend = setup.backend, backend != steam.effectiveGraphicsBackend, overrides[program] == nil {
+                overrides[program] = backend
+                candidate.programBackends = overrides
+            }
+            let components = candidate.components ?? []
+            let missing = setup.components.filter { !components.contains($0) }
+            if !missing.isEmpty {
+                candidate.components = components + missing
+            }
+            result = validated(candidate) ?? result
+        }
+        return result
+    }
+
     private static func validated(_ entry: LibraryEntry) -> LibraryEntry? {
         (try? UserProfileBuilder.validatedProfile(for: entry, runtimeID: WineRuntime.runtimeID)).map { _ in entry }
     }

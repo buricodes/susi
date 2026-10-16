@@ -89,4 +89,33 @@ struct SteamGameEntriesTests {
         return try ProfileValidator(supportedRuntimes: [RuntimeID("wine")])
             .validate(JSONSerialization.data(withJSONObject: profile))
     }
+
+    private static let steamClient = LibraryEntry(
+        id: SteamClient.gameID, displayName: "Steam", gameFolder: URL(filePath: "/Prefixes/steam/wine"),
+        executableName: SteamClient.clientRelativePath, arguments: [], graphicsBackend: SteamClient.graphicsBackend,
+        programBackends: SteamClient.programBackends)
+
+    @Test func givesNewSteamGamesTheirAdvisedGraphicsAndComponents() {
+        let advised = SteamGameEntries.advised(
+            Self.steamClient,
+            with: [
+                "Old.exe": SetupAdvice(backend: .wined3d, components: [.vcrun2022]),
+                "Modern.exe": SetupAdvice(backend: .dxmt, components: [.wineMono, .vcrun2022]),
+            ])
+        #expect(advised.programBackends?["Old.exe"] == .wined3d)
+        #expect(advised.programBackends?["Modern.exe"] == nil)
+        #expect(advised.components == [.wineMono, .vcrun2022])
+    }
+
+    @Test func neverReplacesAChoiceAlreadyMade() {
+        let advised = SteamGameEntries.advised(
+            Self.steamClient, with: ["steam.exe": SetupAdvice(backend: .d3dmetal, components: [])])
+        #expect(advised == Self.steamClient)
+    }
+
+    @Test func skipsProgramNamesAProfileCannotHold() {
+        let advised = SteamGameEntries.advised(
+            Self.steamClient, with: ["Odd&Name.exe": SetupAdvice(backend: .wined3d, components: [])])
+        #expect(advised == Self.steamClient)
+    }
 }

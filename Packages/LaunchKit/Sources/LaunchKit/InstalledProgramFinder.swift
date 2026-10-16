@@ -26,7 +26,11 @@ public enum InstalledProgramFinder {
 
     private static func gamePrograms(_ programs: some Sequence<URL>) -> [URL] {
         programs.filter(isGameProgram)
-            .sorted { ($0.pathComponents.count, $0.path) < ($1.pathComponents.count, $1.path) }
+            .sorted { (rank($0), $0.pathComponents.count, $0.path) < (rank($1), $1.pathComponents.count, $1.path) }
+    }
+
+    private static func rank(_ program: URL) -> Int {
+        program.lastPathComponent.lowercased().hasSuffix(GameInspector.unrealProgramSuffix) ? 0 : 1
     }
 
     private static func isGameProgram(_ url: URL) -> Bool {

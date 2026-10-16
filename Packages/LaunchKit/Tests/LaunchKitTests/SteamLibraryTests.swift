@@ -31,6 +31,18 @@ struct SteamLibraryTests {
         #expect(games.first?.programRelativePath == "Binaries/Win64/Deep.exe")
     }
 
+    @Test func picksUnrealsRealProgramOverItsLauncher() throws {
+        let fixture = try SteamPrefixFixture()
+        try fixture.addGame(appID: "80", name: "Unreal", installdir: "Unreal", program: "launcher.exe")
+        let binaries = fixture.gameFolder("Unreal").appending(path: "Unreal/Binaries/Win64")
+        try FileManager.default.createDirectory(at: binaries, withIntermediateDirectories: true)
+        try Data().write(to: binaries.appending(path: "Unreal-Win64-Shipping.exe"))
+
+        let games = SteamLibrary.installedGames(in: fixture.wineprefix)
+
+        #expect(games.first?.programRelativePath == "Unreal/Binaries/Win64/Unreal-Win64-Shipping.exe")
+    }
+
     @Test func readsEveryLibraryOnDriveC() throws {
         let fixture = try SteamPrefixFixture()
         let second = fixture.wineprefix.appending(path: "drive_c/SteamLibrary")

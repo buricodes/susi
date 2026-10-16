@@ -31,12 +31,14 @@ struct GameDetailView: View {
                     Section("Game") {
                         LabeledContent("Folder", value: entry.gameFolder.path)
                         LabeledContent("Steam app", value: String(appID))
+                        DetectedGameView(program: entry.executable)
                         launchOptionsField
                         Text(Self.steamGameNote).foregroundStyle(.secondary)
                     }
                 } else {
                     Section("Game") {
                         LabeledContent("Program", value: entry.executable.path)
+                        DetectedGameView(program: entry.executable)
                         RuntimePicker(entry: entry)
                         launchOptionsField
                     }
