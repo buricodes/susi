@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "profileId": "black-myth-wukong-benchmark",
+  "profileVersion": 1,
+  "testedOn": "2026-10-16",
+  "tester": "buricodes (maintainer)",
+  "configuration": {
+    "macModel": "Mac17,2",
+    "chip": "M5",
+    "macOSVersion": "26.5.1",
+    "runtimeId": "wine",
+    "runtimeVersion": "11.0",
+    "runtimeBuild": "wine-cx26.3-vulkan: CrossOver 26.3.0 source (Wine 11.0) with patches 0003 and 0004, MoltenVK 1.4.2, DXMT 0.80; MSync on",
+    "graphicsBackend": "dxmt",
+    "titleVersion": "Game version 1.0.3.14649, Steam build 15365379",
+    "source": "Steam (free), app 3132990, installed through the Steam client in Susi",
+    "executableSHA256": "24ab4a0f9fa2a395c741c469656bef365008efc48913cba97d58c90c7b5792e4"
+  },
+  "steps": [
+    { "step": "configuration", "result": "pass", "notes": "Recorded above. Unreal Engine 5, run with Direct3D 11 through DXMT and Direct3D 12 switched off for b1-Win64-Shipping.exe; Steam's own programs on DXMT; Wine Mono installed; D3DMetal 3.0 imported but not used by the game." },
+    { "step": "freshPrefix", "result": "pass", "notes": "Steam's own Windows environment, shared by Steam games (ADR 0011), moved to the CrossOver source runtime." },
+    { "step": "install", "result": "pass", "notes": "Installed by the maintainer in Steam's window; Susi found it in Steam's manifests." },
+    { "step": "launch", "result": "pass", "notes": "Started from Steam, first launch option. Unreal showed an AMD driver warning (answered No). DXMT reported feature level 11_1." },
+    { "step": "play", "result": "pass", "notes": "The full benchmark ran to its results screen: 60 FPS average, 85 maximum, 49 low 5%, 10 minimum. The maintainer: smooth, nothing felt wrong; graphics decent, not the full look at Low." },
+    { "step": "relaunch", "result": "notRun", "notes": "Only one complete run on DXMT was made." },
+    { "step": "inputAudioDisplay", "result": "notRun", "notes": "Windowed only (set in the game's settings because full screen picked a portrait monitor); sound not reported; the benchmark has no gameplay input." },
+    { "step": "performance", "result": "pass", "notes": "60 FPS average at 900 x 1600, Low preset, FSR super resolution 45, frame generation on, as shown by the benchmark." },
+    { "step": "diagnostics", "result": "pass", "notes": "Steam's redacted launch log kept in the app's Logs folder (launch 20261016-140018-857); the benchmark's results screen captured by the maintainer." }
+  ],
+  "performance": "60 FPS average (maximum 85, low 5% 49, minimum 10) at 900 x 1600 windowed, Low preset, FSR and frame generation, Direct3D 11 on DXMT"
+}

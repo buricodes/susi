@@ -25,6 +25,10 @@ public struct D3DMetalLibraries: Sendable, Equatable {
         }
     }
 
+    var sharedLibrary: URL {
+        folder.appending(path: "\(Self.externalFolder)/\(Self.sharedLibraryName)")
+    }
+
     var libraryPath: URL {
         folder.appending(path: Self.wineFolder, directoryHint: .isDirectory)
     }

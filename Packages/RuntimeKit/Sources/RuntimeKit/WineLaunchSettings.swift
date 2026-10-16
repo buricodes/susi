@@ -13,6 +13,8 @@ struct WineLaunchSettings {
     ]
     static let programListFile = ".susi-graphics-programs"
     static let overrideModes: [GraphicsBackend: String] = [.wined3d: "builtin", .dxmt: "native", .d3dmetal: "builtin"]
+    static let direct3D12Libraries = ["d3d12", "d3d12core"]
+    static let direct3D12Modes: [GraphicsBackend: String] = [.wined3d: "builtin", .dxmt: "", .d3dmetal: "builtin"]
 
     let installation: URL
     let prefix: URL
@@ -53,6 +55,8 @@ struct WineLaunchSettings {
 
     private func section(_ key: String, backend: GraphicsBackend) -> [String] {
         let mode = Self.overrideModes[backend] ?? "builtin"
-        return ["[\(key)]"] + Self.direct3DLibraries.map { "\"\($0)\"=\"\(mode)\"" } + [""]
+        let direct3D12Mode = Self.direct3D12Modes[backend] ?? "builtin"
+        return ["[\(key)]"] + Self.direct3DLibraries.map { "\"\($0)\"=\"\(mode)\"" }
+            + Self.direct3D12Libraries.map { "\"\($0)\"=\"\(direct3D12Mode)\"" } + [""]
     }
 }

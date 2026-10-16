@@ -15,6 +15,7 @@ public struct WineRuntime: CompatibilityRuntime {
     static let crossOverMarker = "share/susi/crossover"
     static let openGLRenderer = "renderer=gl"
     static let libraryPathFirst = "WINEDLLPATH_PREPEND"
+    static let rosettaCodeRegions = "CX_APPLEGPTK_LIBD3DSHARED_PATH"
     static let crossOverSettings = ["WINEMSYNC": "1"]
 
     public static let runtimeID = RuntimeID("wine")
@@ -69,6 +70,7 @@ public struct WineRuntime: CompatibilityRuntime {
         }
         if usesD3DMetal, let d3dmetal {
             environment[Self.libraryPathFirst] = d3dmetal.libraryPath.path
+            environment[Self.rosettaCodeRegions] = d3dmetal.sharedLibrary.path
         }
         return ProcessCommand(
             executable: wine, arguments: [program.executable.path] + program.arguments, environment: environment,

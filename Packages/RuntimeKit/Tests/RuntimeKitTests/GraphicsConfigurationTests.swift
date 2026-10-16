@@ -55,6 +55,20 @@ struct GraphicsConfigurationTests {
         #expect(runner.commands.last?.environment["WINEPREFIX"] == prefix.path)
     }
 
+    @Test func switchesOffDirect3D12ForDXMTProgramsSoGamesFallBackToDirect3D11() async throws {
+        let configuration = GraphicsConfiguration(
+            defaultBackend: .wined3d, programOverrides: ["Game-Win64-Shipping.exe": .dxmt])
+        try await runtime.applyLaunchSettings(configuration, in: prefix)
+        let text = try registry()
+        let section = #"[HKEY_CURRENT_USER\Software\Wine\AppDefaults\Game-Win64-Shipping.exe\DllOverrides]"#
+        let values = [
+            #""d3d11"="native""#, #""dxgi"="native""#, #""d3d10core"="native""#, #""d3d12"="""#, #""d3d12core"="""#,
+        ]
+        #expect(text.contains(([section] + values).joined(separator: "\r\n")))
+        #expect(text.contains(#"[HKEY_CURRENT_USER\Software\Wine\DllOverrides]"#))
+        #expect(text.contains(#""d3d12"="builtin""#))
+    }
+
     @Test func switchesOffWinesCrashDialog() async throws {
         try await runtime.applyLaunchSettings(GraphicsConfiguration(defaultBackend: .wined3d), in: prefix)
         #expect(

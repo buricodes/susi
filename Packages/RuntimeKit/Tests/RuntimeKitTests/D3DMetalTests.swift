@@ -110,6 +110,9 @@ struct D3DMetalTests {
         #expect(crossOver.environment["WINEMSYNC"] == "1")
         #expect(crossOver.environment["WINEDLLPATH_PREPEND"] == destination.appending(path: "wine").path)
         #expect(crossOver.environment["WINEDLLPATH"] == nil)
+        #expect(
+            crossOver.environment["CX_APPLEGPTK_LIBD3DSHARED_PATH"]
+                == destination.appending(path: "external/libd3dshared.dylib").path)
         let withoutToolkit = command(WineRuntime(installation: fixture.installation))
         #expect(withoutToolkit.environment["WINEDLLPATH_PREPEND"] == nil)
     }
