@@ -29,7 +29,7 @@ public struct WindowsComponent: Sendable, Equatable {
 
     static let microsoftHost = "download.visualstudio.microsoft.com"
     static let wineHQHost = "dl.winehq.org"
-    static let allowedHosts: Set<String> = [microsoftHost, wineHQHost]
+    public static let allowedHosts: Set<String> = [microsoftHost, wineHQHost]
     private static let microsoftDownloads = "https://\(microsoftHost)/download/pr/"
     private static let quietInstall = ["/install", "/quiet", "/norestart"]
     private static let installerSuccessCodes: Set<Int32> = [0, 1638, 3010]

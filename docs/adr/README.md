@@ -19,6 +19,7 @@
 | 0015 | Starting settings from the game's own files | Accepted, to be reviewed |
 | 0016 | Spotting frozen games and trying another setup | Accepted, to be reviewed |
 | 0017 | Remembering good runs and sharing setups as drafts | Accepted, to be reviewed |
+| 0018 | Susi installs its Wine runtime from a pinned archive | Accepted for the app side; hosting waits |
 
 ## Backlog (to be decided in Phase 0)
 

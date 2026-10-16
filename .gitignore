@@ -13,7 +13,8 @@ xcuserdata/
 *.exe.local
 Games/
 Prefixes/
-Runtimes/
+Runtimes/*
+!Runtimes/runtimes.json
 *.p12
 *.cer
 *.mobileprovision

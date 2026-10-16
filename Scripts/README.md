@@ -55,3 +55,15 @@ Turns the square logo `App/Resources/logo.png` into `AppIcon.icns` with every si
 swift Scripts/make-app-icon.swift App/Resources/logo.png AppIcon.icns
 ```
 
+## `package-runtime.sh` (ADR 0018)
+
+Packs a built Wine runtime folder into `<name>.tar.xz` for Susi's Get Wine section and prints the `runtimes.json` entry for it (name, Wine version, SHA 256, size). The address is added by hand once the file is hosted.
+
+```bash
+Scripts/package-runtime.sh ~/Wine/wine-cx26.3-vulkan /path/to/output
+```
+
+* **Writes only the archive** in the output folder (created if missing). Runs the runtime's own `wine --version` to read its version.
+* Leaves out `.DS_Store` files and macOS extended attribute files (`COPYFILE_DISABLE=1`).
+* Compression uses one core and takes a few minutes for a 561 MB runtime (85 MB packed).
+

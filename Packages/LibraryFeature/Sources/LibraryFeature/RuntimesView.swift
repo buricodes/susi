@@ -12,14 +12,12 @@ struct RuntimesView: View {
                     RuntimeRow(status: status, isInUse: model.settings.preferredRuntime == status.installation)
                         .tag(status.installation)
                 }
+                if model.runtimeStatuses.isEmpty {
+                    Text("No Wine found yet. Get one below, or add a folder that contains Wine in Settings.")
+                        .foregroundStyle(.secondary)
+                }
             }
-        }
-        .overlay {
-            if model.runtimeStatuses.isEmpty {
-                ContentUnavailableView(
-                    "No Wine found", systemImage: "shippingbox",
-                    description: Text("Add the folder that contains Wine in Settings."))
-            }
+            GetRuntimeSection()
         }
         .navigationTitle("Runtimes")
         .toolbar {

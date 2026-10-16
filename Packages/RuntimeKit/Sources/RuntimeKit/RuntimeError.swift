@@ -16,6 +16,7 @@ public enum RuntimeError: UserFacingError, Equatable {
     case checksumMismatch(address: String, expected: String, actual: String)
     case componentInstallFailed(component: WindowsComponentID, reason: String)
     case d3dmetalImportFailed(reason: String)
+    case runtimeInstallFailed(reason: String)
 
     public var category: FailureCategory {
         switch self {
@@ -31,6 +32,8 @@ public enum RuntimeError: UserFacingError, Equatable {
             .missingDependency
         case .unsupportedGraphicsBackend, .unsafeProgramName, .d3dmetalImportFailed:
             .configurationError
+        case .runtimeInstallFailed:
+            .runtimeMissing
         }
     }
 
@@ -60,6 +63,8 @@ public enum RuntimeError: UserFacingError, Equatable {
             "\(component.displayName) could not be installed."
         case .d3dmetalImportFailed:
             "D3DMetal could not be taken from that file."
+        case .runtimeInstallFailed:
+            "The Wine runtime could not be installed, so nothing was changed."
         }
     }
 
@@ -95,6 +100,8 @@ public enum RuntimeError: UserFacingError, Equatable {
             "Installing \(component.rawValue) failed: \(reason)"
         case .d3dmetalImportFailed(let reason):
             "D3DMetal import failed: \(reason)"
+        case .runtimeInstallFailed(let reason):
+            "Runtime install failed: \(reason)"
         }
     }
 
@@ -110,6 +117,11 @@ public enum RuntimeError: UserFacingError, Equatable {
             [
                 SuggestedAction(
                     title: "Choose the Game Porting Toolkit disk image you downloaded from developer.apple.com")
+            ]
+        case .runtimeInstallFailed:
+            [
+                SuggestedAction(
+                    title: "Check your internet connection and try again, or choose the runtime file Susi offers")
             ]
         default:
             []

@@ -10,26 +10,28 @@ public struct VerifiedDownloader: ComponentSource {
     private let https: HTTPSDownload
 
     public init(
-        cacheFolder: URL,
+        cacheFolder: URL, allowedHosts: Set<String> = WindowsComponent.allowedHosts,
         fetch: @escaping @Sendable (URL) async throws -> (URL, URLResponse) = HTTPSDownload.sessionDownload
     ) {
         self.cacheFolder = cacheFolder
-        self.https = HTTPSDownload(allowedHosts: WindowsComponent.allowedHosts, fetch: fetch)
+        self.https = HTTPSDownload(allowedHosts: allowedHosts, fetch: fetch)
     }
 
     public func file(for installer: WindowsComponent.Installer) async throws -> URL {
-        let source = try https.checkedSource(installer.address)
-        let cached = cacheFolder.appending(path: "\(installer.sha256)-\(source.lastPathComponent)")
-        if FileManager.default.fileExists(atPath: cached.path),
-            try FileFingerprint.sha256(of: cached) == installer.sha256
-        {
+        try await file(at: installer.address, sha256: installer.sha256)
+    }
+
+    public func file(at address: String, sha256: String) async throws -> URL {
+        let source = try https.checkedSource(address)
+        let cached = cacheFolder.appending(path: "\(sha256)-\(source.lastPathComponent)")
+        if FileManager.default.fileExists(atPath: cached.path), try FileFingerprint.sha256(of: cached) == sha256 {
             return cached
         }
         let downloaded = try await https.download(source)
         defer { try? FileManager.default.removeItem(at: downloaded) }
         let actual = try FileFingerprint.sha256(of: downloaded)
-        guard actual == installer.sha256 else {
-            throw RuntimeError.checksumMismatch(address: installer.address, expected: installer.sha256, actual: actual)
+        guard actual == sha256 else {
+            throw RuntimeError.checksumMismatch(address: address, expected: sha256, actual: actual)
         }
         do {
             try FileManager.default.createDirectory(at: cacheFolder, withIntermediateDirectories: true)
@@ -38,7 +40,7 @@ public struct VerifiedDownloader: ComponentSource {
             }
             try FileManager.default.moveItem(at: downloaded, to: cached)
         } catch {
-            throw RuntimeError.downloadFailed(address: installer.address, reason: "\(error)")
+            throw RuntimeError.downloadFailed(address: address, reason: "\(error)")
         }
         return cached
     }

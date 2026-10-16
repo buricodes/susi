@@ -33,7 +33,7 @@ public struct RootView: View {
             .navigationSplitViewColumnWidth(min: 160, ideal: 180)
         } content: {
             switch section ?? .library {
-            case .library: LibraryView(selection: $selectedGame)
+            case .library: LibraryView(selection: $selectedGame) { section = .runtimes }
             case .runtimes: RuntimesView(selection: $selectedRuntime)
             case .diagnostics: DiagnosticsView(selection: $selectedGame)
             }

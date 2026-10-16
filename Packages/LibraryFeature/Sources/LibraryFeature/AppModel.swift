@@ -50,6 +50,9 @@ public final class AppModel {
     public internal(set) var problem: String?
     public internal(set) var isImportingD3DMetal = false
     public internal(set) var frozenGames: Set<GameID> = []
+    public internal(set) var runtimeReleases: [RuntimeRelease] = []
+    public internal(set) var runtimeInstall: RuntimeInstallProgress?
+    public internal(set) var hasCheckedRuntimes = false
     public let host = HostInfo.current()
 
     let environment: AppEnvironment
@@ -77,6 +80,8 @@ public final class AppModel {
             report(error)
         }
         if let root = environment.catalogueRoot {
+            runtimeReleases = RuntimeRelease.catalogue(
+                in: root.appending(path: "Runtimes", directoryHint: .isDirectory))
             catalogue = await Task.detached {
                 ProfileCatalogue.load(
                     from: root.appending(path: "Profiles", directoryHint: .isDirectory),
@@ -100,6 +105,7 @@ public final class AppModel {
     public func refreshRuntimes() async {
         let manager = RuntimeManager(detector: WineRuntimeDetector(searchFolders: settings.runtimeSearchFolders))
         runtimeStatuses = await manager.refresh()
+        hasCheckedRuntimes = true
     }
 
     public func setRuntimeSearchFolders(_ folders: [URL]) async {

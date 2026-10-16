@@ -5,6 +5,7 @@ import SwiftUI
 struct LibraryView: View {
     @Environment(AppModel.self) private var model
     @Binding var selection: GameID?
+    let showRuntimes: () -> Void
     @State private var isAddingGame = false
     @State private var isSettingUpSteam = false
 
@@ -23,6 +24,17 @@ struct LibraryView: View {
                 }
                 Spacer()
                 PlayStopButton(game: entry.id)
+            }
+        }
+        .safeAreaInset(edge: .top) {
+            if model.needsRuntime {
+                HStack {
+                    Label("Susi needs a Wine runtime to run games.", systemImage: "shippingbox")
+                    Spacer()
+                    Button("Get Wine…", action: showRuntimes)
+                }
+                .padding()
+                .background(.bar)
             }
         }
         .overlay {
