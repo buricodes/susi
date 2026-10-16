@@ -95,11 +95,12 @@ extension AppModel {
 
     private func startInSteam(_ entry: LibraryEntry, appID: Int, with steam: SteamController) async throws {
         activities[entry.id] = .startingInSteam
+        let arguments = await launchArguments(for: entry)
         if try await steam.isClientRunning() || activity(of: SteamClient.gameID).isActive {
             try await waitForSteamClient()
-            try await steam.requestLaunch(appID: appID, arguments: entry.arguments)
+            try await steam.requestLaunch(appID: appID, arguments: arguments)
         } else {
-            try await startSteamClient(adding: SteamClient.launchArguments(for: appID) + entry.arguments)
+            try await startSteamClient(adding: SteamClient.launchArguments(for: appID) + arguments)
         }
         guard try await steam.waitUntilRunning(installFolder: entry.gameFolder) else {
             throw SteamError.gameDidNotStart(appID: appID)

@@ -55,7 +55,7 @@ public enum GameInspector {
             needsVisualCPlusPlus: visualCPlusPlusLibraries.contains { libraries.contains($0) && !bundled.contains($0) })
     }
 
-    static func engine(of program: URL) -> GameEngine? {
+    public static func engine(of program: URL) -> GameEngine? {
         let folder = program.deletingLastPathComponent()
         let name = program.deletingPathExtension().lastPathComponent
         let siblings = Set((try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? [])

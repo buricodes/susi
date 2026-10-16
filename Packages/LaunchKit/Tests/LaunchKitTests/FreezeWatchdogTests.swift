@@ -103,4 +103,14 @@ struct SetupOrderTests {
         #expect(
             GameSetupAdvisor.nextBackend(for: inspection, available: all, tried: [.dxmt, .d3dmetal, .wined3d]) == nil)
     }
+
+    @Test func asksUnrealGamesOnD3DMetalForDirect3D12UnlessAlreadyChosen() {
+        #expect(
+            GameSetupAdvisor.launchArguments(["-windowed"], engine: .unreal, backend: .d3dmetal) == [
+                "-windowed", "-dx12",
+            ])
+        #expect(GameSetupAdvisor.launchArguments(["-DX11"], engine: .unreal, backend: .d3dmetal) == ["-DX11"])
+        #expect(GameSetupAdvisor.launchArguments([], engine: .unreal, backend: .dxmt).isEmpty)
+        #expect(GameSetupAdvisor.launchArguments([], engine: .unity, backend: .d3dmetal).isEmpty)
+    }
 }

@@ -14,6 +14,12 @@ extension AppModel {
         }.value
     }
 
+    func launchArguments(for entry: LibraryEntry) async -> [String] {
+        let executable = entry.executable
+        let engine = await Task.detached { GameInspector.engine(of: executable) }.value
+        return GameSetupAdvisor.launchArguments(entry.arguments, engine: engine, backend: backendInUse(by: entry))
+    }
+
     func adviseSteam(about games: [SteamGame]) async {
         var advice: [String: SetupAdvice] = [:]
         for game in games where catalogue.profile(matchingSteamAppID: game.appID) == nil {

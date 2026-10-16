@@ -48,7 +48,9 @@ extension AppModel {
     func run(_ entry: LibraryEntry) async {
         do {
             let runtime = try await healthyRuntime(for: entry.id)
-            let profile = try UserProfileBuilder.validatedProfile(for: entry, runtimeID: runtime.id)
+            var launched = entry
+            launched.arguments = await launchArguments(for: entry)
+            let profile = try UserProfileBuilder.validatedProfile(for: launched, runtimeID: runtime.id)
             let supervisor = try supervisor(for: runtime)
             let request = LaunchRequest(gameID: entry.id, profile: profile, gameFolder: entry.gameFolder)
             let game = entry.id

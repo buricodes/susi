@@ -11,6 +11,9 @@ public struct SetupAdvice: Sendable, Equatable {
 }
 
 public enum GameSetupAdvisor {
+    static let unrealDirect3D12Option = "-dx12"
+    static let unrealGraphicsOptions: Set<String> = ["-dx11", "-dx12", "-d3d11", "-d3d12", "-vulkan", "-opengl"]
+
     public static func advice(for inspection: GameInspection, available: Set<GraphicsBackend>) -> SetupAdvice {
         let backend = inspection.graphicsAPIs.isEmpty ? nil : backends(for: inspection, available: available).first
         return SetupAdvice(backend: backend, components: components(for: inspection))
@@ -35,6 +38,13 @@ public enum GameSetupAdvisor {
         for inspection: GameInspection, available: Set<GraphicsBackend>, tried: [GraphicsBackend]
     ) -> GraphicsBackend? {
         backends(for: inspection, available: available).first { !tried.contains($0) }
+    }
+
+    public static func launchArguments(
+        _ arguments: [String], engine: GameEngine?, backend: GraphicsBackend
+    ) -> [String] {
+        let chosen = arguments.contains { unrealGraphicsOptions.contains($0.lowercased()) }
+        return engine == .unreal && backend == .d3dmetal && !chosen ? arguments + [unrealDirect3D12Option] : arguments
     }
 
     private static func components(for inspection: GameInspection) -> [WindowsComponentID] {
