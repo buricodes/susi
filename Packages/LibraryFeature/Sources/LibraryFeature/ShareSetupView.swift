@@ -20,7 +20,7 @@ struct ShareSetupView: View {
                     value: "\(GraphicsSettingsView.name(of: run.backend)), \(run.minutes) minutes, "
                         + run.endedAt.formatted(date: .abbreviated, time: .omitted))
             } else {
-                Text("Susi remembers a setup once the game runs 10 minutes without freezing or crashing.")
+                Text("Susi remembers a setup once the game runs 10 minutes without freezing and then closes normally.")
                     .foregroundStyle(.secondary)
             }
             Button(isSharing ? "Saving…" : "Share Setup…") { share() }

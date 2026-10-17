@@ -1,5 +1,6 @@
 import CoreModels
 import Foundation
+import LaunchKit
 import ProfileKit
 import Testing
 
@@ -44,6 +45,19 @@ struct AppModelTests {
         #expect(model.canTryAnotherSetup(game))
         model.activities[game] = .finished(.exited(code: 0))
         #expect(!model.canTryAnotherSetup(game))
+    }
+
+    @Test func neverOffersAnotherSetupForAStoreClient() async throws {
+        let model = AppModel(environment: environment)
+        await model.load()
+        let launcher = try #require(
+            await model.add(
+                LibraryEntry(
+                    id: RockstarLauncher.gameID, displayName: "Rockstar Games Launcher",
+                    gameFolder: URL(filePath: "/Prefix/Launcher"), executableName: "Launcher.exe", arguments: [])))
+        model.activities[launcher.id] = .running
+        model.frozenGames.insert(launcher.id)
+        #expect(!model.canTryAnotherSetup(launcher.id))
     }
 
     @Test func remembersOnlyLongRunsThatEndedCleanly() async throws {

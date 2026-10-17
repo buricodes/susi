@@ -54,7 +54,8 @@ extension AppModel {
     private func sharedSetup(for entry: LibraryEntry) async throws -> SharedSetup {
         let runtime = try await healthyRuntime(for: entry.steamAppID == nil ? entry.id : SteamClient.gameID)
         let executable = entry.executable
-        let available = availableBackends
+        let runner = entries.first { $0.id == (entry.steamAppID == nil ? entry.id : SteamClient.gameID) } ?? entry
+        let available = availableBackends(for: runner)
         let (fingerprint, advice) = try await Task.detached {
             (
                 try FileFingerprint.sha256(of: executable),

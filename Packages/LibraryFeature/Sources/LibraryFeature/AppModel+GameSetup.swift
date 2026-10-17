@@ -3,12 +3,18 @@ import Foundation
 import LaunchKit
 
 extension AppModel {
-    var availableBackends: Set<GraphicsBackend> {
-        hasD3DMetal ? [.wined3d, .dxmt, .d3dmetal] : [.wined3d, .dxmt]
+    func availableBackends(for runner: LibraryEntry) -> Set<GraphicsBackend> {
+        let healthy = runtimeStatuses.first { status in
+            if case .healthy = status.health { true } else { false }
+        }
+        guard let installation = runner.runtimeInstallation ?? settings.preferredRuntime ?? healthy?.installation else {
+            return [.wined3d]
+        }
+        return makeRuntime(installation).supportedGraphicsBackends
     }
 
-    func advice(for program: URL) async -> SetupAdvice {
-        let available = availableBackends
+    func advice(for program: URL, runningIn runner: LibraryEntry) async -> SetupAdvice {
+        let available = availableBackends(for: runner)
         return await Task.detached {
             GameSetupAdvisor.advice(for: GameInspector.inspect(program), available: available)
         }.value
@@ -21,6 +27,9 @@ extension AppModel {
     }
 
     func adviseSteam(about games: [SteamGame]) async {
+        guard let steam = entries.first(where: { $0.id == SteamClient.gameID }) else {
+            return
+        }
         var advice: [String: SetupAdvice] = [:]
         for game in games {
             let program = game.installFolder.appending(path: game.programRelativePath)
@@ -29,7 +38,7 @@ extension AppModel {
                     own
                 }
             } else {
-                advice[program.lastPathComponent] = await self.advice(for: program)
+                advice[program.lastPathComponent] = await self.advice(for: program, runningIn: steam)
             }
         }
         guard let index = entries.firstIndex(where: { $0.id == SteamClient.gameID }) else {

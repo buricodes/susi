@@ -10,6 +10,10 @@ public struct ClientSetup: Sendable, Equatable {
     public let graphicsBackend: GraphicsBackend
     public let programBackends: [String: GraphicsBackend]
     public let prefersCrossOverRuntime: Bool
+
+    public static func isClient(_ game: GameID) -> Bool {
+        game == SteamClient.gameID || game == RockstarLauncher.gameID
+    }
 }
 
 extension SteamClient {

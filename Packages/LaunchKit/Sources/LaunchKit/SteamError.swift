@@ -8,12 +8,14 @@ public enum SteamError: UserFacingError, Equatable {
     case gameDidNotStart(appID: Int)
     case processListUnavailable(exitCode: Int32)
     case cannotStop(errorNumber: Int32)
+    case restartBlocked(runningGame: String)
 
     public var category: FailureCategory {
         switch self {
         case .notSetUp, .clientNotRunning:
             .configurationError
-        case .clientDidNotStart, .requestRefused, .gameDidNotStart, .processListUnavailable, .cannotStop:
+        case .clientDidNotStart, .requestRefused, .gameDidNotStart, .processListUnavailable, .cannotStop,
+            .restartBlocked:
             .unknown
         }
     }
@@ -34,6 +36,8 @@ public enum SteamError: UserFacingError, Equatable {
             "Susi could not check which programs are running."
         case .cannotStop:
             "The game could not be stopped."
+        case .restartBlocked(let game):
+            "Steam has to restart to change graphics for this game, but \(game) is still running."
         }
     }
 
@@ -53,6 +57,8 @@ public enum SteamError: UserFacingError, Equatable {
             "ps exited with \(exitCode)"
         case .cannotStop(let errorNumber):
             "kill failed with errno \(errorNumber)"
+        case .restartBlocked(let game):
+            "Steam's D3DMetal mode must change, and \(game) is running in Steam"
         }
     }
 
@@ -67,6 +73,8 @@ public enum SteamError: UserFacingError, Equatable {
             ]
         case .clientDidNotStart:
             [SuggestedAction(title: "Press Play on Steam and look at its status.")]
+        case .restartBlocked:
+            [SuggestedAction(title: "Close that game, then press Play again.")]
         default:
             []
         }

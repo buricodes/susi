@@ -9,7 +9,10 @@ extension AppModel {
     static let idlePollInterval = Duration.milliseconds(200)
 
     public func canTryAnotherSetup(_ game: GameID) -> Bool {
-        switch activity(of: game) {
+        guard !ClientSetup.isClient(game) else {
+            return false
+        }
+        return switch activity(of: game) {
         case .running:
             frozenGames.contains(game)
         case .finished(.crashed), .finished(.programCrashed):
@@ -28,7 +31,7 @@ extension AppModel {
     }
 
     func watchForFreezes(of entry: LibraryEntry) {
-        guard entry.id != SteamClient.gameID else {
+        guard !ClientSetup.isClient(entry.id) else {
             return
         }
         Task {
@@ -76,7 +79,7 @@ extension AppModel {
         let current = backendInUse(by: entry)
         let tried = (entry.failedBackends ?? []) + [current]
         let executable = entry.executable
-        let available = availableBackends
+        let available = availableBackends(for: owner)
         let next = await Task.detached {
             GameSetupAdvisor.nextBackend(for: GameInspector.inspect(executable), available: available, tried: tried)
         }.value

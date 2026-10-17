@@ -99,6 +99,11 @@ extension AppModel {
         let wantsD3DMetal = backendInUse(by: entry) == .d3dmetal
         var isSteamRunning = try await steam.isClientRunning() || activity(of: SteamClient.gameID).isActive
         if isSteamRunning, try await steamSessionNeedsRestart(forD3DMetal: wantsD3DMetal) {
+            if let other = entries.first(where: {
+                $0.steamAppID != nil && $0.id != entry.id && activity(of: $0.id).isActive
+            }) {
+                throw SteamError.restartBlocked(runningGame: other.displayName)
+            }
             stopSteamClient()
             _ = try await steam.waitUntilClientClosed(limit: SteamController.shutdownLimit)
             await waitUntilIdle(SteamClient.gameID)

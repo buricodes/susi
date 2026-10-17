@@ -26,6 +26,6 @@ Option 3.
 ## Consequences
 
 * Testers can contribute a setup in minutes, in the exact form the catalogue checks expect.
-* A Steam game's minutes include time it might have sat idle; the record says only what Susi saw.
+* A Steam game's minutes include time it might have sat idle, and Susi cannot tell a Steam game's crash from a normal close, so the note says only "without freezing".
 * The README and `CONTRIBUTING.md` will need a "send a setup" section once the repository is public (Phase 4, maintainer's decision).
 * Steam games share the components advised from inspection, because Steam's entry holds the components of every Steam game.

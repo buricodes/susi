@@ -110,7 +110,7 @@ enum SetupSharing {
         guard let run else {
             return ""
         }
-        return "Susi saw it run for \(run.minutes) minutes on \(run.backend.rawValue) without freezing or crashing."
+        return "Susi saw it run for \(run.minutes) minutes on \(run.backend.rawValue) without freezing."
     }
 
     static func versionNumber(in text: String) -> String {

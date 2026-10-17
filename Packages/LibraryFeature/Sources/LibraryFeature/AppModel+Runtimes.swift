@@ -53,6 +53,7 @@ extension AppModel {
         guard !isInstallingRuntime else {
             return
         }
+        runtimeInstall = RuntimeInstallProgress(release: release, stage: .installing)
         Task { await install(archive, as: release) }
     }
 

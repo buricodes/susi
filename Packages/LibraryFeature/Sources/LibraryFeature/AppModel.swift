@@ -143,7 +143,7 @@ public final class AppModel {
             entry.components = profile.components.isEmpty ? nil : profile.components
             entry.arguments = profile.document.launch?.arguments ?? entry.arguments
         } else {
-            let advice = await advice(for: entry.executable)
+            let advice = await advice(for: entry.executable, runningIn: entry)
             entry.graphicsBackend = advice.backend ?? entry.graphicsBackend
             entry.components = advice.components.isEmpty ? entry.components : advice.components
         }
