@@ -12,6 +12,7 @@ struct LibraryView: View {
     var body: some View {
         List(model.entries, selection: $selection) { entry in
             HStack {
+                GameIconView(program: entry.executable)
                 VStack(alignment: .leading) {
                     Text(entry.displayName).font(.headline)
                     HStack {
