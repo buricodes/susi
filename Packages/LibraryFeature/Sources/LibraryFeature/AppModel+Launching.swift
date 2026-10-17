@@ -14,6 +14,8 @@ extension AppModel {
         Task {
             if let appID = entry.steamAppID {
                 await playSteamGame(entry, appID: appID)
+            } else if entry.id == SteamClient.gameID {
+                await run(SteamGameEntries.session(of: entry, d3dmetal: false))
             } else {
                 await run(entry)
             }
@@ -30,6 +32,10 @@ extension AppModel {
         }
         if game == SteamClient.gameID {
             stopSteamClient()
+            return
+        }
+        if handedOverGames.contains(game) {
+            stopHandedOver(entry)
             return
         }
         guard let supervisor = runningSupervisors[game] else {
@@ -57,7 +63,9 @@ extension AppModel {
             let start = try await supervisor.launch(request) { [weak self] phase in await self?.show(phase, for: game) }
             switch start {
             case .finished(let outcome, let logs):
-                await finish(entry.id, outcome: outcome, logs: logs)
+                lastLaunches[entry.id] = LaunchSummary(logs: logs, outcome: nil)
+                let followed = await followHandOver(of: entry, watchingFreezes: true)
+                await finish(entry.id, outcome: endedOutcome(outcome, followed: followed, of: entry.id), logs: logs)
             case .running(let logs):
                 runningSupervisors[entry.id] = supervisor
                 defer { runningSupervisors[entry.id] = nil }
@@ -69,7 +77,8 @@ extension AppModel {
                     watchForFreezes(of: entry)
                 }
                 if let outcome = await supervisor.waitForCompletion(of: entry.id) {
-                    await finish(entry.id, outcome: outcome, logs: logs)
+                    let followed = await followHandOver(of: entry, watchingFreezes: false)
+                    await finish(entry.id, outcome: endedOutcome(outcome, followed: followed, of: entry.id), logs: logs)
                 }
             }
         } catch {
@@ -78,6 +87,10 @@ extension AppModel {
         if entry.id == SteamClient.gameID {
             await steamClientSessionEnded()
         }
+    }
+
+    private func endedOutcome(_ outcome: LaunchOutcome, followed: Bool, of game: GameID) -> LaunchOutcome {
+        followed && activity(of: game) == .stopping ? .stoppedByUser : outcome
     }
 
     func fail(_ game: GameID, with error: any Error) {

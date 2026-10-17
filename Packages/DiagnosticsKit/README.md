@@ -57,7 +57,7 @@ Signatures are plain text markers found in our own launches, not game names (`CL
 | `cross-process swapchain not supported`, `of other process: not implemented` | Settings problem (suggests `--in-process-gpu`) | Chromium based programs, whose window stays empty |
 | `virtual_setup_exception stack overflow` or `nested exception` | Known incompatibility (suggests a 64 bit version) | 32 bit Inno Setup installer, 32 bit Unity game |
 | `Unknown interface query 9d8e1289-…` (`IDXGIKeyedMutex`) | Settings problem (suggests Wine's own graphics for that program) | Superposition's launcher |
-| `err:module:import_dll Library X.dll (which is needed by …)` | Missing Windows component, one finding per DLL, at most five | Games missing a Microsoft runtime |
+| `err:module:import_dll Library X.dll (which is needed by …)` | Missing Windows component, one finding per DLL, at most five; skipped when only a file in `C:\windows\` needs it (Wine's own files asking for parts a runtime build leaves out, such as `winegstreamer.dll` for `ir50_32.dll`) | Games missing a Microsoft runtime |
 
 Every marker is a literal string, so a 64 MB log is scanned quickly; only lines containing `import_dll` go through a regular expression. Run against every launch log on the maintainer's Mac on 2026-10-14, it flagged exactly the launches that had failed and nothing in the ones that worked. The app shows findings for the last launch even when the game exited normally, because a blank window does not change the exit code.
 

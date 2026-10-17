@@ -22,9 +22,15 @@ extension AppModel {
 
     func adviseSteam(about games: [SteamGame]) async {
         var advice: [String: SetupAdvice] = [:]
-        for game in games where catalogue.profile(matchingSteamAppID: game.appID) == nil {
+        for game in games {
             let program = game.installFolder.appending(path: game.programRelativePath)
-            advice[program.lastPathComponent] = await self.advice(for: program)
+            if let profile = catalogue.profile(matchingSteamAppID: game.appID) {
+                advice.merge(SteamGameEntries.settings(from: profile, program: program.lastPathComponent)) { own, _ in
+                    own
+                }
+            } else {
+                advice[program.lastPathComponent] = await self.advice(for: program)
+            }
         }
         guard let index = entries.firstIndex(where: { $0.id == SteamClient.gameID }) else {
             return

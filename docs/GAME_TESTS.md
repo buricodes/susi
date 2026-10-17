@@ -196,3 +196,12 @@ Later the same evening:
 * CrossOver's D3DMetal support is in our build and working: `libd3dshared.dylib` loads through `CX_APPLEGPTK_LIBD3DSHARED_PATH` and every native module, including the 870 MB game program, is registered as a non native code region (`WINEDEBUG=+module`).
 * The game's settings before these tests are kept as `GameUserSettings.ini.susi-before-dx12-tests`; the working settings stay in place (they also suit DXMT).
 * Not yet a test record: the profile stays on DXMT, which works without the user's own D3DMetal.
+
+### Rockstar Games Launcher, 2026-10-17 (G4)
+
+* Rockstar's official installer (`gamedownloads.rockstargames.com`, 111 MB, Rockstar's own installer carrying two WiX bundles of Microsoft Visual C++) installs silently with `/quiet /norestart`. On `wine-cx26.3-vulkan` it finished in about a minute; on `wine-11.0-dxmt-exports` it installed everything, then kept one core busy at "Preparing to Install" and never exited, with or without its window. Susi's Set Up Rockstar Games Launcher therefore installs on the CrossOver based runtime.
+* The launcher needs Social Club (`C:\Program Files\Rockstar Games\Social Club`). It downloads `Social-Club-Setup.exe` 2.4.0.240 itself and installs it silently on its first start, restarting itself as `Launcher.exe -upgrade` (Susi now follows such hand overs).
+* Its programs crash on DXMT (`SwapDeviceContextState`, a Direct3D 11.1 call DXMT lacks); with Wine's own graphics (OpenGL renderer on the CrossOver based runtime) the Social Club window starts.
+* Wine links the prefix's `Documents` to the Mac's `~/Documents`, so the launcher wrote `~/Documents/Rockstar Games`. Once a macOS privacy prompt about Documents was pending, the launcher froze at "Connecting to Rockstar Games Services" (and so did reading that folder from Terminal) until the maintainer answered it.
+* The sign in window (700 x 800, owned by `SocialClubHelper.exe`) opened on the portrait monitor behind other windows; `CGWindowListCopyWindowInfo` showed it on screen there. Signing in is not tried yet; a CodeWeavers forum user reports error 1.000.7 at sign in on CrossOver 26.2.
+* The maintainer bought Red Dead Redemption 2 on Steam (app 1174180); not downloaded yet. Its profile gives `Launcher.exe`, `SocialClubHelper.exe` and `RockstarErrorHandler.exe` Wine's own graphics in Steam's entry.

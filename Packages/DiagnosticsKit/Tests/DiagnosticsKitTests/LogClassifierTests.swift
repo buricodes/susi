@@ -31,6 +31,14 @@ struct LogClassifierTests {
             ])
     }
 
+    @Test func ignoresLibrariesOnlyWinesOwnFilesNeed() {
+        let log = """
+            0130:err:module:import_dll Library winegstreamer.dll \
+            (which is needed by L"C:\\\\windows\\\\system32\\\\ir50_32.dll") not found
+            """
+        #expect(LogClassifier.findings(in: log).isEmpty)
+    }
+
     @Test func findsNothingInAnOrdinaryLog() {
         let log = "0024:fixme:dwmapi:DwmGetWindowAttribute attribute 14 not implemented.\nerr:vulkan:vulkan_init_once\n"
         #expect(LogClassifier.findings(in: log).isEmpty)

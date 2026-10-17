@@ -63,6 +63,7 @@ public final class AppModel {
     var activeInstaller: GameInstaller?
     var catalogue = ProfileCatalogue(profiles: [])
     var steamUpdateRestarts = 0
+    var handedOverGames: Set<GameID> = []
 
     public init(environment: AppEnvironment) {
         self.environment = environment

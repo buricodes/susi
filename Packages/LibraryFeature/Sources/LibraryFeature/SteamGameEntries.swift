@@ -51,6 +51,24 @@ enum SteamGameEntries {
         return entry
     }
 
+    static func session(of client: LibraryEntry, d3dmetal: Bool) -> LibraryEntry {
+        guard !d3dmetal else {
+            return client
+        }
+        var session = client
+        let withoutD3DMetal = { (backend: GraphicsBackend) in backend == .d3dmetal ? GraphicsBackend.dxmt : backend }
+        session.graphicsBackend = client.graphicsBackend.map(withoutD3DMetal)
+        session.programBackends = client.programBackends?.mapValues(withoutD3DMetal)
+        return session
+    }
+
+    static func settings(from profile: ValidatedProfile, program: String) -> [String: SetupAdvice] {
+        let graphics = profile.document.graphics
+        var settings = (graphics.programOverrides ?? [:]).mapValues { SetupAdvice(backend: $0, components: []) }
+        settings[program] = SetupAdvice(backend: graphics.backend, components: profile.components)
+        return settings
+    }
+
     static func advised(_ steam: LibraryEntry, with advice: [String: SetupAdvice]) -> LibraryEntry {
         var result = steam
         for (program, setup) in advice.sorted(by: { $0.key < $1.key }) {

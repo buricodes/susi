@@ -96,24 +96,42 @@ extension AppModel {
     private func startInSteam(_ entry: LibraryEntry, appID: Int, with steam: SteamController) async throws {
         activities[entry.id] = .startingInSteam
         let arguments = await launchArguments(for: entry)
-        if try await steam.isClientRunning() || activity(of: SteamClient.gameID).isActive {
+        let wantsD3DMetal = backendInUse(by: entry) == .d3dmetal
+        var isSteamRunning = try await steam.isClientRunning() || activity(of: SteamClient.gameID).isActive
+        if isSteamRunning, try await steamSessionNeedsRestart(forD3DMetal: wantsD3DMetal) {
+            stopSteamClient()
+            _ = try await steam.waitUntilClientClosed(limit: SteamController.shutdownLimit)
+            await waitUntilIdle(SteamClient.gameID)
+            isSteamRunning = false
+        }
+        if isSteamRunning {
             try await waitForSteamClient()
             try await steam.requestLaunch(appID: appID, arguments: arguments)
         } else {
-            try await startSteamClient(adding: SteamClient.launchArguments(for: appID) + arguments)
+            try await startSteamClient(
+                adding: SteamClient.launchArguments(for: appID) + arguments, d3dmetal: wantsD3DMetal)
         }
         guard try await steam.waitUntilRunning(installFolder: entry.gameFolder) else {
             throw SteamError.gameDidNotStart(appID: appID)
         }
     }
 
-    private func startSteamClient(adding arguments: [String]) async throws {
-        guard var client = entries.first(where: { $0.id == SteamClient.gameID }) else {
+    private func steamSessionNeedsRestart(forD3DMetal wanted: Bool) async throws -> Bool {
+        guard let prefix = try await prefixes.prefix(for: SteamClient.gameID) else {
+            return false
+        }
+        let runtime = try await healthyRuntime(for: SteamClient.gameID)
+        return runtime.usesD3DMetal && runtime.usesD3DMetal(in: prefix.wineprefix) != wanted
+    }
+
+    private func startSteamClient(adding arguments: [String], d3dmetal: Bool) async throws {
+        guard let client = entries.first(where: { $0.id == SteamClient.gameID }) else {
             throw SteamError.notSetUp
         }
-        client.arguments += arguments
+        var session = SteamGameEntries.session(of: client, d3dmetal: d3dmetal)
+        session.arguments += arguments
         activities[SteamClient.gameID] = .preparing
-        Task { await run(client) }
+        Task { await run(session) }
         try await waitForSteamClient()
     }
 

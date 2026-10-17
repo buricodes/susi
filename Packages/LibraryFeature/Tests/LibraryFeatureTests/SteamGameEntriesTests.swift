@@ -2,6 +2,7 @@ import CoreModels
 import Foundation
 import LaunchKit
 import ProfileKit
+import RuntimeKit
 import Testing
 
 @testable import LibraryFeature
@@ -111,6 +112,31 @@ struct SteamGameEntriesTests {
         #expect(advised.programBackends?["Old.exe"] == .wined3d)
         #expect(advised.programBackends?["Modern.exe"] == nil)
         #expect(advised.components == [.wineMono, .vcrun2022])
+    }
+
+    @Test func givesSteamTheGraphicsAGamesProfileAsksFor() throws {
+        let json = """
+            {"schemaVersion": 1, "profileId": "launcher-game", "profileVersion": 1, "displayName": "Launcher Game",
+             "identifiers": {"steamAppId": 60},
+             "installation": {"method": "steam", "executableRelativePath": "Game.exe"},
+             "runtime": {"runtimeId": "wine"},
+             "graphics": {"backend": "wined3d", "programOverrides": {"Launcher.exe": "wined3d", "Helper.exe": "dxmt"}},
+             "compatibility": {"status": "untested"}}
+            """
+        let profile = try ProfileValidator(supportedRuntimes: [WineRuntime.runtimeID]).validate(Data(json.utf8))
+        let advised = SteamGameEntries.advised(
+            Self.steamClient, with: SteamGameEntries.settings(from: profile, program: "Game.exe"))
+        #expect(advised.programBackends?["Launcher.exe"] == .wined3d)
+        #expect(advised.programBackends?["Game.exe"] == .wined3d)
+        #expect(advised.programBackends?["Helper.exe"] == nil)
+    }
+
+    @Test func startsSteamWithD3DMetalOnlyForAGameThatUsesIt() {
+        var steam = Self.steamClient
+        steam.programBackends = ["b1-Win64-Shipping.exe": .d3dmetal, "Launcher.exe": .wined3d]
+        let plain = SteamGameEntries.session(of: steam, d3dmetal: false)
+        #expect(plain.programBackends == ["b1-Win64-Shipping.exe": .dxmt, "Launcher.exe": .wined3d])
+        #expect(SteamGameEntries.session(of: steam, d3dmetal: true) == steam)
     }
 
     @Test func neverReplacesAChoiceAlreadyMade() {

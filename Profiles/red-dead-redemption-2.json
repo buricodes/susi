@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "profileId": "red-dead-redemption-2",
+  "profileVersion": 1,
+  "displayName": "Red Dead Redemption 2",
+  "identifiers": {
+    "steamAppId": 1174180
+  },
+  "installation": {
+    "method": "steam",
+    "executableRelativePath": "RDR2.exe"
+  },
+  "runtime": {
+    "runtimeId": "wine",
+    "minimumVersion": "11.0"
+  },
+  "graphics": {
+    "backend": "wined3d",
+    "programOverrides": {
+      "Launcher.exe": "wined3d",
+      "SocialClubHelper.exe": "wined3d",
+      "RockstarErrorHandler.exe": "wined3d"
+    }
+  },
+  "compatibility": {
+    "status": "untested",
+    "knownIssues": [
+      {
+        "summary": "Needs the Rockstar Games Launcher inside Steam's environment; its programs crash on DXMT, so they use Wine's own graphics",
+        "severity": "major"
+      },
+      {
+        "summary": "The game should draw with Vulkan through MoltenVK (a CrossOver based or Vulkan runtime); not yet tried",
+        "severity": "major"
+      },
+      {
+        "summary": "The launcher's sign in window can open behind other windows, on another monitor",
+        "severity": "minor"
+      }
+    ]
+  }
+}

@@ -7,6 +7,7 @@ public enum LogClassifier {
     }
 
     static let missingLibraryMarker = "err:module:import_dll Library "
+    static let windowsSystemFolder = #"c:\\windows\\"#
     static let maximumMissingLibraries = 5
 
     private static let signatures = [
@@ -38,8 +39,13 @@ public enum LogClassifier {
         guard log.contains(missingLibraryMarker) else {
             return []
         }
-        let names = log.split(separator: "\n").compactMap { line in
-            line.firstMatch(of: #/import_dll Library (\S+) \(which is needed by/#).map { String($0.1) }
+        let names = log.split(separator: "\n").compactMap { line -> String? in
+            guard let match = line.firstMatch(of: #/import_dll Library (\S+) \(which is needed by L"([^"]*)"/#),
+                !match.2.lowercased().hasPrefix(windowsSystemFolder)
+            else {
+                return nil
+            }
+            return String(match.1)
         }
         return Array(Set(names.map { $0.lowercased() })).sorted().prefix(maximumMissingLibraries).map { $0 }
     }
