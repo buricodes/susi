@@ -58,6 +58,13 @@ struct GameDetailView: View {
                     if let logs = model.lastLaunches[game]?.logs {
                         Button("Show Logs in Finder") { NSWorkspace.shared.activateFileViewerSelecting([logs]) }
                     }
+                    Button("Show Saves in Finder") {
+                        Task {
+                            if let folder = await model.savesFolder(of: game) {
+                                NSWorkspace.shared.open(folder)
+                            }
+                        }
+                    }
                     ExportDiagnosticsButton(game: game, displayName: entry.displayName)
                     if entry.steamAppID == nil {
                         Button("Remove from Library…", role: .destructive) {

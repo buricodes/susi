@@ -1,6 +1,8 @@
 import CoreModels
 import DiagnosticsKit
 import Foundation
+import LaunchKit
+import PrefixKit
 
 extension AppModel {
     static let developmentVersion = "development"
@@ -20,6 +22,17 @@ extension AppModel {
             report(error)
             return false
         }
+    }
+
+    public func savesFolder(of game: GameID) async -> URL? {
+        guard let entry = entries.first(where: { $0.id == game }) else {
+            return nil
+        }
+        let owner = entry.steamAppID == nil ? entry.id : SteamClient.gameID
+        guard let wineprefix = try? await prefixes.prefix(for: owner)?.wineprefix else {
+            return nil
+        }
+        return WindowsUserFolder.location(in: wineprefix)
     }
 
     private func diagnosticsReport(for entry: LibraryEntry) -> DiagnosticsReport {

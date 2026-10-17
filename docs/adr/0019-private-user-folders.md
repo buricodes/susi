@@ -22,6 +22,6 @@ Option 2. `PrivateUserFolders.apply(in:)` replaces each of those links, for ever
 ## Consequences
 
 * Game files already written to the Mac's folders stay there and are no longer seen by the game. On the maintainer's Mac that is `~/Documents/Rockstar Games` and `~/Documents/My Games`.
-* Saves are found under the prefix (`drive_c/users/<name>/Documents`); a Show Saves in Finder button is a follow up.
+* Saves are found under the prefix (`drive_c/users/<name>`); Game Details has Show Saves in Finder, which opens that folder (or `drive_c/users` when a prefix has several Windows users, as Steam's does after a runtime change).
 * This is tidiness and a smaller exposure, not a sandbox: Wine still shows the whole Mac disk as drive `Z:`, which Susi uses to run games kept elsewhere.
 * Checked on real Wine (2026-10-17): after `wineboot -u` the folders stayed private and a file written to `%USERPROFILE%\Documents` went to the private folder.
