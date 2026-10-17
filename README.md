@@ -67,6 +67,7 @@ The Wine runtime the app uses is built separately; the guide covers it.
 * What cannot run (anti cheat, DRM, launchers): [docs/UNSUPPORTED.md](docs/UNSUPPORTED.md)
 * Building from source: [docs/BUILDING.md](docs/BUILDING.md)
 * Contributing: [CONTRIBUTING.md](CONTRIBUTING.md)
+* Going public checklist: [docs/GOING_PUBLIC.md](docs/GOING_PUBLIC.md)
 * Getting started with Claude Code: [docs/GETTING_STARTED_WITH_CLAUDE_CODE.md](docs/GETTING_STARTED_WITH_CLAUDE_CODE.md)
 
 ## Licence

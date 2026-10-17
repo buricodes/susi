@@ -123,6 +123,39 @@ needs_patch() {
   [ "$source_kind" = "winehq" ] || [[ ! " ${crossover_has_patches[*]} " == *" $number "* ]]
 }
 
+source_name() {
+  local name
+  name="$(/usr/bin/basename "$1")"
+  echo "${name%.tar.*}"
+}
+
+copy_notices() {
+  local wine_source="$1" wine_origin="$2" notices="$install_dir/share/susi/licenses" patch
+  /bin/mkdir -p "$notices"
+  /bin/cp "$wine_source/LICENSE" "$notices/wine-LICENSE"
+  /bin/cp "$wine_source/COPYING.LIB" "$notices/wine-COPYING.LIB"
+  /bin/cp "$work_dir/$(source_name "$freetype_url")/LICENSE.TXT" "$notices/freetype-LICENSE.TXT"
+  /bin/cp "$work_dir/$(source_name "$freetype_url")/docs/FTL.TXT" "$notices/freetype-FTL.TXT"
+  /bin/cp "$work_dir/$(source_name "$gnutls_url")/COPYING.LESSERv2" "$notices/gnutls-COPYING.LESSERv2"
+  /bin/cp "$work_dir/$(source_name "$nettle_url")/COPYING.LESSERv3" "$notices/nettle-COPYING.LESSERv3"
+  /bin/cp "$work_dir/$(source_name "$gmp_url")/COPYING.LESSERv3" "$notices/gmp-COPYING.LESSERv3"
+  /bin/cp "$work_dir/$(source_name "$gmp_url")/COPYINGv3" "$notices/GPLv3-required-by-LGPLv3.txt"
+  /bin/cp "$deps_dir/MoltenVK-LICENSE" "$notices/moltenvk-LICENSE"
+  {
+    echo "Corresponding source for this Wine runtime"
+    echo
+    echo "Wine: $wine_origin"
+    for patch in "$spike_dir"/patches/*.patch; do
+      needs_patch "$patch" && echo "  with patch $(/usr/bin/basename "$patch") (Susi repository, Spikes/wine-build/patches)"
+    done
+    echo "FreeType: $freetype_url (SHA 256 $freetype_sha256)"
+    echo "GnuTLS, with libtasn1 and libunistring: $gnutls_url (SHA 256 $gnutls_sha256)"
+    echo "Nettle: $nettle_url (SHA 256 $nettle_sha256)"
+    echo "GMP: $gmp_url (SHA 256 $gmp_sha256)"
+    echo "MoltenVK: $moltenvk_url (SHA 256 $moltenvk_sha256)"
+  } >"$notices/SOURCES.txt"
+}
+
 build_wine() {
   local source_dir
   source_dir="$(wine_source "$1")"
@@ -160,6 +193,9 @@ build_wine() {
   if [ "$source_kind" = "crossover" ]; then
     /bin/mkdir -p "$install_dir/share/susi"
     /usr/bin/touch "$install_dir/share/susi/crossover"
+    copy_notices "$source_dir" "$crossover_url (SHA 256 $crossover_sha256)"
+  else
+    copy_notices "$source_dir" "$wine_url (SHA 512 $wine_sha512)"
   fi
 }
 
