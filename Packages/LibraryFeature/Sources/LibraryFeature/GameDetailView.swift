@@ -35,6 +35,7 @@ struct GameDetailView: View {
                         LabeledContent("Steam app", value: String(appID))
                         DetectedGameView(program: entry.executable)
                         launchOptionsField
+                        PerformanceOverlayToggle(entry: entry)
                         D3DMetalNoteView(entry: entry)
                         Text(Self.steamGameNote).foregroundStyle(.secondary)
                     }
@@ -45,6 +46,7 @@ struct GameDetailView: View {
                         DetectedGameView(program: entry.executable)
                         RuntimePicker(entry: entry)
                         launchOptionsField
+                        PerformanceOverlayToggle(entry: entry)
                         D3DMetalNoteView(entry: entry)
                     }
                     GraphicsSettingsView(entry: entry)

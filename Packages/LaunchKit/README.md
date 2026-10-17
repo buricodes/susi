@@ -7,7 +7,7 @@ Launches a game, supervises it, captures its output and stops it cleanly (roadma
 | Type | Purpose |
 |---|---|
 | `LaunchSupervisor` | Actor that runs the launch pipeline and owns every running session |
-| `LaunchRequest` | A game ID, its `ValidatedProfile` and the game folder |
+| `LaunchRequest` | A game ID, its `ValidatedProfile`, the game folder and whether to show Apple's Metal performance overlay (`MTL_HUD_ENABLED=1`) |
 | `LaunchStart` | What `launch` returns after the startup period: `running` or `finished` with an outcome, plus the log folder |
 | `LaunchOutcome` | `exited(code:)`, `crashed(signal:)`, `programCrashed` or `stoppedByUser`, with a basic `FailureCategory` and, for aborts (exit code 3) and crashes, a plain English explanation |
 | `LaunchPhase` | `creatingEnvironment`, `updatingEnvironment` or `startingGame`, reported while launching |

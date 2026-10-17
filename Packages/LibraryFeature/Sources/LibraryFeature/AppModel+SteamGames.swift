@@ -114,7 +114,8 @@ extension AppModel {
             try await steam.requestLaunch(appID: appID, arguments: arguments)
         } else {
             try await startSteamClient(
-                adding: SteamClient.launchArguments(for: appID) + arguments, d3dmetal: wantsD3DMetal)
+                adding: SteamClient.launchArguments(for: appID) + arguments, d3dmetal: wantsD3DMetal,
+                overlay: showsPerformanceOverlay(entry.id))
         }
         guard try await steam.waitUntilRunning(installFolder: entry.gameFolder) else {
             throw SteamError.gameDidNotStart(appID: appID)
@@ -129,14 +130,14 @@ extension AppModel {
         return runtime.usesD3DMetal && runtime.usesD3DMetal(in: prefix.wineprefix) != wanted
     }
 
-    private func startSteamClient(adding arguments: [String], d3dmetal: Bool) async throws {
+    private func startSteamClient(adding arguments: [String], d3dmetal: Bool, overlay: Bool) async throws {
         guard let client = entries.first(where: { $0.id == SteamClient.gameID }) else {
             throw SteamError.notSetUp
         }
         var session = SteamGameEntries.session(of: client, d3dmetal: d3dmetal)
         session.arguments += arguments
         activities[SteamClient.gameID] = .preparing
-        Task { await run(session) }
+        Task { await run(session, performanceOverlay: overlay) }
         try await waitForSteamClient()
     }
 

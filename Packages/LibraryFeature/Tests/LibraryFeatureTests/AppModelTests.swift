@@ -94,6 +94,18 @@ struct AppModelTests {
         #expect(settings.runtimeSearchFolders == [URL(string: "file:///Wine/")])
     }
 
+    @Test func remembersWhichGamesShowThePerformanceOverlay() async {
+        let model = AppModel(environment: environment)
+        await model.load()
+        let game = GameID("some-game")
+        model.setPerformanceOverlay(true, for: game)
+        let restarted = AppModel(environment: environment)
+        await restarted.load()
+        #expect(restarted.showsPerformanceOverlay(game))
+        restarted.setPerformanceOverlay(false, for: game)
+        #expect(!restarted.showsPerformanceOverlay(game))
+    }
+
     @Test func refusesGamesWithInvalidNames() async {
         let model = AppModel(environment: environment)
         await model.load()

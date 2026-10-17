@@ -63,10 +63,12 @@ public struct LaunchRequest: Sendable {
     public let gameID: GameID
     public let profile: ValidatedProfile
     public let gameFolder: URL
+    public let showsPerformanceOverlay: Bool
 
-    public init(gameID: GameID, profile: ValidatedProfile, gameFolder: URL) {
+    public init(gameID: GameID, profile: ValidatedProfile, gameFolder: URL, showsPerformanceOverlay: Bool = false) {
         self.gameID = gameID
         self.profile = profile
         self.gameFolder = gameFolder
+        self.showsPerformanceOverlay = showsPerformanceOverlay
     }
 }

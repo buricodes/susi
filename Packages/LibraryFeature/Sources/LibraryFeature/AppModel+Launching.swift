@@ -52,13 +52,19 @@ extension AppModel {
     }
 
     func run(_ entry: LibraryEntry) async {
+        await run(entry, performanceOverlay: showsPerformanceOverlay(entry.id))
+    }
+
+    func run(_ entry: LibraryEntry, performanceOverlay: Bool) async {
         do {
             let runtime = try await healthyRuntime(for: entry.id)
             var launched = entry
             launched.arguments = await launchArguments(for: entry)
             let profile = try UserProfileBuilder.validatedProfile(for: launched, runtimeID: runtime.id)
             let supervisor = try supervisor(for: runtime)
-            let request = LaunchRequest(gameID: entry.id, profile: profile, gameFolder: entry.gameFolder)
+            let request = LaunchRequest(
+                gameID: entry.id, profile: profile, gameFolder: entry.gameFolder,
+                showsPerformanceOverlay: performanceOverlay)
             let game = entry.id
             let start = try await supervisor.launch(request) { [weak self] phase in await self?.show(phase, for: game) }
             switch start {

@@ -3,6 +3,7 @@ import ProfileKit
 import RuntimeKit
 
 enum LaunchPreparation {
+    static let metalOverlay = ["MTL_HUD_ENABLED": "1"]
     private static let overrideCodes: [ProfileDocument.DLLOverride: String] = [
         .native: "n", .builtin: "b", .nativeThenBuiltin: "n,b", .builtinThenNative: "b,n", .disabled: "",
     ]
@@ -16,6 +17,9 @@ enum LaunchPreparation {
         var environment = launch?.environment ?? [:]
         if let overrides = launch?.dllOverrides, !overrides.isEmpty {
             environment["WINEDLLOVERRIDES"] = winedllOverrides(overrides)
+        }
+        if request.showsPerformanceOverlay {
+            environment.merge(metalOverlay) { _, overlay in overlay }
         }
         let workingDirectory = try request.profile.workingDirectoryURL(inGameFolder: request.gameFolder)
         return WindowsProgram(
