@@ -50,3 +50,8 @@ Unit tests use `FakeRuntime`; `PrefixBackupTests` cover restoring, leaving other
 ```bash
 RUNTIMEKIT_WINE="$HOME/Wine/wine-11.0-dxmt-exports" swift test --package-path Packages/PrefixKit --filter RealPrefixTests
 ```
+
+## Private user folders
+
+`PrivateUserFolders.apply(in:)` replaces Wine's links from each prefix user's `Desktop`, `Documents`, `Downloads`, `Music`, `Pictures` and `Videos` to the Mac's folders with real folders inside the prefix, each holding a hidden `.susi-private` file so a prefix update does not turn it back into a link (ADR 0019). It removes only the link. `LaunchSupervisor` applies it after creating or updating a prefix, and `GameInstaller` before running an installer.
+

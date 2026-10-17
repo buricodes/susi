@@ -103,13 +103,16 @@ public actor LaunchSupervisor {
     {
         guard try await prefixes.prefix(for: game) != nil else {
             await onPhase(.creatingEnvironment)
-            return try await prefixes.ensurePrefix(for: game, runtime: runtime, runtimeVersion: runtimeVersion)
+            let prefix = try await prefixes.ensurePrefix(for: game, runtime: runtime, runtimeVersion: runtimeVersion)
+            try PrivateUserFolders.apply(in: prefix.wineprefix)
+            return prefix
         }
         let prefix = try await prefixes.ensurePrefix(for: game, runtime: runtime, runtimeVersion: runtimeVersion)
         if runtime.prefixNeedsUpdate(prefix.wineprefix) {
             await onPhase(.updatingEnvironment)
             try await runtime.updatePrefix(at: prefix.wineprefix)
         }
+        try PrivateUserFolders.apply(in: prefix.wineprefix)
         return prefix
     }
 

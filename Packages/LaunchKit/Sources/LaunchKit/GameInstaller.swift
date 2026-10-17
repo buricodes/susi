@@ -59,6 +59,7 @@ public actor GameInstaller {
         await onPhase(.creatingEnvironment)
         let prefix = try await prefixes.createPrefix(for: game, runtime: runtime, runtimeVersion: version)
         do {
+            try PrivateUserFolders.apply(in: prefix.wineprefix)
             if let unpacker, await unpacker.canUnpack(installer) {
                 await onPhase(.unpacking)
                 return try await unpack(installer, with: unpacker, for: game, in: prefix)
