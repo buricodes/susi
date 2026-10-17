@@ -4,7 +4,7 @@ SHELL := /bin/bash
 PACKAGES := $(patsubst %/Package.swift,%,$(wildcard Packages/*/Package.swift))
 SWIFT_DIRECTORIES := $(wildcard Packages App)
 
-.PHONY: bootstrap build test lint format app run fixtures spike-wine clean
+.PHONY: bootstrap build test lint format app run fixtures spike-wine compatibility real-tests clean
 
 bootstrap:
 	xcode-select -p >/dev/null || { echo "Install Xcode first."; exit 1; }
@@ -17,6 +17,12 @@ build:
 
 test:
 	for package in $(PACKAGES); do swift test --package-path "$$package"; done
+
+real-tests:
+	Scripts/real-tests.sh
+
+compatibility:
+	SUSI_UPDATE_DOCS=1 swift test --package-path Packages/ProfileKit --filter CompatibilityMatrixTests
 
 lint:
 	swift format lint --strict --recursive --parallel $(SWIFT_DIRECTORIES)

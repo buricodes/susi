@@ -17,7 +17,7 @@ An open source macOS application that makes it easier to install, configure, lau
 
 ## Results so far
 
-Tested on one Mac with an Apple M5 and macOS 26. Details and test records are in [docs/GAME_TESTS.md](docs/GAME_TESTS.md) and [test-records/](test-records/).
+Tested on one Mac with an Apple M5 and macOS 26. Details and test records are in [docs/GAME_TESTS.md](docs/GAME_TESTS.md) and [test-records/](test-records/); the list generated from the catalogue is [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md).
 
 | Game | Graphics | Result |
 |---|---|---|

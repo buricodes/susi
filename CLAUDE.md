@@ -94,6 +94,8 @@ Keep this section accurate whenever the `Makefile` changes.
 | `make format` | Rewrites Swift files with swift-format |
 | `make fixtures` | Builds the Windows test programs (needs MinGW w64 and Vulkan headers) |
 | `make spike-wine WINE=<path> LABEL=<label>` | Runs the fixtures in a Wine build (`Spikes/runtime-evaluation/`) |
+| `make real-tests` | Runs the tests that use real Wine, the user's D3DMetal and packed runtimes when they are on this Mac (`Scripts/real-tests.sh`); opens small test windows |
+| `make compatibility` | Regenerates `docs/COMPATIBILITY.md` from `Profiles/` and `test-records/`; `make test` fails while it is out of date |
 | `make app` | Builds `build/Susi.app` (ADR 0009) |
 | `make run` | Builds and opens the app |
 | `make clean` | Removes build output |

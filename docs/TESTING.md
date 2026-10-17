@@ -80,6 +80,19 @@ The validator links records to statuses (`docs/PROFILE_SCHEMA.md` section 3a), s
 * Re run when: the runtime version changes, macOS updates, the profile changes, or before each release.
 * A regression downgrades the status until resolved, with a link to the issue.
 
+### 2.5 Regression routine on the maintainer's Mac
+
+CI cannot run Wine, so these are run by hand. `make real-tests` runs every real Wine test whose inputs are on the Mac.
+
+| Change | Run |
+|---|---|
+| Any change to `LaunchKit`, `PrefixKit`, `RuntimeKit` or the launch flow in `LibraryFeature` | `make real-tests` |
+| A new or rebuilt Wine runtime | `make real-tests` with `RUNTIMEKIT_WINE` or `LIBRARYFEATURE_CROSSOVER_WINE` pointing at it, and `make spike-wine WINE=… LABEL=…` |
+| A new packed runtime | `make real-tests` with `LIBRARYFEATURE_RUNTIME_ARCHIVE` set |
+| Steam integration | `make real-tests` with `LAUNCHKIT_STEAM_PREFIX` and `LAUNCHKIT_STEAM_APP_ID` set (needs the maintainer's signed in Steam) |
+| A profile or test record | `make compatibility`, then the game's test protocol (2.1) |
+| macOS update | `make real-tests` and one short play of each partially working game |
+
 ---
 
 ## 3. CI
