@@ -17,7 +17,8 @@ labels: compatibility
 * App version or commit:
 * Runtime and version:
 * Profile id and version (or "custom"):
-* Graphics backend:
+* Graphics backend (and per program exceptions):
+* Apple Game Porting Toolkit version, if the game used D3DMetal:
 
 ## Test checklist (see docs/TESTING.md)
 
@@ -39,6 +40,8 @@ Verified / Partially working / Known issues / Incompatible
 
 ## Performance notes
 
-## Diagnostics
+## Setup and diagnostics
 
-Attach a redacted diagnostics export.
+* Check `docs/COMPATIBILITY.md` first: if the game is listed, say whether your result agrees.
+* If the game ran well, attach the zip from **Game Details, Share Setup…**: a draft profile and test record with your Mac, runtime and graphics filled in. Fill in its "Fill in" notes first.
+* If it did not, attach the zip from **Game Details, Export Diagnostics…**. Both are redacted, but check them for anything private before uploading.

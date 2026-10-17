@@ -24,4 +24,4 @@ labels: bug
 
 ## Diagnostics
 
-Attach a redacted diagnostics export. Check it contains nothing private before uploading.
+Attach the zip from **Game Details, Export Diagnostics…** (or the Diagnostics screen). Susi removes your user name and home folder from it, but check it contains nothing private before uploading.

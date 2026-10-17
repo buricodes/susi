@@ -5,6 +5,7 @@ Thank you for helping. This project succeeds through careful, reproducible work,
 ## Ways to contribute
 
 * **Compatibility reports:** use the compatibility report issue template and follow `docs/TESTING.md`.
+* **Working setups:** when a game runs well, Susi remembers the setup after 10 minutes without freezing. **Game Details, Share Setup…** saves a zip with a draft profile (`Profiles/<id>.json`, always `untested`) and a draft test record (`test-records/<id>/<date>.json`). Fill in every "Fill in" note, set each step to pass or fail for what you saw, then attach the zip to a compatibility report or open a pull request with the two files. A maintainer reproduces it before any status changes; `make compatibility` then updates `docs/COMPATIBILITY.md`.
 * **Bug reports:** use the bug report template with exact versions and redacted diagnostics.
 * **Documentation:** fixes and clarifications are always welcome.
 * **Code:** pick an issue labelled `good first issue` or `help wanted`, or discuss a proposal in an issue first.
