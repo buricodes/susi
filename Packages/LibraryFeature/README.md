@@ -15,6 +15,10 @@ The app's screens and the logic behind them (roadmap item P1.9; FR-APP-02 to FR-
 | Diagnostics | Games that have been launched, the last outcome and problem type, possible problems found in the log with suggestions, Export Diagnostics…, and the last 200 lines of output and errors |
 | Settings | Folders to search for Wine (the macOS Settings window, ⌘,), and DirectX 12: import D3DMetal from Apple's Game Porting Toolkit disk image (ADR 0014) |
 
+## Welcome
+
+The first time Susi opens (`AppSettings.hasSeenWelcome` not set), a welcome sheet shows three steps with their state: Get Wine (the Get Wine section, required), DirectX 12 (Apple's download page and the toolkit import, optional) and Steam (Set Up Steam, optional). Help, Welcome to Susi opens it again.
+
 ## Logic
 
 | Type | Purpose |

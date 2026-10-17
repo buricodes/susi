@@ -20,6 +20,11 @@ struct SusiApp: App {
                 .frame(minWidth: 900, minHeight: 560)
                 .onAppear { NSApplication.shared.activate() }
         }
+        .commands {
+            CommandGroup(replacing: .help) {
+                Button("Welcome to Susi") { model.showWelcome() }
+            }
+        }
         Settings {
             SettingsView()
                 .environment(model)

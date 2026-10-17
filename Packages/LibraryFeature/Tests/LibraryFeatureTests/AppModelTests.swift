@@ -75,6 +75,25 @@ struct AppModelTests {
         #expect(model.entries.first?.goodRun?.minutes == 25)
     }
 
+    @Test func showsTheWelcomeOnceAndCanReopenIt() async {
+        let model = AppModel(environment: environment)
+        await model.load()
+        #expect(model.isShowingWelcome)
+        model.finishWelcome()
+        let restarted = AppModel(environment: environment)
+        await restarted.load()
+        #expect(!restarted.isShowingWelcome)
+        restarted.showWelcome()
+        #expect(restarted.isShowingWelcome)
+    }
+
+    @Test func readsSettingsSavedBeforeTheWelcomeExisted() throws {
+        let json = #"{"runtimeSearchFolders": ["file:///Wine/"]}"#
+        let settings = try JSONDecoder().decode(AppSettings.self, from: Data(json.utf8))
+        #expect(!settings.hasSeenWelcome)
+        #expect(settings.runtimeSearchFolders == [URL(string: "file:///Wine/")])
+    }
+
     @Test func refusesGamesWithInvalidNames() async {
         let model = AppModel(environment: environment)
         await model.load()

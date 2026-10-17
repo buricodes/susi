@@ -53,6 +53,7 @@ public final class AppModel {
     public internal(set) var runtimeReleases: [RuntimeRelease] = []
     public internal(set) var runtimeInstall: RuntimeInstallProgress?
     public internal(set) var hasCheckedRuntimes = false
+    public internal(set) var isShowingWelcome = false
     public let host = HostInfo.current()
 
     let environment: AppEnvironment
@@ -91,6 +92,7 @@ public final class AppModel {
             }.value
         }
         await refreshRuntimes()
+        isShowingWelcome = !settings.hasSeenWelcome
         await findSteamGames()
         followRunningSteam()
     }
@@ -113,6 +115,19 @@ public final class AppModel {
         settings.runtimeSearchFolders = folders
         save(settings, named: AppSettings.name)
         await refreshRuntimes()
+    }
+
+    public func showWelcome() {
+        isShowingWelcome = true
+    }
+
+    public func finishWelcome() {
+        isShowingWelcome = false
+        guard !settings.hasSeenWelcome else {
+            return
+        }
+        settings.hasSeenWelcome = true
+        save(settings, named: AppSettings.name)
     }
 
     public func preferRuntime(_ installation: URL) {

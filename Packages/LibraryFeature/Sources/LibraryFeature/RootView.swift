@@ -49,6 +49,9 @@ public struct RootView: View {
             }
         }
         .task { await model.load() }
+        .sheet(isPresented: Binding(get: { model.isShowingWelcome }, set: { if !$0 { model.finishWelcome() } })) {
+            WelcomeView()
+        }
         .alert("Something went wrong", isPresented: .constant(model.problem != nil)) {
             Button("OK") { model.dismissProblem() }
         } message: {

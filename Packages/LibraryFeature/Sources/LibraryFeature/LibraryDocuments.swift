@@ -45,6 +45,24 @@ public struct AppSettings: VersionedDocument, Equatable {
 
     public var runtimeSearchFolders: [URL]
     public var preferredRuntime: URL?
+    public var hasSeenWelcome: Bool
+
+    private enum CodingKeys: String, CodingKey {
+        case runtimeSearchFolders, preferredRuntime, hasSeenWelcome
+    }
+
+    init(runtimeSearchFolders: [URL], preferredRuntime: URL?, hasSeenWelcome: Bool = false) {
+        self.runtimeSearchFolders = runtimeSearchFolders
+        self.preferredRuntime = preferredRuntime
+        self.hasSeenWelcome = hasSeenWelcome
+    }
+
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        runtimeSearchFolders = try container.decode([URL].self, forKey: .runtimeSearchFolders)
+        preferredRuntime = try container.decodeIfPresent(URL.self, forKey: .preferredRuntime)
+        hasSeenWelcome = try container.decodeIfPresent(Bool.self, forKey: .hasSeenWelcome) ?? false
+    }
 
     static func defaults(for environment: AppEnvironment) -> AppSettings {
         AppSettings(
