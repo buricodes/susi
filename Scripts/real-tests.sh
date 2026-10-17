@@ -26,4 +26,4 @@ run() {
 
 run PrefixKit RealPrefixTests
 run LaunchKit "RealLaunchTests|RealInstallTests|RealFreezeTests|RealSteamTests|PEIconTests"
-run LibraryFeature "RealHandOverTests|RealBackupTests|RealRuntimeChoiceTests|RealD3DMetalTests|RealRuntimeInstallTests"
+run LibraryFeature "RealHandOverTests|RealBackupTests|RealRepairTests|RealRuntimeChoiceTests|RealD3DMetalTests|RealRuntimeInstallTests"

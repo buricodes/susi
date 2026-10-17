@@ -36,6 +36,16 @@ extension AppModel {
         }
     }
 
+    public func repairEnvironment(of game: GameID) async {
+        await whileBusy(game, as: .updatingEnvironment) {
+            guard let prefix = try await self.prefixes.prefix(for: game) else {
+                throw PrefixError.notFound(game)
+            }
+            try await self.healthyRuntime(for: game).updatePrefix(at: prefix.wineprefix)
+            try PrivateUserFolders.apply(in: prefix.wineprefix)
+        }
+    }
+
     private func whileBusy(_ game: GameID, as activity: GameActivity, _ work: () async throws -> Void) async {
         guard !self.activity(of: game).isActive else {
             return
