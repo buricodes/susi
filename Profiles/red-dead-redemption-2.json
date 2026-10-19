@@ -30,7 +30,7 @@
         "severity": "major"
       },
       {
-        "summary": "The game should draw with Vulkan through MoltenVK (a CrossOver based or Vulkan runtime); not yet tried",
+        "summary": "Ran for hours in CrossOver with Direct3D 12 on D3DMetal; in Susi not yet past the Rockstar sign in, whose window stays invisible",
         "severity": "major"
       },
       {
