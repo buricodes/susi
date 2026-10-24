@@ -21,6 +21,7 @@
 | 0017 | Remembering good runs and sharing setups as drafts | Accepted, to be reviewed |
 | 0018 | Susi installs its Wine runtime from a pinned archive | Accepted for the app side; hosting waits |
 | 0019 | Each Windows environment has its own private user folders | Accepted |
+| 0020 | D3DMetal for individual programs | Accepted, to be reviewed |
 
 ## Backlog (to be decided in Phase 0)
 

@@ -102,6 +102,28 @@ struct GraphicsConfigurationTests {
         #expect(runtime.makeCommand(running: program, prefix: prefix).environment["WINEDLLPATH_PREPEND"] == nil)
     }
 
+    @Test func givesD3DMetalOnlyToItsProgramsWhenTheRuntimeCanDoThat() async throws {
+        let runtime = try d3dmetalRuntime()
+        let marker = fixture.installation.appending(path: WineRuntime.perProgramD3DMetalMarker)
+        try Data().write(to: marker)
+        let launcher = #"[HKEY_CURRENT_USER\Software\Wine\AppDefaults\Launcher.exe\DllOverrides]"#
+        let program = WindowsProgram(executable: URL(filePath: "/Game.exe"))
+        try await runtime.applyLaunchSettings(
+            GraphicsConfiguration(
+                defaultBackend: .dxmt,
+                programOverrides: ["Launcher.exe": .wined3d, "SocialClubHelper.exe": .d3dmetal, "RDR2.exe": .d3dmetal]),
+            in: prefix)
+        #expect(try registry().contains(launcher + "\r\n" + #""d3d11"="builtin""#))
+        let environment = runtime.makeCommand(running: program, prefix: prefix).environment
+        #expect(environment["WINEDLLPATH_PREPEND_PROGRAMS"] == "RDR2.exe:SocialClubHelper.exe")
+        #expect(environment["WINEDLLPATH_PREPEND"] != nil)
+
+        try await runtime.applyLaunchSettings(GraphicsConfiguration(defaultBackend: .d3dmetal), in: prefix)
+        let everything = runtime.makeCommand(running: program, prefix: prefix).environment
+        #expect(everything["WINEDLLPATH_PREPEND_PROGRAMS"] == nil)
+        #expect(everything["WINEDLLPATH_PREPEND"] != nil)
+    }
+
     @Test func switchesOffWinesCrashDialog() async throws {
         try await runtime.applyLaunchSettings(GraphicsConfiguration(defaultBackend: .wined3d), in: prefix)
         #expect(

@@ -46,6 +46,8 @@ Not suitable for upstream as it is, because it names one program; the real fix i
 
 `patches/0004-ntdll-search-wine-dll-path-prepend-first.patch` adds a `WINEDLLPATH_PREPEND` setting: its folders are searched before Wine's own library folder, while `WINEDLLPATH` stays searched after it. Written by us on 2026-10-15 for D3DMetal (ADR 0014); the same idea as `1002-ntdll-d3dmetal-env.diff` in Gcenx's open source MacPorts recipe for Apple's toolkit Wine.
 
+Since 2026-10-25 it also reads `WINEDLLPATH_PREPEND_PROGRAMS`, a `:` separated list of program file names: when it is set, the `WINEDLLPATH_PREPEND` folders are added (when the process learns its own name, before any library loads) only for programs on the list, so one launch can give D3DMetal to some programs and Wine's own libraries to others (ADR 0020). Runtimes built with it carry `share/susi/d3dmetal-per-program`, which tells Susi it can use this.
+
 Why: Wine always found its own `d3d12.dll` and `dxgi.dll` first, so with `WINEDLLPATH` Apple's D3DMetal was never used (checked with the process's loaded libraries: MoltenVK, no `D3DMetal.framework`). Applies to standard Wine 11 and CrossOver 26.3 source alike.
 
 ## CrossOver source builds

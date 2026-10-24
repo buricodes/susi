@@ -23,7 +23,7 @@ public struct WineRuntime: CompatibilityRuntime {
     public let id = runtimeID
     public let installation: URL
     private let runner: any ProcessRunner
-    private let d3dmetal: D3DMetalLibraries?
+    let d3dmetal: D3DMetalLibraries?
 
     public init(
         installation: URL, runner: any ProcessRunner = FoundationProcessRunner(), d3dmetal: D3DMetalLibraries? = nil
@@ -68,12 +68,7 @@ public struct WineRuntime: CompatibilityRuntime {
             environment["WINE_D3D_CONFIG"] = Self.openGLRenderer
             environment.merge(Self.crossOverSettings) { _, runtimeValue in runtimeValue }
         }
-        if usesD3DMetal, let d3dmetal,
-            FileManager.default.fileExists(atPath: prefix.appending(path: WineLaunchSettings.d3dmetalMarker).path)
-        {
-            environment[Self.libraryPathFirst] = d3dmetal.libraryPath.path
-            environment[Self.rosettaCodeRegions] = d3dmetal.sharedLibrary.path
-        }
+        environment.merge(d3dmetalEnvironment(in: prefix)) { _, d3dmetal in d3dmetal }
         return ProcessCommand(
             executable: wine, arguments: [program.executable.path] + program.arguments, environment: environment,
             workingDirectory: program.workingDirectory)
@@ -145,17 +140,17 @@ public struct WineRuntime: CompatibilityRuntime {
         }
         let setup = WineLaunchSettings(installation: installation, prefix: prefix)
         let marker = prefix.appending(path: WineLaunchSettings.d3dmetalMarker)
-        let usesD3DMetalNow = usesD3DMetal && configuration.backends.contains(.d3dmetal)
+        let d3dmetalPrograms = d3dmetalPrograms(for: configuration)
         let effective =
-            usesD3DMetalNow && supportedGraphicsBackends.contains(.dxmt)
+            d3dmetalPrograms == [] && supportedGraphicsBackends.contains(.dxmt)
             ? configuration.replacing(.wined3d, with: .dxmt) : configuration
         do {
             if effective.backends.contains(.dxmt) {
                 try setup.copyDXMT()
             }
             try setup.writeRegistryFile(for: effective)
-            if usesD3DMetalNow {
-                try Data().write(to: marker)
+            if let d3dmetalPrograms {
+                try Data(d3dmetalPrograms.joined(separator: "\n").utf8).write(to: marker)
             } else if FileManager.default.fileExists(atPath: marker.path) {
                 try FileManager.default.removeItem(at: marker)
             }
