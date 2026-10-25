@@ -286,7 +286,10 @@
         },
         "workarounds": {
           "type": "array",
-          "maxItems": 0
+          "uniqueItems": true,
+          "items": {
+            "enum": ["rdr2-direct3d12"]
+          }
         }
       },
       "if": {

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "profileId": "red-dead-redemption-2",
-  "profileVersion": 2,
+  "profileVersion": 3,
   "displayName": "Red Dead Redemption 2",
   "identifiers": {
     "steamAppId": 1174180
@@ -31,13 +31,12 @@
         "severity": "major"
       },
       {
-        "summary": "The game must be set to Direct3D 12 in its settings file; with its default it stops with ERR_GFX_STATE",
-        "severity": "major"
-      },
-      {
         "summary": "The launcher's sign in window can open behind other windows, on another monitor",
         "severity": "minor"
       }
+    ],
+    "workarounds": [
+      "rdr2-direct3d12"
     ]
   }
 }

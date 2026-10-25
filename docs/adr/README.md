@@ -23,6 +23,7 @@
 | 0019 | Each Windows environment has its own private user folders | Accepted |
 | 0020 | D3DMetal for individual programs | Accepted, to be reviewed |
 | 0021 | CodeWeavers' MoltenVK and Wine's Vulkan renderer on CrossOver based runtimes | Accepted, to be reviewed |
+| 0022 | Allowlisted game settings workarounds | Accepted, to be reviewed |
 
 ## Backlog (to be decided in Phase 0)
 

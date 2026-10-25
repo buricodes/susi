@@ -95,6 +95,7 @@ extension AppModel {
 
     private func startInSteam(_ entry: LibraryEntry, appID: Int, with steam: SteamController) async throws {
         activities[entry.id] = .startingInSteam
+        await applyWorkarounds(for: entry)
         let arguments = await launchArguments(for: entry)
         let wantsD3DMetal = await steamWantsD3DMetal(starting: entry.executable.lastPathComponent)
         var isSteamRunning = try await steam.isClientRunning() || activity(of: SteamClient.gameID).isActive

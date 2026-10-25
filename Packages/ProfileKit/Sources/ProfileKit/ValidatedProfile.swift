@@ -20,6 +20,10 @@ public struct ValidatedProfile: Sendable, Equatable {
         (document.dependencies ?? []).compactMap(WindowsComponentID.init(rawValue:))
     }
 
+    public var workarounds: [WorkaroundID] {
+        (document.compatibility.workarounds ?? []).compactMap(WorkaroundID.init(rawValue:))
+    }
+
     public func executableURL(inGameFolder gameFolder: URL) throws -> URL {
         try resolve(document.installation.executableRelativePath, in: gameFolder)
     }

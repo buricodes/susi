@@ -59,6 +59,7 @@ extension AppModel {
     func run(_ entry: LibraryEntry, performanceOverlay: Bool) async {
         do {
             let runtime = try await healthyRuntime(for: entry.id)
+            await applyWorkarounds(for: entry)
             var launched = entry
             launched.arguments = await launchArguments(for: entry)
             let profile = try UserProfileBuilder.validatedProfile(for: launched, runtimeID: runtime.id)

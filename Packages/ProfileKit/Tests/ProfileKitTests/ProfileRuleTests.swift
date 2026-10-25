@@ -93,8 +93,10 @@ struct ProfileRuleTests {
         #expect(try ProfileSamples.validate(untested).document.compatibility.status == .untested)
     }
 
-    @Test func rejectsWorkaroundsUntilSomeAreAllowlisted() {
+    @Test func acceptsOnlyAllowlistedWorkarounds() throws {
         expectInvalid(["run-script"], at: ["compatibility", "workarounds"])
+        let profile = ProfileSamples.setting(["rdr2-direct3d12"], at: ["compatibility", "workarounds"])
+        #expect(try ProfileSamples.validate(profile).workarounds == [.rdr2Direct3D12])
     }
 
     @Test func acceptsProgramGraphicsOverrides() throws {

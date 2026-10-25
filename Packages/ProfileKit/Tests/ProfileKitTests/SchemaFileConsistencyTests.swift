@@ -48,6 +48,7 @@ struct SchemaFileConsistencyTests {
         #expect(Self.strings(try Self.json("allowlists/environment.json")) == ProfileRules.environmentAllowlist)
         #expect(Self.strings(try Self.json("allowlists/dependencies.json")) == ProfileRules.dependencyAllowlist)
         #expect(Self.strings(try Self.json("allowlists/dlls.json")) == ProfileRules.dllAllowlist)
+        #expect(Self.strings(try Self.json("allowlists/workarounds.json")) == ProfileRules.workaroundAllowlist)
     }
 
     @Test func schemaAllowlistsMatch() throws {
@@ -56,6 +57,8 @@ struct SchemaFileConsistencyTests {
         let dlls = (launch["dllOverrides"] as? [String: Any])?["propertyNames"] as? [String: Any]
         #expect(Self.strings(environment?["enum"]) == ProfileRules.environmentAllowlist)
         #expect(Self.strings(dlls?["enum"]) == ProfileRules.dllAllowlist)
+        let workarounds = try Self.schema("properties", "compatibility", "properties", "workarounds")
+        #expect(Self.strings((workarounds["items"] as? [String: Any])?["enum"]) == ProfileRules.workaroundAllowlist)
     }
 
     @Test func limitsMatch() throws {

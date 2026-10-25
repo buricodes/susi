@@ -117,9 +117,11 @@ struct ProfileChecks {
             try requireText(
                 issue.summary, "compatibility.knownIssues[\(index)].summary", maximum: ProfileRules.issueSummaryMaximum)
         }
-        try require(
-            (compatibility.workarounds ?? []).isEmpty, "compatibility.workarounds",
-            "must be empty; no workarounds are allowlisted yet")
+        for workaround in compatibility.workarounds ?? [] {
+            try require(
+                ProfileRules.workaroundAllowlist.contains(workaround), "compatibility.workarounds",
+                "contains \(workaround), which is not allowed")
+        }
     }
 
     private func checkTestedConfiguration(_ configuration: ProfileDocument.TestedConfiguration, _ field: String) throws
