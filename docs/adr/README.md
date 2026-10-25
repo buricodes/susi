@@ -24,6 +24,7 @@
 | 0020 | D3DMetal for individual programs | Accepted, to be reviewed |
 | 0021 | CodeWeavers' MoltenVK and Wine's Vulkan renderer on CrossOver based runtimes | Accepted, to be reviewed |
 | 0022 | Allowlisted game settings workarounds | Accepted, to be reviewed |
+| 0023 | A retro interface with Steam's cached cover art | Accepted, to be reviewed |
 | 0024 | The Epic Games Launcher as a store client | Accepted, to be reviewed |
 | 0025 | AVX and .NET launch settings for Rosetta | Accepted, to be reviewed |
 | 0026 | Video playback in the Wine runtime with GStreamer | Accepted, to be reviewed |

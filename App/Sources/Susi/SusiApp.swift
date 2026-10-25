@@ -17,16 +17,18 @@ struct SusiApp: App {
         WindowGroup {
             RootView()
                 .environment(model)
-                .frame(minWidth: 900, minHeight: 560)
+                .frame(minWidth: 1000, minHeight: 640)
                 .onAppear { NSApplication.shared.activate() }
         }
+        .windowStyle(.hiddenTitleBar)
+        .defaultSize(width: 1280, height: 800)
         .commands {
             CommandGroup(replacing: .help) {
                 Button("Welcome to Susi") { model.showWelcome() }
             }
         }
         Settings {
-            SettingsView()
+            PreferencesWindow()
                 .environment(model)
         }
     }

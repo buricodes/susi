@@ -23,6 +23,23 @@ struct GameActivityTests {
         #expect(Set(Self.all.map(\.title)).count == Self.all.count)
     }
 
+    @Test func busyKindsAreTheActiveStatesThatAreNotRunning() {
+        #expect(Self.all.filter { $0.kind == .busy } == Self.all.filter { $0.isActive && $0 != .running })
+    }
+
+    @Test func endingsSplitIntoNormalAndBad() {
+        #expect(
+            Self.all.filter { $0.kind == .ended } == [
+                .finished(.exited(code: 0)), .finished(.stoppedByUser), .closed,
+            ])
+        #expect(
+            Self.all.filter { $0.kind == .bad } == [
+                .finished(.exited(code: 3)), .finished(.crashed(signal: 11)), .finished(.programCrashed),
+                .failed(message: "x", suggestions: []),
+            ])
+        #expect(GameActivity.idle.kind == .ready)
+    }
+
     @Test func onlyBusyStatesAreActive() {
         #expect(
             Self.all.filter(\.isActive) == [

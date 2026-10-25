@@ -3,15 +3,29 @@ import LaunchKit
 import SwiftUI
 
 @MainActor
-enum GameIconCache {
+enum LoadedImages {
     static var images: [URL: NSImage] = [:]
     static var missing: Set<URL> = []
+
+    static func image(for key: URL, reading data: @escaping @Sendable () -> Data?) async -> NSImage? {
+        if let cached = images[key] {
+            return cached
+        }
+        guard !missing.contains(key) else {
+            return nil
+        }
+        guard let bytes = await Task.detached(operation: data).value, let loaded = NSImage(data: bytes) else {
+            missing.insert(key)
+            return nil
+        }
+        images[key] = loaded
+        return loaded
+    }
 }
 
 struct GameIconView: View {
-    static let size: CGFloat = 32
-
     let program: URL
+    var size: CGFloat = 32
     @State private var image: NSImage?
 
     var body: some View {
@@ -19,28 +33,52 @@ struct GameIconView: View {
             if let image {
                 Image(nsImage: image).resizable().interpolation(.high)
             } else {
-                Image(systemName: "gamecontroller").foregroundStyle(.secondary)
+                PixelIconView(PixelIcon.program.sized(size))
             }
         }
-        .frame(width: Self.size, height: Self.size)
-        .task(id: program) { await load() }
+        .frame(width: size, height: size)
+        .task(id: program) {
+            let program = program
+            image = await LoadedImages.image(for: program) { PEIcon.icoData(of: program) }
+        }
+    }
+}
+
+struct CoverArt: View {
+    @Environment(AppModel.self) private var model
+    let entry: LibraryEntry
+    var kind = SteamArtwork.Kind.cover
+    var showsName = true
+    var iconSize: CGFloat?
+    @State private var image: NSImage?
+
+    var body: some View {
+        tile
+            .overlay {
+                if let image {
+                    Image(nsImage: image).resizable().interpolation(.high).scaledToFill()
+                } else if showsName {
+                    VStack(spacing: 8) {
+                        GameIconView(program: entry.executable)
+                        Text(entry.displayName).font(Retro.heading(14)).multilineTextAlignment(.center)
+                    }
+                    .foregroundStyle(.white)
+                    .padding(8)
+                } else if let iconSize {
+                    GameIconView(program: entry.executable, size: iconSize)
+                }
+            }
+            .clipped()
+            .task(id: entry.id) {
+                guard let file = await model.artwork(kind, for: entry) else {
+                    image = nil
+                    return
+                }
+                image = await LoadedImages.image(for: file) { try? Data(contentsOf: file) }
+            }
     }
 
-    private func load() async {
-        if let cached = GameIconCache.images[program] {
-            image = cached
-            return
-        }
-        guard !GameIconCache.missing.contains(program) else {
-            return
-        }
-        let program = program
-        let data = await Task.detached { PEIcon.icoData(of: program) }.value
-        guard let data, let loaded = NSImage(data: data) else {
-            GameIconCache.missing.insert(program)
-            return
-        }
-        GameIconCache.images[program] = loaded
-        image = loaded
+    private var tile: Color {
+        entry.id == SteamClient.gameID ? Retro.steamTile : Retro.tile(for: entry.displayName)
     }
 }

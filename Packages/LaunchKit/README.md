@@ -18,6 +18,7 @@ Launches a game, supervises it, captures its output and stops it cleanly (roadma
 | `InstallPhase`, `InstallError` | Installer progress and errors |
 | `SteamClient` | Everything the app knows about the Steam client: reserved `steam` identifier, Valve's installer address and host, `/S`, the client's path in the prefix and its graphics (ADR 0011) |
 | `SteamLibrary`, `SteamGame` | Reads the games installed through Steam from its manifests: app id, name, install folder and main program only (ADR 0012) |
+| `SteamArtwork` | Finds the cover (`library_600x900.jpg`) or page header (`library_hero.jpg`) Steam cached for an app id in its `appcache/librarycache` folder; reads only those two names and nothing outside the cache, even through links (ADR 0023) |
 | `SteamController` | Asks the running Steam client to start a game (`-applaunch`) or quit (`-shutdown`), tells whether Steam or a game is running, and stops a game without stopping Steam |
 | `SteamError` | Steam problems with plain English messages and suggestions |
 | `WindowsProcessList` | Finds the user's own processes whose command line starts with given paths (`/bin/ps -x`), which is how Wine shows Windows programs, with each one's total processor time |

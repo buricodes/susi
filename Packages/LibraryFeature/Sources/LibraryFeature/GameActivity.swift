@@ -74,6 +74,33 @@ public enum GameActivity: Sendable, Equatable {
         }
     }
 
+    public enum Kind: Int, Sendable, Comparable {
+        case bad
+        case busy
+        case running
+        case ended
+        case ready
+
+        public static func < (lhs: Kind, rhs: Kind) -> Bool {
+            lhs.rawValue < rhs.rawValue
+        }
+    }
+
+    public var kind: Kind {
+        switch self {
+        case .idle:
+            .ready
+        case .running:
+            .running
+        case .finished(.exited(code: 0)), .finished(.stoppedByUser), .closed:
+            .ended
+        case .finished, .failed:
+            .bad
+        default:
+            .busy
+        }
+    }
+
     public var explanation: String? {
         if case .finished(let outcome) = self {
             return outcome.explanation

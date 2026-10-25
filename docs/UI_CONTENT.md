@@ -6,6 +6,7 @@ It reflects the app as built in `Packages/LibraryFeature/Sources/LibraryFeature/
 
 ## Areas
 
+* Everywhere
 * Games (the library)
 * A single game
 * Adding a game
@@ -43,13 +44,28 @@ Every game has exactly one status at a time.
 
 Statuses fall into five kinds: ready, busy (starting, stopping, setting up, backing up, restoring), running, ended normally, and ended badly (crash, error code, could not start). While a game is busy, actions that would change it are unavailable.
 
+## Everywhere
+
+* The current place: Games, a game's name, Wine Runtimes, Diagnostics or Preferences
+* Games in progress: each busy or running game with its status, a way to open it and Stop
+* A status line: what is in progress (or "Ready"), how many games there are, the default Wine and whether D3DMetal is imported
+* Commands grouped as File (add a game, Steam, Rockstar Games Launcher, preferences), View (icons or list, Wine runtimes, diagnostics), Game (play or stop, logs, saves, diagnostics, remove, for the open game) and Help (welcome)
+
 ## Games
 
 **Information for each game**
 * Name
-* Picture, taken from the game's Windows program when it has one
+* Cover art: for Steam games, the art Steam already keeps on this Mac; otherwise the game's own icon and name on a coloured background
 * Status
 * Whether it belongs to Steam
+* In the detailed view also: store (Steam or Other), graphics choice ("Set in Steam" for Steam games) and Wine ("Steam environment" for Steam games)
+
+**Finding games**
+* Search by part of the name
+* Sort by name or by status (problems first, then busy, running, ended, ready)
+* Show all games, Steam, other games, or games that need attention (the last launch ended badly), each with its count
+* View as icons or as a detailed list
+* How many games are shown out of the total
 
 **Actions**
 * Play a game
@@ -63,6 +79,7 @@ Statuses fall into five kinds: ready, busy (starting, stopping, setting up, back
 **Messages**
 * No Wine available: "Susi needs a Wine runtime to run games.", with a way to get one
 * No games: "No games yet. Add a Windows game you already have installed."
+* Nothing matches: "No games match this filter." or "No games match “*text*” with this filter.", with a way to clear the filters
 
 ## A single game
 

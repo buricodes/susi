@@ -1,19 +1,28 @@
 import SwiftUI
 
-struct InstallProgressView: View {
+struct InstallDialog: View {
     @Environment(AppModel.self) private var model
     let progress: AppModel.InstallProgress
     @State private var chosen: URL?
     @State private var isChoosingFile = false
 
     var body: some View {
-        Form {
-            Section(progress.displayName) {
+        RetroDialog(title: "Installing \(progress.displayName)", buttons: buttons) {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(spacing: 12) {
+                    PixelIconView(.setup)
+                    Text(progress.displayName).font(Retro.heading(16))
+                }
                 stage
             }
+            .padding(EdgeInsets(top: 16, leading: 12, bottom: 12, trailing: 12))
         }
-        .formStyle(.grouped)
-        .navigationTitle("Installing")
+        .fileImporter(isPresented: $isChoosingFile, allowedContentTypes: [AddGameDialog.windowsProgram]) {
+            if case .success(let url) = $0 {
+                add(url)
+            }
+        }
+        .fileDialogDefaultDirectory(driveC)
     }
 
     @ViewBuilder
@@ -27,48 +36,59 @@ struct InstallProgressView: View {
             busy("Unpacking the installer’s files. Large games can take a minute or two.")
         case .installing:
             busy("The installer is running. Follow its steps in its own window.")
-        case .choosingProgram(let candidates, let driveC):
-            choose(from: candidates, in: driveC)
+        case .choosingProgram(let candidates, _):
+            Text(
+                candidates.isEmpty
+                    ? "No new program was found. Choose the game’s program." : "Which program starts the game?"
+            )
+            .font(Retro.bold)
+            if !candidates.isEmpty {
+                VStack(alignment: .leading, spacing: 4) {
+                    ForEach(candidates, id: \.self) { candidate in
+                        RetroChoice(
+                            label: candidate.lastPathComponent, isSelected: chosen == candidate, isMonospaced: true
+                        ) {
+                            chosen = candidate
+                        }
+                    }
+                }
+                .padding(.horizontal, 8)
+                .padding(.vertical, 4)
+                .well()
+            }
         case .failed(let message):
-            Label(message, systemImage: "xmark.octagon.fill")
-            Button("Close") { Task { await model.cancelInstall() } }
+            RetroNotice(tone: .error) { Text(message) }
         }
     }
 
     private func busy(_ text: String) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                ProgressView().controlSize(.small)
-                Text(text)
-            }
-            Button("Cancel Installation", role: .destructive) { Task { await model.cancelInstall() } }
+        VStack(alignment: .leading, spacing: 6) {
+            Text(text).fixedSize(horizontal: false, vertical: true)
+            StripedProgress()
         }
     }
 
-    @ViewBuilder
-    private func choose(from candidates: [URL], in driveC: URL) -> some View {
-        Text(
-            candidates.isEmpty
-                ? "No new program was found. Choose the game's program." : "Which program starts the game?")
-        Picker("Program", selection: $chosen) {
-            ForEach(candidates, id: \.self) { Text($0.lastPathComponent).tag(Optional($0)) }
+    private var buttons: [RetroDialogButton] {
+        let cancel = { Task { await model.cancelInstall() } }
+        switch progress.stage {
+        case .choosingProgram:
+            return [
+                RetroDialogButton(label: "Cancel and Remove", role: .destructive) { _ = cancel() },
+                RetroDialogButton(label: "Choose Another File…") { isChoosingFile = true },
+                RetroDialogButton(label: "Add Game", isPrimary: true, isEnabled: chosen != nil) { add(chosen) },
+            ]
+        case .failed:
+            return [RetroDialogButton(label: "Close", isPrimary: true) { _ = cancel() }]
+        default:
+            return [RetroDialogButton(label: "Cancel Installation", role: .destructive) { _ = cancel() }]
         }
-        .pickerStyle(.radioGroup)
-        .labelsHidden()
-        HStack {
-            Button("Choose Another…") { isChoosingFile = true }
-            Spacer()
-            Button("Cancel and Remove", role: .destructive) { Task { await model.cancelInstall() } }
-            Button("Add Game") { add(chosen) }
-                .disabled(chosen == nil)
-                .keyboardShortcut(.defaultAction)
+    }
+
+    private var driveC: URL? {
+        if case .choosingProgram(_, let driveC) = progress.stage {
+            return driveC
         }
-        .fileImporter(isPresented: $isChoosingFile, allowedContentTypes: [AddGameView.windowsProgram]) {
-            if case .success(let url) = $0 {
-                add(url)
-            }
-        }
-        .fileDialogDefaultDirectory(driveC)
+        return nil
     }
 
     private func add(_ program: URL?) {

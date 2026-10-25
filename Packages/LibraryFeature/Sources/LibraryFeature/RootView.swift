@@ -2,60 +2,73 @@ import CoreModels
 import SwiftUI
 
 public struct RootView: View {
-    enum Section: String, CaseIterable, Identifiable {
-        case library = "Library"
-        case runtimes = "Runtimes"
-        case diagnostics = "Diagnostics"
-
-        var id: Self { self }
-
-        var symbolName: String {
-            switch self {
-            case .library: "gamecontroller"
-            case .runtimes: "shippingbox"
-            case .diagnostics: "stethoscope"
-            }
-        }
-    }
-
     @Environment(AppModel.self) private var model
-    @State private var section: Section? = .library
-    @State private var selectedGame: GameID?
-    @State private var selectedRuntime: URL?
+    @State private var navigator = Navigator()
 
     public init() {}
 
     public var body: some View {
-        NavigationSplitView {
-            List(Section.allCases, selection: $section) { section in
-                Label(section.rawValue, systemImage: section.symbolName)
+        VStack(spacing: 0) {
+            RetroTitleBar(title: windowTitle)
+            RetroMenuBar().zIndex(1)
+            LibraryToolbar()
+            HStack(alignment: .top, spacing: 8) {
+                SidebarView().frame(width: 200)
+                page.frame(maxWidth: .infinity, maxHeight: .infinity)
             }
-            .navigationSplitViewColumnWidth(min: 160, ideal: 180)
-        } content: {
-            switch section ?? .library {
-            case .library: LibraryView(selection: $selectedGame) { section = .runtimes }
-            case .runtimes: RuntimesView(selection: $selectedRuntime)
-            case .diagnostics: DiagnosticsView(selection: $selectedGame)
-            }
-        } detail: {
-            if section == .runtimes {
-                RuntimeDetailView(installation: selectedRuntime)
-            } else if let selectedGame, section == .diagnostics {
-                LaunchLogView(game: selectedGame)
-            } else if let selectedGame, section == .library {
-                GameDetailView(game: selectedGame)
-            } else {
-                ContentUnavailableView("Nothing selected", systemImage: "sidebar.right")
-            }
+            .padding(8)
+            RetroStatusBar()
         }
+        .padding(3)
+        .bevelled(.raised)
+        .overlay { menuLayer }
+        .overlay { DialogHost() }
+        .coordinateSpace(.named(RetroMenuBar.coordinateSpace))
+        .font(Retro.body)
+        .foregroundStyle(Retro.ink)
+        .tint(Retro.teal)
+        .environment(navigator)
+        .environment(\.colorScheme, .light)
+        .background(Retro.desk)
+        .ignoresSafeArea()
         .task { await model.load() }
-        .sheet(isPresented: Binding(get: { model.isShowingWelcome }, set: { if !$0 { model.finishWelcome() } })) {
-            WelcomeView()
+    }
+
+    private var openEntry: LibraryEntry? {
+        guard navigator.section == .library, let game = navigator.openGame else {
+            return nil
         }
-        .alert("Something went wrong", isPresented: .constant(model.problem != nil)) {
-            Button("OK") { model.dismissProblem() }
-        } message: {
-            Text(model.problem ?? "")
+        return model.entries.first { $0.id == game }
+    }
+
+    private var windowTitle: String {
+        openEntry?.displayName ?? navigator.section.title
+    }
+
+    @ViewBuilder
+    private var page: some View {
+        switch navigator.section {
+        case .library:
+            if let entry = openEntry {
+                GamePage(entry: entry)
+            } else {
+                LibraryPage()
+            }
+        case .runtimes: RuntimesPage()
+        case .diagnostics: DiagnosticsPage()
+        case .preferences: PreferencesPage()
+        }
+    }
+
+    @ViewBuilder
+    private var menuLayer: some View {
+        if let menu = navigator.openMenu {
+            let frame = navigator.menuFrames[menu] ?? .zero
+            ZStack(alignment: .topLeading) {
+                Color.clear.contentShape(Rectangle()).onTapGesture { navigator.openMenu = nil }
+                RetroMenuDropdown(items: MenuContents(model: model, navigator: navigator).items(for: menu))
+                    .offset(x: frame.minX, y: frame.maxY)
+            }
         }
     }
 }

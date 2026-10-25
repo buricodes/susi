@@ -1,0 +1,78 @@
+import CoreModels
+import PrefixKit
+import SwiftUI
+
+struct GameWindowsTab: View {
+    static let componentsNote =
+        "Components you turn on are downloaded from Microsoft or WineHQ, checked and installed the next time you play. "
+        + "Only turn one on if the game asks for it."
+
+    @Environment(AppModel.self) private var model
+    @Environment(Navigator.self) private var navigator
+    let entry: LibraryEntry
+    @State private var backups: [PrefixBackup] = []
+
+    var body: some View {
+        let isBusy = model.activity(of: entry.id).isActive
+        HStack(alignment: .top, spacing: 12) {
+            RetroGroup(title: "Windows components") {
+                VStack(alignment: .leading, spacing: 6) {
+                    ForEach(WindowsComponentID.allCases, id: \.self) { component in
+                        RetroCheckbox(isOn: binding(for: component)) { Text(component.displayName) }
+                    }
+                }
+                .disabled(isBusy)
+                RetroHint(text: Self.componentsNote)
+            }
+            RetroGroup(title: "Windows environment") {
+                backupList(isBusy: isBusy)
+                HStack(spacing: 6) {
+                    Button("Back Up Now") { Task { await model.backUp(entry.id) } }
+                    Button("Repair…") { navigator.dialog = .repair(entry.id) }
+                }
+                .buttonStyle(.retro)
+                .disabled(isBusy)
+                RetroHint(text: "A backup keeps the game’s Windows settings, not its files or saves.")
+            }
+        }
+        .task(id: model.activity(of: entry.id)) { backups = await model.backups(of: entry.id) }
+    }
+
+    private func backupList(isBusy: Bool) -> some View {
+        VStack(spacing: 0) {
+            RetroColumnHeader(title: "Backups")
+            ForEach(backups) { backup in
+                HStack {
+                    Text(backup.createdAt.formatted(date: .abbreviated, time: .shortened)).monospacedDigit()
+                    Spacer()
+                    Button("Restore…") {
+                        Task {
+                            if let request = await model.prepareRestore(of: backup, for: entry.id) {
+                                navigator.dialog = .restore(request)
+                            }
+                        }
+                    }
+                    .buttonStyle(RetroButtonStyle(height: 20))
+                    .disabled(isBusy)
+                }
+                .padding(.leading, 6)
+                .padding(.trailing, 4)
+                .frame(height: 28)
+            }
+            if backups.isEmpty {
+                Text("No backups yet.").foregroundStyle(Retro.muted).padding(.horizontal, 6).padding(.vertical, 8)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+        .well()
+    }
+
+    private func binding(for component: WindowsComponentID) -> Binding<Bool> {
+        Binding(
+            get: { entry.components?.contains(component) == true },
+            set: { isOn in
+                let others = (entry.components ?? []).filter { $0 != component }
+                model.updateComponents(of: entry.id, to: isOn ? others + [component] : others)
+            })
+    }
+}

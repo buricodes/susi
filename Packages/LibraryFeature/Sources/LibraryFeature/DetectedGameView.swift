@@ -12,11 +12,17 @@ struct DetectedGameView: View {
     @State private var inspection: GameInspection?
 
     var body: some View {
-        LabeledContent("Detected", value: inspection.map(Self.summary) ?? "Looking…")
+        let summary = inspection.map(Self.summary)
+        Text(summary ?? "Looking…")
+            .foregroundStyle(summary == nil || inspection.map(Self.isEmpty) == true ? Retro.muted : Retro.ink)
             .task(id: program) {
                 let program = program
                 inspection = await Task.detached { GameInspector.inspect(program) }.value
             }
+    }
+
+    static func isEmpty(_ inspection: GameInspection) -> Bool {
+        inspection.engine == nil && inspection.graphicsAPIs.isEmpty
     }
 
     static func summary(of inspection: GameInspection) -> String {
