@@ -139,6 +139,16 @@ struct SteamGameEntriesTests {
         #expect(SteamGameEntries.session(of: steam, d3dmetal: true) == steam)
     }
 
+    @Test func keepsD3DMetalForGamesStartedThroughALauncherWhenTheRuntimeChoosesPerProgram() {
+        var steam = Self.steamClient
+        steam.programBackends = ["RDR2.exe": .d3dmetal, "PlayRDR2.exe": .wined3d]
+        #expect(!SteamGameEntries.wantsD3DMetal(starting: "PlayRDR2.exe", client: steam, perProgram: false))
+        #expect(SteamGameEntries.wantsD3DMetal(starting: "RDR2.exe", client: steam, perProgram: false))
+        #expect(SteamGameEntries.wantsD3DMetal(starting: "PlayRDR2.exe", client: steam, perProgram: true))
+        steam.programBackends = ["PlayRDR2.exe": .wined3d]
+        #expect(!SteamGameEntries.wantsD3DMetal(starting: "PlayRDR2.exe", client: steam, perProgram: true))
+    }
+
     @Test func neverReplacesAChoiceAlreadyMade() {
         let advised = SteamGameEntries.advised(
             Self.steamClient, with: ["steam.exe": SetupAdvice(backend: .d3dmetal, components: [])])

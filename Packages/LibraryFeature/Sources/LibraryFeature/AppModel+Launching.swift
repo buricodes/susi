@@ -15,7 +15,8 @@ extension AppModel {
             if let appID = entry.steamAppID {
                 await playSteamGame(entry, appID: appID)
             } else if entry.id == SteamClient.gameID {
-                await run(SteamGameEntries.session(of: entry, d3dmetal: false))
+                let d3dmetal = await steamWantsD3DMetal(starting: entry.executable.lastPathComponent)
+                await run(SteamGameEntries.session(of: entry, d3dmetal: d3dmetal))
             } else {
                 await run(entry)
             }

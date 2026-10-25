@@ -51,6 +51,14 @@ enum SteamGameEntries {
         return entry
     }
 
+    static func wantsD3DMetal(starting program: String, client: LibraryEntry, perProgram: Bool) -> Bool {
+        guard perProgram else {
+            return (client.programBackends?[program] ?? client.effectiveGraphicsBackend) == .d3dmetal
+        }
+        return client.effectiveGraphicsBackend == .d3dmetal
+            || client.programBackends?.values.contains(.d3dmetal) == true
+    }
+
     static func session(of client: LibraryEntry, d3dmetal: Bool) -> LibraryEntry {
         guard !d3dmetal else {
             return client

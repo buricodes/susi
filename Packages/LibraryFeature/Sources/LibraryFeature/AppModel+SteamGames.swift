@@ -96,7 +96,7 @@ extension AppModel {
     private func startInSteam(_ entry: LibraryEntry, appID: Int, with steam: SteamController) async throws {
         activities[entry.id] = .startingInSteam
         let arguments = await launchArguments(for: entry)
-        let wantsD3DMetal = backendInUse(by: entry) == .d3dmetal
+        let wantsD3DMetal = await steamWantsD3DMetal(starting: entry.executable.lastPathComponent)
         var isSteamRunning = try await steam.isClientRunning() || activity(of: SteamClient.gameID).isActive
         if isSteamRunning, try await steamSessionNeedsRestart(forD3DMetal: wantsD3DMetal) {
             if let other = entries.first(where: {
@@ -120,6 +120,14 @@ extension AppModel {
         guard try await steam.waitUntilRunning(installFolder: entry.gameFolder) else {
             throw SteamError.gameDidNotStart(appID: appID)
         }
+    }
+
+    func steamWantsD3DMetal(starting program: String) async -> Bool {
+        guard let client = entries.first(where: { $0.id == SteamClient.gameID }) else {
+            return false
+        }
+        let perProgram = (try? await healthyRuntime(for: SteamClient.gameID))?.supportsPerProgramD3DMetal ?? false
+        return SteamGameEntries.wantsD3DMetal(starting: program, client: client, perProgram: perProgram)
     }
 
     private func steamSessionNeedsRestart(forD3DMetal wanted: Bool) async throws -> Bool {
