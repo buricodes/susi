@@ -60,7 +60,7 @@ swift Scripts/make-app-icon.swift App/Resources/logo.png AppIcon.icns
 Packs a built Wine runtime folder into `<name>.tar.xz` for Susi's Get Wine section and prints the `runtimes.json` entry for it (name, Wine version, SHA 256, size). The address is added by hand once the file is hosted.
 
 ```bash
-Scripts/package-runtime.sh ~/Wine/wine-cx26.3-vulkan /path/to/output
+Scripts/package-runtime.sh ~/Wine/wine-cx26.3-r2 /path/to/output
 ```
 
 * **Writes only the archive** in the output folder (created if missing). Runs the runtime's own `wine --version` to read its version.
@@ -75,6 +75,6 @@ Runs every test that uses real Wine: prefixes, launches, installs, freeze detect
 make real-tests
 ```
 
-* Uses `RUNTIMEKIT_WINE`, `LIBRARYFEATURE_CROSSOVER_WINE` and `RUNTIMEKIT_GPTK_DMG` when set, otherwise the maintainer's usual paths if they exist (`~/Wine/wine-11.0-dxmt-exports`, `~/Wine/wine-cx26.3-vulkan`, Apple's toolkit 3.0 disk image in Downloads); tests whose setting is missing are skipped.
+* Uses `RUNTIMEKIT_WINE`, `LIBRARYFEATURE_CROSSOVER_WINE` and `RUNTIMEKIT_GPTK_DMG` when set, otherwise the maintainer's usual paths if they exist (`~/Wine/wine-11.0-dxmt-exports`, `~/Wine/wine-cx26.3-r2`, Apple's toolkit 3.0 disk image in Downloads); tests whose setting is missing are skipped.
 * Changes nothing outside temporary folders, except that the D3DMetal test mounts Apple's disk image read only for a moment. Small test windows open and close by themselves.
 

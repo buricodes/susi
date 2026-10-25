@@ -63,10 +63,10 @@ The first time Susi opens (`AppSettings.hasSeenWelcome` not set), a welcome shee
 `AppModelTests` use a temporary support folder: adding, saving and reloading games, launch options, settings and the preferred runtime, removal, and a launch with no runtime failing cleanly. Launching itself is tested in `LaunchKit`. `SteamGameEntriesTests` cover keeping Steam games in step and adding advice to Steam's entry. `SetupSharingTests` check that shared setups are valid, untested and laid out as in the repository. `RealRuntimeInstallTests` installs a packed runtime into a fresh support folder through the model and runs the Direct3D 11 triangle with it:
 
 ```bash
-LIBRARYFEATURE_RUNTIME_ARCHIVE=/path/to/wine-cx26.3-vulkan.tar.xz swift test --package-path Packages/LibraryFeature --filter RealRuntimeInstallTests
+LIBRARYFEATURE_RUNTIME_ARCHIVE=/path/to/wine-cx26.3-r2.tar.xz swift test --package-path Packages/LibraryFeature --filter RealRuntimeInstallTests
 ```
 
-On 2026-10-17 it passed in about 53 seconds with the 85 MB archive of `wine-cx26.3-vulkan`.
+On 2026-10-17 it passed in about 53 seconds with the 85 MB archive of `wine-cx26.3-vulkan`, and again on 2026-10-25 with `wine-cx26.3-r2`.
 
 `RealSteamGameTests` uses the real Steam prefix (through a link from a temporary support folder): Find Steam Games, Play until the game runs, Stop, then a restarted model sees Steam still running and quits it:
 

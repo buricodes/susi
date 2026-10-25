@@ -234,3 +234,10 @@ Later the same evening:
   * RDR 2's `system.xml` set to `kSettingAPI_DX12` (copied from the CrossOver copy's settings into Susi's private Documents; without it the game used its default and stopped with `ERR_GFX_STATE`).
 * Order of findings that day: the standalone launcher and the Steam route without `--in-process-gpu` kept the sign in window invisible (three tries, so not timing); with it, Social Club's window appeared (already signed in, offering cloud saves, declined to keep the maintainer's CrossOver progress separate).
 * Next: make these permanent (rebuild the runtime with patches 0003 and 0004 and CodeWeavers' MoltenVK, per program renderer choice instead of the global `renderer=gl`, RDR 2's profile), then a test record.
+
+### Runtime `wine-cx26.3-r2`, 2026-10-25 (ADR 0021)
+
+* Built by `build-wine.sh … crossover` (patches 0003 with `SocialClubHelper.exe`, 0004 per program, CodeWeavers' MoltenVK 1.2.10 built from the CrossOver source) plus `install-dxmt.sh`. Same files as `wine-cx26.3-vulkan` plus the licence notices and the `vulkan-renderer` and `d3dmetal-per-program` markers.
+* `make spike-wine` (`Spikes/runtime-evaluation/output/20261025-202056-cx26.3-r2`): same results as `wine-cx26.3-vulkan` on 2026-10-18; `d3d11-triangle` now runs on Wine's Vulkan renderer (no `renderer=gl`) and exits 0; `d3d12-clear` fails without D3DMetal, as before.
+* `make real-tests` with `LIBRARYFEATURE_CROSSOVER_WINE` set to it: all passed (Steam test skipped). Its 85 MB archive installs and runs a game (`RealRuntimeInstallTests`). `Runtimes/runtimes.json` now lists it.
+* The maintainer's Susi library was switched to it (Steam and the Rockstar launcher), with Steam's `SocialClubHelper.exe` and `RDR2.exe` on D3DMetal. Next: RDR 2 started from Susi itself, not the test helper.

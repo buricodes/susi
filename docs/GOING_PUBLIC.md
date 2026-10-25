@@ -15,7 +15,7 @@ What has to be true before the repository goes public and before a runtime downl
 
 | Item | State |
 |---|---|
-| Licence texts inside the runtime | `build-wine.sh` copies Wine, FreeType, GnuTLS, Nettle, GMP (with the GPL 3 text LGPL 3 builds on) and MoltenVK notices to `share/susi/licenses` from the next build on. The current `wine-cx26.3-vulkan` predates this: rebuild before packing. |
+| Licence texts inside the runtime | `build-wine.sh` copies Wine, FreeType, GnuTLS, Nettle, GMP (with the GPL 3 text LGPL 3 builds on) and MoltenVK notices to `share/susi/licenses` since 2026-10-25; `wine-cx26.3-r2` has them, with SOURCES.txt naming every source. Bundled MoltenVK dependencies (SPIRV-Cross, glslang) still need their notices checked. |
 | DXMT v0.80 notice | Missing: its release archive has no licence file, and MIT needs the copyright notice shipped. Add DXMT's `LICENSE` from tag v0.80. |
 | Corresponding source | `share/susi/licenses/SOURCES.txt` names every source archive with its SHA and the patches. The CrossOver source archive and the patches must also be published beside each release (a copy, not only a link). |
 | Hosting | Not chosen; a release of the public repository is the plan. |

@@ -1,8 +1,8 @@
 [
   {
-    "name": "wine-cx26.3-vulkan",
+    "name": "wine-cx26.3-r2",
     "wineVersion": "11.0",
-    "sha256": "87563df5778c4c114d9c82d3d30efb3c6a375fc1b546cd55dd7a2dc43f9e7d1f",
-    "bytes": 85021984
+    "sha256": "b4b962b025ca354bec43e1c1d536ac7f9ee28d5a18b8d6d9daafcbe5ba1fd9a9",
+    "bytes": 85499444
   }
 ]
