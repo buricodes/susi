@@ -120,6 +120,15 @@ struct D3DMetalTests {
         let withoutToolkit = command(WineRuntime(installation: fixture.installation))
         #expect(withoutToolkit.environment["WINEDLLPATH_PREPEND"] == nil)
     }
+
+    @Test func runtimesWithCodeWeaversMoltenVKKeepWinesVulkanRenderer() throws {
+        try markCrossOver()
+        let marker = fixture.installation.appending(path: WineRuntime.vulkanRendererMarker)
+        try Data().write(to: marker)
+        let launch = command(WineRuntime(installation: fixture.installation))
+        #expect(launch.environment["WINE_D3D_CONFIG"] == nil)
+        #expect(launch.environment["WINEMSYNC"] == "1")
+    }
 }
 
 struct RealD3DMetalImportTests {

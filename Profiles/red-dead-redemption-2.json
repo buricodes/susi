@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "profileId": "red-dead-redemption-2",
-  "profileVersion": 1,
+  "profileVersion": 2,
   "displayName": "Red Dead Redemption 2",
   "identifiers": {
     "steamAppId": 1174180
@@ -15,22 +15,23 @@
     "minimumVersion": "11.0"
   },
   "graphics": {
-    "backend": "wined3d",
+    "backend": "d3dmetal",
     "programOverrides": {
       "Launcher.exe": "wined3d",
-      "SocialClubHelper.exe": "wined3d",
-      "RockstarErrorHandler.exe": "wined3d"
+      "PlayRDR2.exe": "wined3d",
+      "RockstarErrorHandler.exe": "wined3d",
+      "SocialClubHelper.exe": "d3dmetal"
     }
   },
   "compatibility": {
     "status": "untested",
     "knownIssues": [
       {
-        "summary": "Needs the Rockstar Games Launcher inside Steam's environment; its programs crash on DXMT, so they use Wine's own graphics",
+        "summary": "Needs imported D3DMetal and a runtime built with CodeWeavers' MoltenVK; the Rockstar launcher uses Wine's own graphics, Social Club and the game use D3DMetal",
         "severity": "major"
       },
       {
-        "summary": "Ran for hours in CrossOver with Direct3D 12 on D3DMetal; in Susi not yet past the Rockstar sign in, whose window stays invisible",
+        "summary": "The game must be set to Direct3D 12 in its settings file; with its default it stops with ERR_GFX_STATE",
         "severity": "major"
       },
       {

@@ -9,6 +9,10 @@ extension WineRuntime {
         FileManager.default.fileExists(atPath: installation.appending(path: Self.perProgramD3DMetalMarker).path)
     }
 
+    var keepsVulkanRenderer: Bool {
+        FileManager.default.fileExists(atPath: installation.appending(path: Self.vulkanRendererMarker).path)
+    }
+
     public func usesD3DMetal(in prefix: URL) -> Bool {
         usesD3DMetal
             && FileManager.default.fileExists(atPath: prefix.appending(path: WineLaunchSettings.d3dmetalMarker).path)

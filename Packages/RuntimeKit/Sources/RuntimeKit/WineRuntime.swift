@@ -14,6 +14,7 @@ public struct WineRuntime: CompatibilityRuntime {
     static let componentTimeout = Duration.seconds(600)
     static let crossOverMarker = "share/susi/crossover"
     static let openGLRenderer = "renderer=gl"
+    static let vulkanRendererMarker = "share/susi/vulkan-renderer"
     static let libraryPathFirst = "WINEDLLPATH_PREPEND"
     static let rosettaCodeRegions = "CX_APPLEGPTK_LIBD3DSHARED_PATH"
     static let crossOverSettings = ["WINEMSYNC": "1"]
@@ -65,7 +66,9 @@ public struct WineRuntime: CompatibilityRuntime {
             disabling: disabledAddOns(in: prefix), adding: program.environment["WINEDLLOVERRIDES"])
         environment["WINEPREFIX"] = prefix.path
         if isCrossOverBased {
-            environment["WINE_D3D_CONFIG"] = Self.openGLRenderer
+            if !keepsVulkanRenderer {
+                environment["WINE_D3D_CONFIG"] = Self.openGLRenderer
+            }
             environment.merge(Self.crossOverSettings) { _, runtimeValue in runtimeValue }
         }
         environment.merge(d3dmetalEnvironment(in: prefix)) { _, d3dmetal in d3dmetal }

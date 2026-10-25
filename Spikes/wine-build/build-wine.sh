@@ -93,6 +93,23 @@ add_moltenvk() {
   /bin/cp "$unpacked/MoltenVK/LICENSE" "$deps_dir/MoltenVK-LICENSE"
 }
 
+add_codeweavers_moltenvk() {
+  local unpacked="$work_dir/crossover-moltenvk"
+  local source_dir="$unpacked/sources/moltenvk"
+  /bin/rm -rf "$unpacked"
+  /bin/mkdir -p "$unpacked"
+  /usr/bin/tar -xzf "$1" -C "$unpacked" sources/moltenvk
+  /bin/mv "$source_dir/External/SPIRV-Cross" "$unpacked/SPIRV-Cross"
+  (
+    cd "$source_dir"
+    ./fetchDependencies --macos --spirv-cross-root "$unpacked/SPIRV-Cross"
+    /usr/bin/make macos
+  )
+  /usr/bin/lipo "$source_dir/Package/Release/MoltenVK/dynamic/dylib/macOS/libMoltenVK.dylib" -thin x86_64 \
+    -output "$deps_dir/lib/libMoltenVK.dylib"
+  /bin/cp "$source_dir/LICENSE" "$deps_dir/MoltenVK-LICENSE"
+}
+
 build_dependencies() {
   /bin/rm -rf "$deps_dir"
   build_library "$1" --without-zlib --without-bzip2 --without-png --without-harfbuzz --without-brotli
@@ -101,7 +118,11 @@ build_dependencies() {
   build_library "$4" --with-included-unistring --with-included-libtasn1 --without-p11-kit --without-idn \
     --without-zstd --without-brotli --without-tpm --without-tpm2 --disable-doc --disable-tests --disable-tools \
     --disable-cxx --disable-guile --disable-nls
-  add_moltenvk "$5"
+  if [ "$source_kind" = "crossover" ]; then
+    add_codeweavers_moltenvk "$6"
+  else
+    add_moltenvk "$5"
+  fi
   make_relocatable
 }
 
@@ -152,7 +173,11 @@ copy_notices() {
     echo "GnuTLS, with libtasn1 and libunistring: $gnutls_url (SHA 256 $gnutls_sha256)"
     echo "Nettle: $nettle_url (SHA 256 $nettle_sha256)"
     echo "GMP: $gmp_url (SHA 256 $gmp_sha256)"
-    echo "MoltenVK: $moltenvk_url (SHA 256 $moltenvk_sha256)"
+    if [ "$source_kind" = "crossover" ]; then
+      echo "MoltenVK: CodeWeavers' fork in sources/moltenvk of $crossover_url, with its sources/moltenvk/External/SPIRV-Cross and the dependency revisions in its ExternalRevisions"
+    else
+      echo "MoltenVK: $moltenvk_url (SHA 256 $moltenvk_sha256)"
+    fi
   } >"$notices/SOURCES.txt"
 }
 
@@ -194,24 +219,26 @@ build_wine() {
   /usr/bin/touch "$install_dir/share/susi/d3dmetal-per-program"
   if [ "$source_kind" = "crossover" ]; then
     /bin/mkdir -p "$install_dir/share/susi"
-    /usr/bin/touch "$install_dir/share/susi/crossover"
+    /usr/bin/touch "$install_dir/share/susi/crossover" "$install_dir/share/susi/vulkan-renderer"
     copy_notices "$source_dir" "$crossover_url (SHA 256 $crossover_sha256)"
   else
     copy_notices "$source_dir" "$wine_url (SHA 512 $wine_sha512)"
   fi
 }
 
+if [ "$source_kind" = "winehq" ]; then
+  wine_archive="$(download_verified "$wine_url" 512 "$wine_sha512" "$work_dir")"
+else
+  wine_archive="$(download_verified "$crossover_url" 256 "$crossover_sha256" "$work_dir")"
+fi
 build_dependencies \
   "$(download_verified "$freetype_url" 256 "$freetype_sha256" "$work_dir")" \
   "$(download_verified "$gmp_url" 256 "$gmp_sha256" "$work_dir")" \
   "$(download_verified "$nettle_url" 256 "$nettle_sha256" "$work_dir")" \
   "$(download_verified "$gnutls_url" 256 "$gnutls_sha256" "$work_dir")" \
-  "$(download_verified "$moltenvk_url" 256 "$moltenvk_sha256" "$work_dir")"
-if [ "$source_kind" = "winehq" ]; then
-  build_wine "$(download_verified "$wine_url" 512 "$wine_sha512" "$work_dir")"
-else
-  build_wine "$(download_verified "$crossover_url" 256 "$crossover_sha256" "$work_dir")"
-fi
+  "$(download_verified "$moltenvk_url" 256 "$moltenvk_sha256" "$work_dir")" \
+  "$wine_archive"
+build_wine "$wine_archive"
 
 echo
 echo "Built $("$install_dir/bin/wine" --version) in $install_dir"

@@ -52,7 +52,7 @@ Why: Wine always found its own `d3d12.dll` and `dxgi.dll` first, so with `WINEDL
 
 ## CrossOver source builds
 
-`build-wine.sh <work> <install> crossover` builds CodeWeavers' published CrossOver 26.3.0 source (Wine 11.0, LGPL, SHA 256 pinned) instead of WineHQ's. CrossOver's Wine already provides what patches 0001 (its own `macdrv_functions`) and 0002 (pointer messages) add, so those are skipped; 0003 and 0004 are applied. The install is marked with `share/susi/crossover`, which Susi uses to set `WINE_D3D_CONFIG=renderer=gl` (CrossOver's Wine otherwise draws its own Direct3D with Vulkan, which failed for Steam's window) and the D3DMetal folder.
+`build-wine.sh <work> <install> crossover` builds CodeWeavers' published CrossOver 26.3.0 source (Wine 11.0, LGPL, SHA 256 pinned) instead of WineHQ's. CrossOver's Wine already provides what patches 0001 (its own `macdrv_functions`) and 0002 (pointer messages) add, so those are skipped; 0003 and 0004 are applied. The install is marked with `share/susi/crossover`, which Susi uses for `WINEMSYNC` and the D3DMetal folder. Since 2026-10-25 (ADR 0021) a CrossOver build also builds CodeWeavers' MoltenVK from `sources/moltenvk` of the same archive (needs Xcode; `fetchDependencies` clones MoltenVK's own dependencies at pinned commits) instead of Khronos' release, and is marked `share/susi/vulkan-renderer`, so Susi keeps Wine's own Direct3D on its Vulkan renderer as CrossOver does. Older builds without that marker get `WINE_D3D_CONFIG=renderer=gl`, because Wine's Vulkan renderer needs geometry shaders that Khronos' MoltenVK lacks (it failed for Steam's window). Patch 0003 adds `--in-process-gpu` to `SocialClubHelper.exe` as well as Steam's web helper.
 
 ## Vulkan through MoltenVK
 
