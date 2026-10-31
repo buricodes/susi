@@ -27,4 +27,9 @@ struct ClientSetupTests {
         #expect(address.pathExtension == "msi")
         #expect(EpicGamesLauncher.setup.silentInstall == ["/qn"])
     }
+
+    @Test func epicGetsWineMonoForItsOnlineServicesInstaller() {
+        #expect(EpicGamesLauncher.setup.components == [.wineMono])
+        #expect(SteamClient.setup.components.isEmpty)
+    }
 }

@@ -51,6 +51,7 @@ extension AppModel {
         }
         if entries.contains(where: { $0.id == client.gameID }) {
             updateGraphics(of: client.gameID, backend: client.graphicsBackend, programBackends: client.programBackends)
+            updateComponents(of: client.gameID, to: client.components)
             if let runtime {
                 updateRuntime(of: client.gameID, to: runtime)
             }

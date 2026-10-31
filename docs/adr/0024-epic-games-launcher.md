@@ -16,7 +16,7 @@ The maintainer wants games from the Epic Games Store, including a friend's accou
 
 ## Decision
 
-Option 1. "Set Up Epic Games Launcher" downloads `EpicGamesLauncherInstaller.msi` from Epic's launcher service host (allowlisted, HTTPS only, not pinned, because Epic replaces it with every launcher release), runs it with `/qn` in the prefix for `epic-games-launcher` on a CrossOver based runtime when one is healthy, and adds the entry for `drive_c/Program Files/Epic Games/Launcher/Portal/Binaries/Win64/EpicGamesLauncher.exe`. Games default to DXMT; the launcher and its web helper use Wine's own Direct3D, like Steam's programs. The user signs in in Epic's own window; Susi never sees, stores or fills in the login.
+Option 1. "Set Up Epic Games Launcher" downloads `EpicGamesLauncherInstaller.msi` from Epic's launcher service host (allowlisted, HTTPS only, not pinned, because Epic replaces it with every launcher release), runs it with `/qn` in the prefix for `epic-games-launcher` on a CrossOver based runtime when one is healthy, and adds the entry for `drive_c/Program Files/Epic Games/Launcher/Portal/Binaries/Win64/EpicGamesLauncher.exe`. Games default to DXMT; the launcher and its web helper use Wine's own Direct3D, like Steam's programs. The entry asks for Wine Mono (`ClientSetup.components`), because Epic Online Services, which the launcher needs before it installs any game, is installed by a .NET based installer; without Mono that installer fails silently and the launcher shows error II-E1007 (seen 2026-11-01). The user signs in in Epic's own window; Susi never sees, stores or fills in the login.
 
 ## Consequences
 

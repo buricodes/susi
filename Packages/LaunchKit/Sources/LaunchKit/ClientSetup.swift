@@ -10,6 +10,7 @@ public struct ClientSetup: Sendable, Equatable {
     public let graphicsBackend: GraphicsBackend
     public let programBackends: [String: GraphicsBackend]
     public let prefersCrossOverRuntime: Bool
+    public var components: [WindowsComponentID] = []
 
     public static func isClient(_ game: GameID) -> Bool {
         [SteamClient.gameID, RockstarLauncher.gameID, EpicGamesLauncher.gameID].contains(game)
@@ -44,5 +45,5 @@ public enum EpicGamesLauncher {
         clientRelativePath: "drive_c/Program Files/Epic Games/Launcher/Portal/Binaries/Win64/EpicGamesLauncher.exe",
         graphicsBackend: .dxmt,
         programBackends: ["EpicGamesLauncher.exe": .wined3d, "EpicWebHelper.exe": .wined3d],
-        prefersCrossOverRuntime: true)
+        prefersCrossOverRuntime: true, components: [.wineMono])
 }
