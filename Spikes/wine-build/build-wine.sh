@@ -12,6 +12,8 @@ readonly nettle_url="https://ftp.gnu.org/gnu/nettle/nettle-3.10.2.tar.gz"
 readonly nettle_sha256="fe9ff51cb1f2abb5e65a6b8c10a92da0ab5ab6eaf26e7fc2b675c45f1fb519b5"
 readonly gnutls_url="https://www.gnupg.org/ftp/gcrypt/gnutls/v3.8/gnutls-3.8.13.tar.xz"
 readonly gnutls_sha256="ffed8ec1bf09c2426d4f14aae377de4753b53e537d685e604e99a8b16ca9c97e"
+readonly libinotify_url="https://github.com/libinotify-kqueue/libinotify-kqueue/releases/download/20240724/libinotify-20240724.tar.gz"
+readonly libinotify_sha256="5cc3fb7af407b17b7daa871cc98bb882716c4b5c296fadfb66bfe86c37cc599c"
 readonly crossover_url="https://media.codeweavers.com/pub/crossover/source/crossover-sources-26.3.0.tar.gz"
 readonly crossover_sha256="ac99c8ca4b3848f3e81784135f023df266b61c2345726ea55a50b3e030dd6872"
 readonly crossover_has_patches=(0001 0002)
@@ -118,6 +120,7 @@ build_dependencies() {
   build_library "$4" --with-included-unistring --with-included-libtasn1 --without-p11-kit --without-idn \
     --without-zstd --without-brotli --without-tpm --without-tpm2 --disable-doc --disable-tests --disable-tools \
     --disable-cxx --disable-guile --disable-nls
+  build_library "$7" ac_cv_func_fdclosedir=no
   if [ "$source_kind" = "crossover" ]; then
     add_codeweavers_moltenvk "$6"
   else
@@ -162,6 +165,7 @@ copy_notices() {
   /bin/cp "$work_dir/$(source_name "$gmp_url")/COPYING.LESSERv3" "$notices/gmp-COPYING.LESSERv3"
   /bin/cp "$work_dir/$(source_name "$gmp_url")/COPYINGv3" "$notices/GPLv3-required-by-LGPLv3.txt"
   /bin/cp "$deps_dir/MoltenVK-LICENSE" "$notices/moltenvk-LICENSE"
+  /bin/cp "$work_dir/$(source_name "$libinotify_url")/LICENSE" "$notices/libinotify-LICENSE"
   {
     echo "Corresponding source for this Wine runtime"
     echo
@@ -173,6 +177,7 @@ copy_notices() {
     echo "GnuTLS, with libtasn1 and libunistring: $gnutls_url (SHA 256 $gnutls_sha256)"
     echo "Nettle: $nettle_url (SHA 256 $nettle_sha256)"
     echo "GMP: $gmp_url (SHA 256 $gmp_sha256)"
+    echo "libinotify-kqueue: $libinotify_url (SHA 256 $libinotify_sha256)"
     if [ "$source_kind" = "crossover" ]; then
       echo "MoltenVK: CodeWeavers' fork in sources/moltenvk of $crossover_url, with its sources/moltenvk/External/SPIRV-Cross and the dependency revisions in its ExternalRevisions"
     else
@@ -198,7 +203,7 @@ build_wine() {
       --with-coreaudio --with-freetype --with-gnutls --with-pthread \
       --without-alsa --without-capi --without-cups --without-dbus --without-ffmpeg \
       --without-fontconfig --without-gettext --without-gettextpo --without-gphoto \
-      --without-gssapi --without-gstreamer --without-inotify \
+      --without-gssapi --without-gstreamer --with-inotify \
       --without-krb5 --without-netapi --without-opencl --without-oss --without-pcap \
       --without-pcsclite --without-pulse --without-sane --without-sdl --without-udev \
       --without-usb --without-v4l2 --with-vulkan --without-wayland --without-x \
@@ -209,6 +214,8 @@ build_wine() {
       FREETYPE_LIBS="-L$deps_dir/lib -lfreetype" \
       GNUTLS_CFLAGS="-I$deps_dir/include" \
       GNUTLS_LIBS="-L$deps_dir/lib -lgnutls" \
+      INOTIFY_CFLAGS="-I$deps_dir/include" \
+      INOTIFY_LIBS="-L$deps_dir/lib -linotify" \
       LDFLAGS="-L$deps_dir/lib -Wl,-rpath,@loader_path/../../"
     run_intel make -j "$jobs"
     run_intel make install-lib
@@ -217,6 +224,8 @@ build_wine() {
   /bin/cp "$deps_dir/MoltenVK-LICENSE" "$install_dir/lib/"
   /bin/mkdir -p "$install_dir/share/susi"
   /usr/bin/touch "$install_dir/share/susi/d3dmetal-per-program"
+  /usr/bin/install_name_tool -add_rpath "@loader_path/../lib" "$install_dir/bin/wineserver"
+  /usr/bin/codesign --force --sign - "$install_dir/bin/wineserver"
   if [ "$source_kind" = "crossover" ]; then
     /bin/mkdir -p "$install_dir/share/susi"
     /usr/bin/touch "$install_dir/share/susi/crossover" "$install_dir/share/susi/vulkan-renderer"
@@ -237,7 +246,8 @@ build_dependencies \
   "$(download_verified "$nettle_url" 256 "$nettle_sha256" "$work_dir")" \
   "$(download_verified "$gnutls_url" 256 "$gnutls_sha256" "$work_dir")" \
   "$(download_verified "$moltenvk_url" 256 "$moltenvk_sha256" "$work_dir")" \
-  "$wine_archive"
+  "$wine_archive" \
+  "$(download_verified "$libinotify_url" 256 "$libinotify_sha256" "$work_dir")"
 build_wine "$wine_archive"
 
 echo

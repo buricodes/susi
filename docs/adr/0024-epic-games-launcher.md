@@ -23,4 +23,6 @@ Option 1. "Set Up Epic Games Launcher" downloads `EpicGamesLauncherInstaller.msi
 * Epic's host answers with a redirect to its download CDN; the allowlist checks the first address, as for every client, and the download is over HTTPS throughout.
 * Epic games are started from the launcher, not yet from Susi's library: Susi does not read Epic's game manifests. Follow up: find installed Epic games the way Steam games are found (ADR 0012), reading only the game list, never sign in data.
 * Games with anti cheat that refuses Wine (such as Fortnite) do not work, and Susi will not try to get around it.
-* The launcher's window in Susi still needs the maintainer to check it draws correctly.
+* The launcher's window draws correctly and signing in works (maintainer, 2026-11-01).
+* Every install failed with DP-06: the launcher waits for a reply file from its folder preparation helper through Windows folder change notifications, which Wine's server only supports through Linux `inotify`. Runtimes are now built with libinotify-kqueue (MIT), as CrossOver's own Wine is (`Spikes/wine-build/README.md`); a small test program saw the notification on `wine-cx26.3-r3` and timed out on `wine-cx26.3-r2`. Running the launcher as administrator did not help.
+* Follow up: when the launcher restarts itself after updating, Susi loses track of it and shows it as stopped while it runs.
