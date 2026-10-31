@@ -102,7 +102,7 @@ Statuses fall into five kinds: ready, busy (starting, stopping, setting up, back
 
 ### Windows components (other games)
 * Each component on or off: Microsoft Visual C++ Runtime, .NET support (Wine Mono)
-* Explanation: turned on components are downloaded from Microsoft, checked and installed the next time you play; only turn one on if the game asks for it
+* Explanation: turned on components are downloaded from Microsoft or WineHQ, checked and installed the next time you play; only turn one on if the game asks for it
 
 ### What worked (every game except Steam itself)
 * Last good run: graphics choice, minutes played and date

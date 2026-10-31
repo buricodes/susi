@@ -14,8 +14,8 @@ struct WindowsComponentsView: View {
             Text("Windows Components")
         } footer: {
             Text(
-                "Turned on components are downloaded from Microsoft, checked and installed the next time you play. "
-                    + "Only turn one on if the game asks for it.")
+                "Turned on components are downloaded from Microsoft or WineHQ, checked and installed the next time you "
+                    + "play. Only turn one on if the game asks for it.")
         }
     }
 
