@@ -12,7 +12,7 @@ public struct ClientSetup: Sendable, Equatable {
     public let prefersCrossOverRuntime: Bool
 
     public static func isClient(_ game: GameID) -> Bool {
-        game == SteamClient.gameID || game == RockstarLauncher.gameID
+        [SteamClient.gameID, RockstarLauncher.gameID, EpicGamesLauncher.gameID].contains(game)
     }
 }
 
@@ -31,4 +31,18 @@ public enum RockstarLauncher {
         installerHosts: ["gamedownloads.rockstargames.com"], silentInstall: ["/quiet", "/norestart"],
         clientRelativePath: "drive_c/Program Files/Rockstar Games/Launcher/Launcher.exe", graphicsBackend: .wined3d,
         programBackends: [:], prefersCrossOverRuntime: true)
+}
+
+public enum EpicGamesLauncher {
+    public static let gameID = GameID("epic-games-launcher")
+    public static let setup = ClientSetup(
+        gameID: gameID, displayName: "Epic Games Launcher",
+        installerAddress:
+            "https://launcher-public-service-prod06.ol.epicgames.com/launcher/api/installer/download/"
+            + "EpicGamesLauncherInstaller.msi",
+        installerHosts: ["launcher-public-service-prod06.ol.epicgames.com"], silentInstall: ["/qn"],
+        clientRelativePath: "drive_c/Program Files/Epic Games/Launcher/Portal/Binaries/Win64/EpicGamesLauncher.exe",
+        graphicsBackend: .dxmt,
+        programBackends: ["EpicGamesLauncher.exe": .wined3d, "EpicWebHelper.exe": .wined3d],
+        prefersCrossOverRuntime: true)
 }

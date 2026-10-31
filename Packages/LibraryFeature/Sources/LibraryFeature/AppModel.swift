@@ -160,7 +160,7 @@ public final class AppModel {
     }
 
     var takenIdentifiers: Set<GameID> {
-        Set(entries.map(\.id)).union([SteamClient.gameID, RockstarLauncher.gameID])
+        Set(entries.map(\.id)).union([SteamClient.gameID, RockstarLauncher.gameID, EpicGamesLauncher.gameID])
     }
 
     func add(_ newEntry: LibraryEntry) async -> LibraryEntry? {

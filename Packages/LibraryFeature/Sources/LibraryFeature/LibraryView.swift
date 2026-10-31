@@ -55,6 +55,9 @@ struct LibraryView: View {
             if !model.hasRockstarLauncher {
                 Button("Set Up Rockstar Games Launcher", systemImage: "star.square") { settingUp = .rockstar }
             }
+            if !model.hasEpicGamesLauncher {
+                Button("Set Up Epic Games Launcher", systemImage: "e.square") { settingUp = .epic }
+            }
             Button("Add Game", systemImage: "plus") { isAddingGame = true }
                 .keyboardShortcut("n")
         }

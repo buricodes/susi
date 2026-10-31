@@ -30,7 +30,8 @@ Story or single player modes of games whose online modes use anti cheat sometime
 |---|---|
 | Steam | **Supported** (Phase 3): set up, sign in yourself in Steam's window, install and play from Susi's Library |
 | Rockstar Games Launcher (needed for GTA V and Red Dead Redemption 2, also when bought on Steam) | **Not tested yet.** It is built on a web browser engine like Steam, so it may need the same kind of fix as Steam's sign in window |
-| EA app, Ubisoft Connect, Epic Games Store, Battle.net | **Not supported yet.** Later phases may try them |
+| Epic Games Launcher | **Being tested** (ADR 0024): Susi sets it up from Epic's official installer and you sign in yourself in its window. Games with anti cheat, such as Fortnite, do not work |
+| EA app, Ubisoft Connect, Battle.net | **Not supported yet.** Later phases may try them |
 | Game specific launchers (a small window before the game) | **Often work**, sometimes with Wine's own graphics for the launcher (for example Unigine Superposition, `docs/GAME_TESTS.md`) |
 
 ## Graphics and other limits of the current build

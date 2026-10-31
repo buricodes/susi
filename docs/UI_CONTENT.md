@@ -10,7 +10,7 @@ It reflects the app as built in `Packages/LibraryFeature/Sources/LibraryFeature/
 * A single game
 * Adding a game
 * Installing a game or store client
-* Setting up Steam and the Rockstar Games Launcher
+* Setting up Steam, the Rockstar Games Launcher and the Epic Games Launcher
 * Wine runtimes
 * Diagnostics
 * First run welcome
@@ -58,6 +58,7 @@ Statuses fall into five kinds: ready, busy (starting, stopping, setting up, back
 * Set up Steam, when it is not set up
 * Look for newly installed Steam games, when Steam is set up
 * Set up the Rockstar Games Launcher, when it is not set up
+* Set up the Epic Games Launcher, when it is not set up
 
 **Messages**
 * No Wine available: "Susi needs a Wine runtime to run games.", with a way to get one
@@ -144,11 +145,12 @@ The name of what is being installed, then one stage at a time:
 
 Actions: cancel the installation during busy stages; while choosing the program, pick a candidate, choose another file, or cancel and remove; close after a failure.
 
-## Setting up Steam and the Rockstar Games Launcher
+## Setting up Steam, the Rockstar Games Launcher and the Epic Games Launcher
 
 * What happens: Susi downloads the official Windows installer and installs it in its own Windows environment
 * Privacy promise: you sign in in the client's own window, and Susi never sees, stores or fills in your login
 * For Rockstar: games bought on Steam install their own launcher inside Steam instead
+* For Epic: games that use anti cheat, such as Fortnite, do not work
 * Actions: cancel, set up
 
 ## Wine runtimes
@@ -211,6 +213,6 @@ Also available again later from Help.
 
 ## What Susi never presents
 
-* Login fields for Steam, Rockstar or any store
+* Login fields for Steam, Rockstar, Epic or any store
 * A "verified" claim just because a game started; compatibility comes from reviewed test records (`docs/COMPATIBILITY.md`)
 * Logs that have not been redacted

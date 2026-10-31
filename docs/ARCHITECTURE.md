@@ -150,7 +150,7 @@ LaunchRequest
 
 ### 4.8 Store clients
 
-* Steam and the Rockstar Games Launcher are library entries with their own prefixes, set up from their official installers (`ClientSetup`, ADR 0011). Steam games are found in Steam's manifests and started by Steam (ADR 0012); Steam starts in D3DMetal mode only when the game Susi starts needs it.
+* Steam, the Rockstar Games Launcher and the Epic Games Launcher (ADR 0024) are library entries with their own prefixes, set up from their official installers (`ClientSetup`, ADR 0011). Steam games are found in Steam's manifests and started by Steam (ADR 0012); Steam starts in D3DMetal mode only when the game Susi starts needs it.
 
 ### 4.9 Persistence
 

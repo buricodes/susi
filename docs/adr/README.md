@@ -24,6 +24,7 @@
 | 0020 | D3DMetal for individual programs | Accepted, to be reviewed |
 | 0021 | CodeWeavers' MoltenVK and Wine's Vulkan renderer on CrossOver based runtimes | Accepted, to be reviewed |
 | 0022 | Allowlisted game settings workarounds | Accepted, to be reviewed |
+| 0024 | The Epic Games Launcher as a store client | Accepted, to be reviewed |
 
 ## Backlog (to be decided in Phase 0)
 

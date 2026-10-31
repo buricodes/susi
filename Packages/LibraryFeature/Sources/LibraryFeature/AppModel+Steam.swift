@@ -12,12 +12,20 @@ extension AppModel {
         entries.contains { $0.id == RockstarLauncher.gameID }
     }
 
+    public var hasEpicGamesLauncher: Bool {
+        entries.contains { $0.id == EpicGamesLauncher.gameID }
+    }
+
     public func setUpSteam() {
         setUp(SteamClient.setup)
     }
 
     public func setUpRockstarLauncher() {
         setUp(RockstarLauncher.setup)
+    }
+
+    public func setUpEpicGamesLauncher() {
+        setUp(EpicGamesLauncher.setup)
     }
 
     private func setUp(_ client: ClientSetup) {

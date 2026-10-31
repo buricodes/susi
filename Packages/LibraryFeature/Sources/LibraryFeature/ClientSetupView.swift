@@ -5,6 +5,7 @@ struct ClientSetupView: View {
     enum Client: String, Identifiable {
         case steam
         case rockstar
+        case epic
 
         var id: Self { self }
 
@@ -12,6 +13,7 @@ struct ClientSetupView: View {
             switch self {
             case .steam: SteamClient.setup
             case .rockstar: RockstarLauncher.setup
+            case .epic: EpicGamesLauncher.setup
             }
         }
 
@@ -26,6 +28,10 @@ struct ClientSetupView: View {
                     + "own Windows environment. You sign in later in the launcher's own window. Susi never sees, "
                     + "stores or fills in your Rockstar login. Games bought on Steam install their own launcher "
                     + "inside Steam instead."
+            case .epic:
+                "Susi downloads Epic's official Windows installer and installs the Epic Games Launcher in its own "
+                    + "Windows environment. You sign in later in the launcher's own window. Susi never sees, stores "
+                    + "or fills in your Epic login. Games that use anti cheat, such as Fortnite, do not work."
             }
         }
     }
@@ -72,6 +78,7 @@ struct ClientSetupView: View {
         switch client {
         case .steam: model.setUpSteam()
         case .rockstar: model.setUpRockstarLauncher()
+        case .epic: model.setUpEpicGamesLauncher()
         }
     }
 }
