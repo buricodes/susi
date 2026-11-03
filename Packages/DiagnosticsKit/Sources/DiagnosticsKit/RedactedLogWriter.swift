@@ -11,6 +11,7 @@ public actor RedactedLogWriter {
     private var pendingLine = Data()
     private var writtenBytes = 0
     private var isTruncated = false
+    private var isFinished = false
 
     public init(creating url: URL, redactor: any Redacting, byteLimit: Int = defaultByteLimit) throws {
         guard FileManager.default.createFile(atPath: url.path, contents: nil) else {
@@ -27,7 +28,7 @@ public actor RedactedLogWriter {
     }
 
     public func append(_ data: Data) throws {
-        guard !isTruncated else {
+        guard !isTruncated, !isFinished else {
             return
         }
         pendingLine.append(data)
@@ -43,6 +44,10 @@ public actor RedactedLogWriter {
     }
 
     public func finish() throws {
+        guard !isFinished else {
+            return
+        }
+        isFinished = true
         if !pendingLine.isEmpty && !isTruncated {
             try write(redacted(pendingLine))
             pendingLine.removeAll()

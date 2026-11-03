@@ -75,7 +75,9 @@ public struct FoundationProcessLauncher: ProcessLauncher {
             for await chunk in chunks {
                 try? await writer.append(chunk)
             }
-            finished.flag.withLock { $0 = true }
+            withExtendedLifetime(handle) {
+                finished.flag.withLock { $0 = true }
+            }
         }
         return OutputPump(task: task, finished: finished) {
             handle.readabilityHandler = nil
@@ -116,10 +118,6 @@ struct FoundationRunningProcess: RunningProcess {
         let deadline = ContinuousClock.now + Self.outputGracePeriod
         while ContinuousClock.now < deadline, !pumps.allSatisfy(\.isFinished) {
             try? await Task.sleep(for: Self.outputPollInterval)
-        }
-        for pump in pumps {
-            pump.stop()
-            await pump.task.value
         }
         return exit
     }

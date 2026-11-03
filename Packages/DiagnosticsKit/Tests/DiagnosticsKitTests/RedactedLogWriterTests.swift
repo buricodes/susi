@@ -36,6 +36,15 @@ struct RedactedLogWriterTests {
         #expect(try await written(["token SEC", "RET end\n"]) == "token [REDACTED] end\n")
     }
 
+    @Test func ignoresOutputThatArrivesAfterFinish() async throws {
+        let writer = try RedactedLogWriter(creating: file, redactor: UppercaseSecretRedactor())
+        try await writer.append(Data("before\n".utf8))
+        try await writer.finish()
+        try await writer.append(Data("after\n".utf8))
+        try await writer.finish()
+        #expect(try String(contentsOf: file, encoding: .utf8) == "before\n")
+    }
+
     @Test func writesAnUnfinishedLastLineOnFinish() async throws {
         #expect(try await written(["no newline SECRET"]) == "no newline [REDACTED]")
     }
