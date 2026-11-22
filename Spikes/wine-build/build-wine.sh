@@ -14,6 +14,8 @@ readonly gnutls_url="https://www.gnupg.org/ftp/gcrypt/gnutls/v3.8/gnutls-3.8.13.
 readonly gnutls_sha256="ffed8ec1bf09c2426d4f14aae377de4753b53e537d685e604e99a8b16ca9c97e"
 readonly libinotify_url="https://github.com/libinotify-kqueue/libinotify-kqueue/releases/download/20240724/libinotify-20240724.tar.gz"
 readonly libinotify_sha256="5cc3fb7af407b17b7daa871cc98bb882716c4b5c296fadfb66bfe86c37cc599c"
+readonly libffi_url="https://github.com/libffi/libffi/releases/download/v3.4.6/libffi-3.4.6.tar.gz"
+readonly libffi_sha256="b0dea9df23c863a7a50e825440f3ebffabd65df1497108e5d437747843895a4e"
 readonly crossover_url="https://media.codeweavers.com/pub/crossover/source/crossover-sources-26.3.0.tar.gz"
 readonly crossover_sha256="ac99c8ca4b3848f3e81784135f023df266b61c2345726ea55a50b3e030dd6872"
 readonly crossover_has_patches=(0001 0002)
@@ -125,6 +127,7 @@ build_dependencies() {
   build_library "$7" ac_cv_func_fdclosedir=no
   if [ "$source_kind" = "crossover" ]; then
     add_codeweavers_moltenvk "$6"
+    build_library "$8" --disable-docs --disable-multi-os-directory
     build_video_libraries "$6"
   else
     add_moltenvk "$5"
@@ -184,7 +187,8 @@ copy_notices() {
     echo "libinotify-kqueue: $libinotify_url (SHA 256 $libinotify_sha256)"
     if [ "$source_kind" = "crossover" ]; then
       echo "MoltenVK: CodeWeavers' fork in sources/moltenvk of $crossover_url, with its sources/moltenvk/External/SPIRV-Cross and the dependency revisions in its ExternalRevisions"
-      echo "GLib and GStreamer: sources/glib and sources/gstreamer of $crossover_url, with the PCRE2, libffi, proxy-libintl and gvdb versions pinned in their subprojects/*.wrap files"
+      echo "GLib and GStreamer: sources/glib and sources/gstreamer of $crossover_url, with the PCRE2, proxy-libintl and gvdb versions pinned in their subprojects/*.wrap files"
+      echo "libffi: $libffi_url (SHA 256 $libffi_sha256)"
     else
       echo "MoltenVK: $moltenvk_url (SHA 256 $moltenvk_sha256)"
     fi
@@ -261,7 +265,8 @@ build_dependencies \
   "$(download_verified "$gnutls_url" 256 "$gnutls_sha256" "$work_dir")" \
   "$(download_verified "$moltenvk_url" 256 "$moltenvk_sha256" "$work_dir")" \
   "$wine_archive" \
-  "$(download_verified "$libinotify_url" 256 "$libinotify_sha256" "$work_dir")"
+  "$(download_verified "$libinotify_url" 256 "$libinotify_sha256" "$work_dir")" \
+  "$(download_verified "$libffi_url" 256 "$libffi_sha256" "$work_dir")"
 build_wine "$wine_archive"
 
 echo

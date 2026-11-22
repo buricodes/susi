@@ -83,6 +83,6 @@ copy_video_notices() {
   /bin/cp "$unpacked/glib/COPYING" "$notices/glib-COPYING"
   /bin/cp "$unpacked/gstreamer/subprojects/gstreamer/COPYING" "$notices/gstreamer-COPYING"
   /bin/cp "$unpacked/glib/subprojects/pcre2-"*/LICENCE "$notices/pcre2-LICENCE"
-  /bin/cp "$unpacked/glib/subprojects/libffi/LICENSE" "$notices/libffi-LICENSE"
+  /bin/cp "$work_dir/$(source_name "$libffi_url")/LICENSE" "$notices/libffi-LICENSE"
   /bin/cp "$unpacked/glib/subprojects/proxy-libintl/COPYING" "$notices/proxy-libintl-COPYING"
 }
