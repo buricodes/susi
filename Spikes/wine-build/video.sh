@@ -65,6 +65,7 @@ video_configure_flags() {
 relocate_video_plugins() {
   local plugin reference
   for plugin in "$deps_dir"/lib/gstreamer-1.0/*.dylib; do
+    /usr/bin/install_name_tool -id "@rpath/gstreamer-1.0/$(/usr/bin/basename "$plugin")" "$plugin"
     for reference in $(/usr/bin/otool -L "$plugin" | /usr/bin/awk -v deps="$deps_dir/lib/" 'index($1, deps) == 1 {print $1}'); do
       /usr/bin/install_name_tool -change "$reference" "@rpath/$(/usr/bin/basename "$reference")" "$plugin"
     done
