@@ -129,6 +129,17 @@ struct D3DMetalTests {
         #expect(launch.environment["WINE_D3D_CONFIG"] == nil)
         #expect(launch.environment["WINEMSYNC"] == "1")
     }
+
+    @Test func markedRuntimesAdvertiseAVXAndAllowDotNetCodeUnderRosetta() throws {
+        let plain = command(WineRuntime(installation: fixture.installation))
+        #expect(plain.environment["ROSETTA_ADVERTISE_AVX"] == nil)
+        #expect(plain.environment["DOTNET_EnableWriteXorExecute"] == nil)
+
+        try markCrossOver()
+        let marked = command(WineRuntime(installation: fixture.installation))
+        #expect(marked.environment["ROSETTA_ADVERTISE_AVX"] == "1")
+        #expect(marked.environment["DOTNET_EnableWriteXorExecute"] == "0")
+    }
 }
 
 struct RealD3DMetalImportTests {

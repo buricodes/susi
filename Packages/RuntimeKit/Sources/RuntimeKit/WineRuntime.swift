@@ -17,7 +17,9 @@ public struct WineRuntime: CompatibilityRuntime {
     static let vulkanRendererMarker = "share/susi/vulkan-renderer"
     static let libraryPathFirst = "WINEDLLPATH_PREPEND"
     static let rosettaCodeRegions = "CX_APPLEGPTK_LIBD3DSHARED_PATH"
-    static let crossOverSettings = ["WINEMSYNC": "1"]
+    static let crossOverSettings = [
+        "WINEMSYNC": "1", "ROSETTA_ADVERTISE_AVX": "1", "DOTNET_EnableWriteXorExecute": "0",
+    ]
 
     public static let runtimeID = RuntimeID("wine")
 
