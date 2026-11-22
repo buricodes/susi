@@ -17,9 +17,6 @@ public struct WineRuntime: CompatibilityRuntime {
     static let vulkanRendererMarker = "share/susi/vulkan-renderer"
     static let libraryPathFirst = "WINEDLLPATH_PREPEND"
     static let rosettaCodeRegions = "CX_APPLEGPTK_LIBD3DSHARED_PATH"
-    static let crossOverSettings = [
-        "WINEMSYNC": "1", "ROSETTA_ADVERTISE_AVX": "1", "DOTNET_EnableWriteXorExecute": "0",
-    ]
 
     public static let runtimeID = RuntimeID("wine")
 
@@ -73,6 +70,7 @@ public struct WineRuntime: CompatibilityRuntime {
             }
             environment.merge(Self.crossOverSettings) { _, runtimeValue in runtimeValue }
         }
+        environment.merge(videoEnvironment(in: prefix)) { _, video in video }
         environment.merge(d3dmetalEnvironment(in: prefix)) { _, d3dmetal in d3dmetal }
         return ProcessCommand(
             executable: wine, arguments: [program.executable.path] + program.arguments, environment: environment,
@@ -281,4 +279,10 @@ public struct WineRuntime: CompatibilityRuntime {
         }
         return result
     }
+}
+
+extension WineRuntime {
+    static let crossOverSettings = [
+        "WINEMSYNC": "1", "ROSETTA_ADVERTISE_AVX": "1", "DOTNET_EnableWriteXorExecute": "0",
+    ]
 }

@@ -26,6 +26,7 @@
 | 0022 | Allowlisted game settings workarounds | Accepted, to be reviewed |
 | 0024 | The Epic Games Launcher as a store client | Accepted, to be reviewed |
 | 0025 | AVX and .NET launch settings for Rosetta | Accepted, to be reviewed |
+| 0026 | Video playback in the Wine runtime with GStreamer | Accepted, to be reviewed |
 
 ## Backlog (to be decided in Phase 0)
 

@@ -58,6 +58,10 @@ Since 2026-11-01 every build includes libinotify-kqueue (MIT), which gives Wine'
 
 ## Vulkan through MoltenVK
 
+## Video playback
+
+Builds from the pinned source archive also build GLib and GStreamer from its `sources/glib` and `sources/gstreamer` folders (`video.sh`, ADR 0026), with only the plugins games need, and configure Wine `--with-gstreamer` so `winegstreamer` exists. Libraries go beside Wine's in `lib/`, plugins in `lib/gstreamer-1.0`; `video.sh` relocates the plugins to `@rpath` and strips the build folder from GStreamer's link flags. Susi points launches at that folder (`RuntimeKit/README.md`). Check a build with the `video-decode` fixture (`TestFixtures/README.md`). WineHQ source builds stay `--without-gstreamer`.
+
 Vulkan is the graphics interface Red Dead Redemption 2 and other recent games use, and the base for later translation layers. macOS has no Vulkan; [MoltenVK](https://github.com/KhronosGroup/MoltenVK) implements it on Metal (ADR 0013, approved by the maintainer on 2026-10-15).
 
 `build-wine.sh` downloads the official MoltenVK 1.4.2 macOS release (SHA 256 pinned), keeps only the Intel (`x86_64`) part of `libMoltenVK.dylib` with `lipo` (Wine runs as an Intel program under Rosetta 2), puts it beside the other libraries, and configures Wine `--with-vulkan`. Wine's configure finds no `libvulkan` on macOS and falls back to `libMoltenVK`, records its name (`@rpath/libMoltenVK.dylib`) and loads it at run time from the install's `lib` folder like FreeType. MoltenVK's licence is copied there as `MoltenVK-LICENSE`.
@@ -91,7 +95,7 @@ During the build, Wine runs its own font tool (`tools/sfnt2fon/sfnt2fon`), which
 
 Configure and make run under Rosetta 2 (`arch -x86_64`), so the build sees an Intel Mac and produces Intel binaries, which is what Wine on Apple Silicon needs today.
 
-Requires: Rosetta 2, Xcode, MinGW w64 (`brew install mingw-w64`), GNU Bison 3 (`brew install bison`; macOS ships Bison 2.3, which is too old) and pkg-config (`brew install pkgconf`). The first build takes a long time.
+Requires: Rosetta 2, Xcode, MinGW w64 (`brew install mingw-w64`), GNU Bison 3 (`brew install bison`; macOS ships Bison 2.3, which is too old) and pkg-config (`brew install pkgconf`); builds from the pinned source archive also need Meson and Ninja (`brew install meson ninja`, or `pip install meson ninja`). The first build takes a long time.
 
 ### `install-dxmt.sh`
 

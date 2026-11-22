@@ -66,6 +66,22 @@ struct WineRuntimeTests {
         #expect(command.workingDirectory == URL(filePath: "/Games/Example"))
     }
 
+    @Test func pointsLaunchesAtTheRuntimesOwnVideoPlugins() throws {
+        let runtime = WineRuntime(installation: fixture.installation, runner: FakeProcessRunner.healthyWine())
+        let program = WindowsProgram(
+            executable: URL(filePath: "/Games/Example/Game.exe"),
+            environment: ["GST_PLUGIN_SYSTEM_PATH": "/elsewhere"])
+        let prefix = URL(filePath: "/Prefixes/example")
+        #expect(runtime.makeCommand(running: program, prefix: prefix).environment["GST_REGISTRY"] == nil)
+
+        let plugins = fixture.installation.appending(path: "lib/gstreamer-1.0")
+        try FileManager.default.createDirectory(at: plugins, withIntermediateDirectories: true)
+        let environment = runtime.makeCommand(running: program, prefix: prefix).environment
+        #expect(environment["GST_PLUGIN_SYSTEM_PATH"] == plugins.path)
+        #expect(environment["GST_REGISTRY"] == "/Prefixes/example/gstreamer-registry.bin")
+        #expect(environment["GST_REGISTRY_FORK"] == "no")
+    }
+
     @Test func initialisesPrefixesWithWinebootThenWaitsForWineserver() async throws {
         let runner = FakeProcessRunner.healthyWine()
         let runtime = WineRuntime(installation: fixture.installation, runner: runner)

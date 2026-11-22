@@ -23,6 +23,7 @@ readonly deployment_target="14.0"
 
 spike_dir="$(cd "$(dirname "$0")" && pwd)"
 source "$spike_dir/../lib/common.sh"
+source "$spike_dir/video.sh"
 
 [ "$#" -eq 2 ] || [ "$#" -eq 3 ] || fail "Usage: $0 <work directory> <install directory> [winehq|crossover]"
 source_kind="${3:-winehq}"
@@ -33,6 +34,7 @@ command -v x86_64-w64-mingw32-gcc >/dev/null || fail "MinGW w64 is required: bre
 command -v pkg-config >/dev/null || fail "pkg-config is required: brew install pkgconf"
 bison="$(brew --prefix bison 2>/dev/null)/bin/bison"
 [ -x "$bison" ] || fail "GNU Bison is required: brew install bison"
+[ "$source_kind" = "winehq" ] || require_video_tools
 
 /bin/mkdir -p "$1" "$2"
 work_dir="$(cd "$1" && pwd)"
@@ -123,10 +125,12 @@ build_dependencies() {
   build_library "$7" ac_cv_func_fdclosedir=no
   if [ "$source_kind" = "crossover" ]; then
     add_codeweavers_moltenvk "$6"
+    build_video_libraries "$6"
   else
     add_moltenvk "$5"
   fi
   make_relocatable
+  [ "$source_kind" = "winehq" ] || relocate_video_plugins
 }
 
 wine_source() {
@@ -180,6 +184,7 @@ copy_notices() {
     echo "libinotify-kqueue: $libinotify_url (SHA 256 $libinotify_sha256)"
     if [ "$source_kind" = "crossover" ]; then
       echo "MoltenVK: CodeWeavers' fork in sources/moltenvk of $crossover_url, with its sources/moltenvk/External/SPIRV-Cross and the dependency revisions in its ExternalRevisions"
+      echo "GLib and GStreamer: sources/glib and sources/gstreamer of $crossover_url, with the PCRE2, libffi, proxy-libintl and gvdb versions pinned in their subprojects/*.wrap files"
     else
       echo "MoltenVK: $moltenvk_url (SHA 256 $moltenvk_sha256)"
     fi
@@ -195,6 +200,13 @@ build_wine() {
     /usr/bin/patch -d "$source_dir" -p1 --forward --quiet <"$patch"
   done
   /bin/ln -s "$deps_dir"/lib/*.dylib "$source_dir/"
+  local video_flags=(--without-gstreamer) flag
+  if [ "$source_kind" = "crossover" ]; then
+    video_flags=()
+    while IFS= read -r flag; do
+      video_flags+=("$flag")
+    done < <(video_configure_flags)
+  fi
   (
     cd "$source_dir"
     run_intel ./configure --prefix="$install_dir" \
@@ -203,7 +215,7 @@ build_wine() {
       --with-coreaudio --with-freetype --with-gnutls --with-pthread \
       --without-alsa --without-capi --without-cups --without-dbus --without-ffmpeg \
       --without-fontconfig --without-gettext --without-gettextpo --without-gphoto \
-      --without-gssapi --without-gstreamer --with-inotify \
+      --without-gssapi --with-inotify "${video_flags[@]}" \
       --without-krb5 --without-netapi --without-opencl --without-oss --without-pcap \
       --without-pcsclite --without-pulse --without-sane --without-sdl --without-udev \
       --without-usb --without-v4l2 --with-vulkan --without-wayland --without-x \
@@ -229,7 +241,9 @@ build_wine() {
   if [ "$source_kind" = "crossover" ]; then
     /bin/mkdir -p "$install_dir/share/susi"
     /usr/bin/touch "$install_dir/share/susi/crossover" "$install_dir/share/susi/vulkan-renderer"
+    install_video_plugins
     copy_notices "$source_dir" "$crossover_url (SHA 256 $crossover_sha256)"
+    copy_video_notices "$install_dir/share/susi/licenses"
   else
     copy_notices "$source_dir" "$wine_url (SHA 512 $wine_sha512)"
   fi
