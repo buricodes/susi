@@ -18,6 +18,7 @@ Nine tiny 64 bit Windows programs, linked against the Universal C Runtime (UCRT)
 | `audio-tone` | Sound output through Windows audio (`waveOut`, which Wine runs on the same Core Audio driver as WASAPI and XAudio2) (P2.8) | Plays a 440 Hz tone for 1.5 seconds, prints `FIXTURE audio-tone OK` and exits with 0 |
 | `controller-input` | Game controllers through XInput (P2.8) | Listens for 10 seconds, prints each controller that connects and each button press, then `FIXTURE controller-input OK, controllers seen: N` and exits with 0. Passing with N = 0 only proves XInput works; plug in a controller and press buttons to test input |
 | `window-modes` | Window behaviour games rely on (P2.8) | Switches to borderless full screen covering the monitor and back, minimises and restores, lists display modes and tests the current one with `CDS_TEST` (nothing is actually changed), prints `FIXTURE window-modes OK` and exits with 0 |
+| `video-decode` | Video playback through Media Foundation, which games use for intro videos and cutscenes: opening an H.264 MP4 file with a source reader and decoding frames | Run as `video-decode.exe C:\test-video.mp4`; decodes 10 frames, prints `FIXTURE video-decode OK 10 frames` and exits with 0 |
 | `fixture-installer` | Behaving like a game installer (roadmap item P1.10) | Copies `console-hello.exe` from its own folder to `C:\Program Files\Fixture Game\fixture-game.exe`, prints `FIXTURE installer OK` and exits with 0 |
 
 A zero exit code is necessary but not sufficient. When testing by hand, also confirm with your own eyes that the window shows what the table says (`docs/TESTING.md`).
@@ -46,6 +47,7 @@ Defined once in `WindowsPrograms/common/fixture.h`. Keep this table in step with
 | 23 | No display modes, or the current mode was rejected by `CDS_TEST` |
 | 24 | Minimise or restore did not take effect |
 | 25 | Vulkan is not available: no `vulkan-1.dll`, no instance with window surfaces, no graphics device that can show pictures in the window, or no device |
+| 26 | No video file given, Media Foundation did not start, the file could not be opened or set to decode, or fewer than 10 frames were decoded |
 
 Runs recorded before 2026-10-12 20:40 used codes 2 to 8 for the same meanings (for example 5 for no Direct3D 11 device).
 
@@ -63,6 +65,7 @@ WindowsPrograms/
 ├── window-modes/
 ├── d3d12-clear/
 ├── vulkan-clear/
+├── video-decode/
 └── build/           # Build output, ignored by Git
 ```
 
@@ -76,6 +79,8 @@ Scripts/build-fixtures.sh
 ```
 
 `vulkan-clear` loads `vulkan-1.dll` at run time instead of linking to it, because MinGW w64 has no import library for it.
+
+The script also writes `build/test-video.mp4` for `video-decode` with `Scripts/make-test-video.swift`: two seconds of generated colour gradients, 320 by 240, H.264, made with macOS's own encoder, so it carries no third party content.
 
 The script prints the toolchain version and a SHA 256 hash for each program. Record both in `docs/FEASIBILITY.md` section 2. Builds are reproducible, so the same source and toolchain version give the same hashes.
 

@@ -55,6 +55,16 @@ Turns the square logo `App/Resources/logo.png` into `AppIcon.icns` with every si
 swift Scripts/make-app-icon.swift App/Resources/logo.png AppIcon.icns
 ```
 
+## `make-test-video.swift` (used by `build-fixtures.sh`)
+
+Writes a two second, 320 by 240, 30 frames per second H.264 MP4 of generated colour gradients for the `video-decode` fixture (`TestFixtures/README.md`). Uses only AVFoundation and Core Video, so the file holds no third party content and needs nothing beyond macOS.
+
+```bash
+swift Scripts/make-test-video.swift TestFixtures/WindowsPrograms/build/test-video.mp4
+```
+
+* **Writes only the file it is given**, replacing it if it exists.
+
 ## `package-runtime.sh` (ADR 0018)
 
 Packs a built Wine runtime folder into `<name>.tar.xz` for Susi's Get Wine section and prints the `runtimes.json` entry for it (name, Wine version, SHA 256, size). The address is added by hand once the file is hosted.

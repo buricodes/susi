@@ -23,6 +23,7 @@ enum fixture_exit_code {
     FIXTURE_EXIT_DISPLAY_MODES_FAILED = 23,
     FIXTURE_EXIT_WINDOW_STATE_FAILED = 24,
     FIXTURE_EXIT_VULKAN_FAILED = 25,
+    FIXTURE_EXIT_VIDEO_FAILED = 26,
 };
 
 HWND fixture_create_window(HINSTANCE instance, const char *title,

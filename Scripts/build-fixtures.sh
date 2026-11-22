@@ -55,6 +55,10 @@ compile d3d12-clear -mconsole \
 compile vulkan-clear -mconsole \
   "$programs_dir/vulkan-clear/main.c" "$common_dir/fixture.c" \
   -isystem "$vulkan_headers"
+compile video-decode -mconsole \
+  "$programs_dir/video-decode/main.c" "$common_dir/fixture.c" \
+  -lmfplat -lmfreadwrite -lmfuuid -lole32
+/usr/bin/swift "$repo_root/Scripts/make-test-video.swift" "$build_dir/test-video.mp4"
 
 echo
 echo "Toolchain: $("$compiler" --version | /usr/bin/head -n 1)"
