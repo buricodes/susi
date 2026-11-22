@@ -40,7 +40,9 @@ What it changes: when a process starts `…\steamwebhelper.exe` and the command 
 
 Why in Wine and not elsewhere: Steam ignores `-cef-in-process-gpu` on its own command line (checked in `webhelper.txt`), and replacing Steam's files would be overwritten by Steam's updates and would tamper with the client. A test with a wrapper around `steamwebhelper.exe` proved the cause first; the maintainer saw the sign in page.
 
-Not suitable for upstream as it is, because it names one program; the real fix is cross process drawing in Wine's Mac driver. Kept as small as possible and logged until then (ADR 0005 patch rules).
+The same applies to `SocialClubHelper.exe` (Rockstar's sign in, ADR 0021) and, since 2026-11-22, to `Paradox Launcher.exe`, the Electron launcher that Cities: Skylines and other Paradox games start: with its GPU work in a separate process its window stayed invisible, and starting it with `--in-process-gpu` by hand made it visible (2026-11-07).
+
+Not suitable for upstream as it is, because it names programs; the real fix is cross process drawing in Wine's Mac driver. Kept as small as possible and logged until then (ADR 0005 patch rules).
 
 ## Patch 0004: a library folder searched before Wine's own
 
@@ -56,11 +58,11 @@ Why: Wine always found its own `d3d12.dll` and `dxgi.dll` first, so with `WINEDL
 
 Since 2026-11-01 every build includes libinotify-kqueue (MIT), which gives Wine's server the Linux `inotify` folder watching interface on top of macOS `kqueue`, as CrossOver's own Wine does. Without it, Windows programs that wait for a file to change in a folder never hear about it; the Epic Games Launcher then fails every install with DP-06, because it waits for its folder preparation helper's reply file. `wineserver` gets an `@loader_path/../lib` search path so it finds `libinotify.0.dylib` beside Wine's other libraries.
 
-## Vulkan through MoltenVK
-
 ## Video playback
 
 Builds from the pinned source archive also build GLib and GStreamer from its `sources/glib` and `sources/gstreamer` folders (`video.sh`, ADR 0026), with only the plugins games need, and configure Wine `--with-gstreamer` so `winegstreamer` exists. Libraries go beside Wine's in `lib/`, plugins in `lib/gstreamer-1.0`; `video.sh` relocates the plugins to `@rpath` and strips the build folder from GStreamer's link flags. Susi points launches at that folder (`RuntimeKit/README.md`). Check a build with the `video-decode` fixture (`TestFixtures/README.md`). WineHQ source builds stay `--without-gstreamer`.
+
+## Vulkan through MoltenVK
 
 Vulkan is the graphics interface Red Dead Redemption 2 and other recent games use, and the base for later translation layers. macOS has no Vulkan; [MoltenVK](https://github.com/KhronosGroup/MoltenVK) implements it on Metal (ADR 0013, approved by the maintainer on 2026-10-15).
 

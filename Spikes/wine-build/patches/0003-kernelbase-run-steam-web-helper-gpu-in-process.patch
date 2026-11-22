@@ -9,7 +9,7 @@
 +
 +static WCHAR *web_helper_cmdline( const WCHAR *app_name, const WCHAR *cmd_line )
 +{
-+    static const WCHAR *helpers[] = { L"\\steamwebhelper.exe", L"\\SocialClubHelper.exe" };
++    static const WCHAR *helpers[] = { L"\\steamwebhelper.exe", L"\\SocialClubHelper.exe", L"\\Paradox Launcher.exe" };
 +    static const WCHAR in_process_gpuW[] = L" --in-process-gpu";
 +    size_t name_len = lstrlenW( app_name ), helper_len, len;
 +    unsigned int i;
