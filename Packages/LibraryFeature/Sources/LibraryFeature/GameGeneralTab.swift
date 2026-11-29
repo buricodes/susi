@@ -22,27 +22,27 @@ private struct GameStatusGroup: View {
 
     var body: some View {
         let activity = model.activity(of: entry.id)
-        RetroGroup(title: "Status") {
+        GlassGroup(title: "Status") {
             Grid(alignment: .leading, horizontalSpacing: 8, verticalSpacing: 6) {
                 GridRow {
-                    Text("Now").foregroundStyle(Retro.muted).frame(width: 88, alignment: .leading)
+                    Text("Now").foregroundStyle(Glass.muted).frame(width: 88, alignment: .leading)
                     HStack(spacing: 6) {
                         StatusDot(kind: activity.kind, size: 8)
-                        Text(activity.title).font(Retro.bold)
+                        Text(activity.title).font(Glass.bold)
                     }
                 }
                 if let explanation = activity.explanation {
                     GridRow(alignment: .top) {
-                        Text("Last launch").foregroundStyle(Retro.muted)
+                        Text("Last launch").foregroundStyle(Glass.muted)
                         Text(explanation).fixedSize(horizontal: false, vertical: true)
                     }
                 }
             }
             if case .failed(let message, let suggestions) = activity {
-                RetroNotice(tone: .error) {
-                    Text(message).font(Retro.bold)
+                GlassNotice(tone: .error) {
+                    Text(message).font(Glass.bold)
                     if !suggestions.isEmpty {
-                        Text("Suggestions").foregroundStyle(Retro.muted)
+                        Text("Suggestions").foregroundStyle(Glass.muted)
                     }
                     ForEach(suggestions, id: \.self) { Text("• \($0)") }
                 }
@@ -58,12 +58,12 @@ private struct GameStatusGroup: View {
     private var findings: some View {
         let findings = model.lastLaunches[entry.id]?.findings ?? []
         if !findings.isEmpty {
-            Text("Possible problems in the last log").foregroundStyle(Retro.muted)
+            Text("Possible problems in the last log").foregroundStyle(Glass.muted)
             ForEach(findings, id: \.self) { finding in
-                RetroNotice(tone: .warning) {
+                GlassNotice(tone: .warning) {
                     Text(finding.summary)
                     if let suggestion = finding.suggestion {
-                        Text("Suggestion: \(suggestion)").foregroundStyle(Retro.muted)
+                        Text("Suggestion: \(suggestion)").foregroundStyle(Glass.muted)
                     }
                 }
             }
@@ -72,18 +72,18 @@ private struct GameStatusGroup: View {
 
     private func tryAnother(isBusy: Bool) -> some View {
         HStack(alignment: .top, spacing: 8) {
-            PixelIconView(.note)
+            GlassIconView(.note)
             VStack(alignment: .leading, spacing: 4) {
                 Text(model.frozenGames.contains(entry.id) ? Self.frozenNote : Self.crashedNote)
                 if entry.steamAppID != nil {
-                    Text(Self.steamNote).foregroundStyle(Retro.muted)
+                    Text(Self.steamNote).foregroundStyle(Glass.muted)
                 }
                 Button("Try Another Setup") { model.tryAnotherSetup(for: entry.id) }
-                    .buttonStyle(.retroPrimary).disabled(isBusy).padding(.top, 4)
+                    .buttonStyle(.glassPrimary).disabled(isBusy).padding(.top, 4)
             }
             Spacer(minLength: 0)
         }
         .padding(8)
-        .bevelled(.sunken, fill: Retro.field)
+        .glassInset(fill: Glass.field)
     }
 }

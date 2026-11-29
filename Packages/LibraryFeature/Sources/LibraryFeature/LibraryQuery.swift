@@ -11,9 +11,9 @@ struct LibraryQuery: Equatable {
 
         var title: String {
             switch self {
-            case .all: "All games"
+            case .all: "All"
             case .steam: "Steam"
-            case .other: "Other games"
+            case .other: "Other"
             case .needsAttention: "Needs attention"
             }
         }

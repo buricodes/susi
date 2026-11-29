@@ -9,29 +9,29 @@ struct RemoveDialog: View {
     @State private var deletesEnvironment = false
 
     var body: some View {
-        RetroDialog(
+        GlassDialog(
             title: "Remove “\(removal.entry.displayName)”",
             buttons: [
-                RetroDialogButton(label: "Cancel") { navigator.dialog = nil },
-                RetroDialogButton(label: "Remove", isPrimary: true, role: .destructive) { confirm() },
+                GlassDialogButton(label: "Cancel") { navigator.dialog = nil },
+                GlassDialogButton(label: "Remove", isPrimary: true, role: .destructive) { confirm() },
             ],
             isClosable: true
         ) {
             HStack(alignment: .top, spacing: 12) {
-                PixelIconView(.largeWarning)
+                GlassIconView(.largeWarning)
                 VStack(alignment: .leading, spacing: 8) {
-                    RetroChoice(label: "Remove from the library only", isSelected: !deletesEnvironment) {
+                    GlassChoice(label: "Remove from the library only", isSelected: !deletesEnvironment) {
                         deletesEnvironment = false
                     }
                     if removal.prefixDeletion != nil {
-                        RetroChoice(label: "Also delete its Windows environment", isSelected: deletesEnvironment) {
+                        GlassChoice(label: "Also delete its Windows environment", isSelected: deletesEnvironment) {
                             deletesEnvironment = true
                         }
                     }
                     Text(message).fixedSize(horizontal: false, vertical: true).padding(.horizontal, 8).padding(
                         .vertical, 6
                     )
-                    .frame(maxWidth: .infinity, alignment: .leading).bevelled(.thin, fill: Retro.field)
+                    .frame(maxWidth: .infinity, alignment: .leading).glassInset(fill: Glass.field)
                 }
             }
             .padding(EdgeInsets(top: 16, leading: 12, bottom: 12, trailing: 12))
@@ -60,11 +60,11 @@ struct RestoreDialog: View {
 
     var body: some View {
         let date = request.backup.createdAt.formatted(date: .abbreviated, time: .shortened)
-        RetroDialog(
+        GlassDialog(
             title: "Restore Backup", width: 460,
             buttons: [
-                RetroDialogButton(label: "Cancel") { navigator.dialog = nil },
-                RetroDialogButton(label: "Restore", isPrimary: true) {
+                GlassDialogButton(label: "Cancel") { navigator.dialog = nil },
+                GlassDialogButton(label: "Restore", isPrimary: true) {
                     navigator.dialog = nil
                     Task { await model.confirmRestore(request) }
                 },
@@ -85,11 +85,11 @@ struct RepairDialog: View {
     let game: GameID
 
     var body: some View {
-        RetroDialog(
+        GlassDialog(
             title: "Repair", width: 440,
             buttons: [
-                RetroDialogButton(label: "Cancel") { navigator.dialog = nil },
-                RetroDialogButton(label: "Repair", isPrimary: true) {
+                GlassDialogButton(label: "Cancel") { navigator.dialog = nil },
+                GlassDialogButton(label: "Repair", isPrimary: true) {
                     navigator.dialog = nil
                     Task { await model.repairEnvironment(of: game) }
                 },

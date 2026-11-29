@@ -6,9 +6,9 @@ struct RuntimesPage: View {
     @Environment(Navigator.self) private var navigator
 
     var body: some View {
-        HStack(alignment: .top, spacing: 8) {
-            VStack(spacing: 8) {
-                RetroPanel(title: "Wine on this Mac", accessory: refreshButton) {
+        HStack(alignment: .top, spacing: 18) {
+            VStack(spacing: 18) {
+                GlassPanel(title: "Wine on this Mac", accessory: refreshButton) {
                     VStack(spacing: 0) {
                         ForEach(model.runtimeStatuses, id: \.installation) { row($0) }
                         if model.runtimeStatuses.isEmpty {
@@ -18,22 +18,21 @@ struct RuntimesPage: View {
                         }
                     }
                     .well()
-                    .padding(6)
                 }
-                RetroPanel(title: "Runtimes Susi offers") { OfferedRuntimes() }
+                GlassPanel(title: "Runtimes Susi offers") { OfferedRuntimes() }
                 Spacer(minLength: 0)
             }
-            VStack(spacing: 8) {
+            VStack(spacing: 18) {
                 if let status = selected {
                     RuntimeDetail(status: status)
                 }
-                RetroPanel(title: "This Mac") {
+                GlassPanel(title: "This Mac") {
                     VStack(spacing: 0) {
                         DetailRow("Chip", model.host.chip, isFirst: true)
                         DetailRow("macOS", model.host.macOSVersion)
                         DetailRow("Architecture", model.host.architecture.rawValue)
                     }
-                    .padding(.horizontal, 8).padding(.vertical, 4).well().padding(6)
+                    .padding(.horizontal, 8).padding(.vertical, 4).well()
                 }
                 Spacer(minLength: 0)
             }
@@ -50,7 +49,7 @@ struct RuntimesPage: View {
             Task { await model.refreshRuntimes() }
         } label: {
             HStack(spacing: 4) {
-                PixelIconView(.refresh)
+                GlassIconView(.refresh)
                 Text("REFRESH")
             }
         }
@@ -64,17 +63,17 @@ struct RuntimesPage: View {
             navigator.selectedRuntime = status.installation
         } label: {
             HStack(spacing: 8) {
-                PixelIconView(.chip)
-                Text(RuntimeNaming.displayName(for: status.installation)).font(Retro.bold)
+                GlassIconView(.chip)
+                Text(RuntimeNaming.displayName(for: status.installation)).font(Glass.bold)
                 Spacer()
-                Rectangle().fill(Self.isHealthy(status) ? Retro.colour(of: .running) : Retro.colour(of: .bad))
+                Rectangle().fill(Self.isHealthy(status) ? Glass.colour(of: .running) : Glass.colour(of: .bad))
                     .frame(width: 7, height: 7)
                 Text(state(of: status))
             }
             .padding(.horizontal, 8)
             .frame(height: 30)
-            .foregroundStyle(isSelected ? .white : Retro.ink)
-            .background(isSelected ? Retro.teal : .clear)
+            .foregroundStyle(isSelected ? .white : Glass.ink)
+            .background(isSelected ? Glass.accent : .clear)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -106,16 +105,16 @@ struct DetailRow: View {
     }
 
     var body: some View {
-        HStack(alignment: .top, spacing: 8) {
-            Text(key).foregroundStyle(Retro.muted)
+        HStack(alignment: .top, spacing: 18) {
+            Text(key).foregroundStyle(Glass.muted)
             Spacer()
-            Text(value).font(isMonospaced ? Retro.mono : Retro.body).multilineTextAlignment(.trailing)
+            Text(value).font(isMonospaced ? Glass.mono : Glass.body).multilineTextAlignment(.trailing)
                 .textSelection(.enabled)
         }
         .padding(.vertical, 4)
         .overlay(alignment: .top) {
             if !isFirst {
-                Rectangle().fill(Retro.rule.opacity(0.5)).frame(height: 1)
+                Rectangle().fill(Glass.rule.opacity(0.5)).frame(height: 1)
             }
         }
     }
@@ -127,7 +126,7 @@ private struct RuntimeDetail: View {
     let status: RuntimeManager.Status
 
     var body: some View {
-        RetroPanel(title: RuntimeNaming.displayName(for: status.installation)) {
+        GlassPanel(title: RuntimeNaming.displayName(for: status.installation)) {
             VStack(alignment: .leading, spacing: 8) {
                 VStack(spacing: 0) {
                     DetailRow("Location", status.installation.path, isFirst: true, monospaced: true)
@@ -160,21 +159,21 @@ private struct RuntimeDetail: View {
         switch status.health {
         case .healthy:
             if model.makeRuntime(status.installation).isCrossOverBased, !model.hasD3DMetal {
-                RetroNotice(tone: .note) {
+                GlassNotice(tone: .note) {
                     HStack {
                         Text("DirectX 12 needs D3DMetal.")
                         Spacer()
-                        Button("Import…") { navigator.show(.preferences) }.buttonStyle(RetroButtonStyle(height: 22))
+                        Button("Import…") { navigator.show(.preferences) }.buttonStyle(GlassButtonStyle(height: 22))
                     }
                 }
             }
             if model.settings.preferredRuntime != status.installation {
                 Button("Use This Runtime for Games") { model.preferRuntime(status.installation) }
-                    .buttonStyle(RetroButtonStyle(isPrimary: true, height: 28))
+                    .buttonStyle(GlassButtonStyle(isPrimary: true, height: 28))
             }
         case .unhealthy(let error):
-            RetroNotice(tone: .error) {
-                Text(error.userMessage).font(Retro.bold)
+            GlassNotice(tone: .error) {
+                Text(error.userMessage).font(Glass.bold)
                 ForEach(error.suggestedActions, id: \.self) { Text("• \($0.title)") }
             }
         }

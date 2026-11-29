@@ -28,9 +28,9 @@ public struct PreferencesPage: View {
     public init() {}
 
     public var body: some View {
-        HStack(alignment: .top, spacing: 8) {
-            RetroPanel(title: "Where Susi looks for Wine") { foldersContent }
-            RetroPanel(title: "D3DMetal") { d3dmetalContent }
+        HStack(alignment: .top, spacing: 18) {
+            GlassPanel(title: "Where Susi looks for Wine") { foldersContent }
+            GlassPanel(title: "D3DMetal") { d3dmetalContent }
         }
         .fileImporter(isPresented: $isChoosing, allowedContentTypes: choice.contentTypes) { result in
             guard case .success(let url) = result else {
@@ -53,7 +53,6 @@ public struct PreferencesPage: View {
                 }
             }
             .well()
-            .padding(6)
             HStack(spacing: 6) {
                 Button("Add Folder…") { choose(.runtimeFolder) }
                 Button("Remove") {
@@ -62,9 +61,9 @@ public struct PreferencesPage: View {
                 }
                 .disabled(selectedFolder == nil)
             }
-            .buttonStyle(.retro)
+            .buttonStyle(.glass)
             .padding([.horizontal, .bottom], 6)
-            Text("Subfolders and Wine app bundles are searched too.").foregroundStyle(Retro.muted)
+            Text("Subfolders and Wine app bundles are searched too.").foregroundStyle(Glass.muted)
                 .padding([.horizontal, .bottom], 8)
         }
     }
@@ -75,14 +74,14 @@ public struct PreferencesPage: View {
             selectedFolder = folder
         } label: {
             HStack(spacing: 8) {
-                PixelIconView(.folder)
-                Text(folder.path).font(Retro.mono).lineLimit(1).truncationMode(.middle)
+                GlassIconView(.folder)
+                Text(folder.path).font(Glass.mono).lineLimit(1).truncationMode(.middle)
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, 6)
             .frame(height: 26)
-            .foregroundStyle(isSelected ? .white : Retro.ink)
-            .background(isSelected ? Retro.teal : .clear)
+            .foregroundStyle(isSelected ? .white : Glass.ink)
+            .background(isSelected ? Glass.accent : .clear)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -91,27 +90,27 @@ public struct PreferencesPage: View {
     private var d3dmetalContent: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
-                PixelIconView(model.hasD3DMetal ? .done : .pending)
+                GlassIconView(model.hasD3DMetal ? .done : .pending)
                 Text(model.isImportingD3DMetal ? "Importing…" : model.hasD3DMetal ? "Imported" : "Not imported")
-                    .font(Retro.bold)
+                    .font(Glass.bold)
                 Spacer()
             }
             .padding(.horizontal, 8)
             .padding(.vertical, 6)
-            .bevelled(.sunken, fill: Retro.field)
+            .glassInset(fill: Glass.field)
             if model.isImportingD3DMetal {
                 Text("Importing from the Game Porting Toolkit…")
-                StripedProgress(height: 14)
+                StripedProgress()
             }
             HStack(spacing: 6) {
                 Button(model.hasD3DMetal ? "Import Again…" : "Import from Game Porting Toolkit…") { choose(.toolkit) }
-                    .buttonStyle(.retro)
+                    .buttonStyle(.glass)
                     .disabled(model.isImportingD3DMetal)
                 if let page = Self.toolkitPage {
-                    Link("Apple’s download page", destination: page).foregroundStyle(Retro.teal)
+                    Link("Apple’s download page", destination: page).foregroundStyle(Glass.accent)
                 }
             }
-            RetroHint(text: Self.d3dmetalExplanation)
+            GlassHint(text: Self.d3dmetalExplanation)
         }
         .padding(8)
     }
@@ -133,9 +132,9 @@ public struct PreferencesWindow: View {
         PreferencesPage()
             .padding(8)
             .frame(minWidth: 760, minHeight: 320)
-            .font(Retro.body)
-            .foregroundStyle(Retro.ink)
-            .environment(\.colorScheme, .light)
-            .background(Retro.face)
+            .font(Glass.body)
+            .foregroundStyle(Glass.ink)
+            .environment(\.colorScheme, .dark)
+            .background(Wallpaper())
     }
 }

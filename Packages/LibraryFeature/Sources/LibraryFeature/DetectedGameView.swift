@@ -14,7 +14,7 @@ struct DetectedGameView: View {
     var body: some View {
         let summary = inspection.map(Self.summary)
         Text(summary ?? "Looking…")
-            .foregroundStyle(summary == nil || inspection.map(Self.isEmpty) == true ? Retro.muted : Retro.ink)
+            .foregroundStyle(summary == nil || inspection.map(Self.isEmpty) == true ? Glass.muted : Glass.ink)
             .task(id: program) {
                 let program = program
                 inspection = await Task.detached { GameInspector.inspect(program) }.value

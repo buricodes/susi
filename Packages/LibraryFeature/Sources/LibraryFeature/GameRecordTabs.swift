@@ -11,27 +11,27 @@ struct GameWorkedTab: View {
     @State private var isSharing = false
 
     var body: some View {
-        RetroGroup(title: "Last good run") {
+        GlassGroup(title: "Last good run") {
             if let run = entry.goodRun {
                 Grid(alignment: .leading, horizontalSpacing: 8, verticalSpacing: 6) {
                     GridRow {
-                        Text("Graphics").foregroundStyle(Retro.muted).frame(width: 112, alignment: .leading)
+                        Text("Graphics").foregroundStyle(Glass.muted).frame(width: 112, alignment: .leading)
                         Text(run.backend.displayName)
                     }
                     GridRow {
-                        Text("Played").foregroundStyle(Retro.muted)
+                        Text("Played").foregroundStyle(Glass.muted)
                         Text("\(run.minutes) minutes")
                     }
                     GridRow {
-                        Text("Date").foregroundStyle(Retro.muted)
+                        Text("Date").foregroundStyle(Glass.muted)
                         Text(run.endedAt.formatted(date: .abbreviated, time: .omitted))
                     }
                 }
                 .monospacedDigit()
             } else {
-                RetroHint(text: Self.rememberNote)
+                GlassHint(text: Self.rememberNote)
             }
-            Divider().overlay(Retro.rule)
+            Divider().overlay(Glass.rule)
             HStack(spacing: 10) {
                 Button(isSharing ? "Saving…" : "Share Setup…") {
                     isSharing = true
@@ -40,10 +40,10 @@ struct GameWorkedTab: View {
                         isSharing = false
                     }
                 }
-                .buttonStyle(.retro)
+                .buttonStyle(.glass)
                 .disabled(isSharing)
                 Text("Saves a draft profile and test record as a zip. Nothing is uploaded.").foregroundStyle(
-                    Retro.muted)
+                    Glass.muted)
             }
         }
         .frame(maxWidth: 560, alignment: .leading)
@@ -58,7 +58,7 @@ struct GameFilesTab: View {
     var body: some View {
         let actions = GameActions(model: model, navigator: navigator)
         let hasLogs = actions.hasLogs(entry.id)
-        RetroGroup(title: "Files") {
+        GlassGroup(title: "Files") {
             Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 8) {
                 GridRow {
                     Button("Show Logs") { actions.showLogs(entry.id) }.disabled(!hasLogs)
@@ -73,12 +73,12 @@ struct GameFilesTab: View {
                     note("A zip of redacted logs.")
                 }
             }
-            .buttonStyle(RetroButtonStyle(width: 160))
-            Divider().overlay(Retro.rule)
+            .buttonStyle(GlassButtonStyle(width: 160))
+            Divider().overlay(Glass.rule)
             HStack(spacing: 12) {
                 if entry.steamAppID == nil {
                     Button("Remove from Library…") { actions.askToRemove(entry.id) }
-                        .buttonStyle(RetroButtonStyle(width: 160)).disabled(!actions.canRemove(entry))
+                        .buttonStyle(GlassButtonStyle(width: 160)).disabled(!actions.canRemove(entry))
                 } else {
                     note("Steam games are removed by uninstalling them in Steam.")
                 }
@@ -88,6 +88,6 @@ struct GameFilesTab: View {
     }
 
     private func note(_ text: String) -> some View {
-        Text(text).foregroundStyle(Retro.muted)
+        Text(text).foregroundStyle(Glass.muted)
     }
 }

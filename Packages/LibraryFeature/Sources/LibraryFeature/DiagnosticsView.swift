@@ -7,8 +7,8 @@ struct DiagnosticsPage: View {
     @Environment(Navigator.self) private var navigator
 
     var body: some View {
-        HStack(alignment: .top, spacing: 8) {
-            RetroPanel(title: "Launched this session") {
+        HStack(alignment: .top, spacing: 18) {
+            GlassPanel(title: "Launched this session") {
                 ScrollView {
                     VStack(spacing: 0) {
                         ForEach(launched) { row($0) }
@@ -20,7 +20,6 @@ struct DiagnosticsPage: View {
                     }
                 }
                 .well()
-                .padding(6)
             }
             .frame(width: 300)
             if let entry = selected, let launch = model.lastLaunches[entry.id] {
@@ -46,9 +45,9 @@ struct DiagnosticsPage: View {
             navigator.selectedLaunch = entry.id
         } label: {
             HStack(spacing: 8) {
-                CoverArt(entry: entry, showsName: false).frame(width: 20, height: 30).bevel(.thin)
+                CoverArt(entry: entry, showsName: false).frame(width: 20, height: 30).glassOutline()
                 VStack(alignment: .leading) {
-                    Text(entry.displayName).font(Retro.bold).lineLimit(1)
+                    Text(entry.displayName).font(Glass.bold).lineLimit(1)
                     HStack(spacing: 5) {
                         StatusDot(kind: activity.kind)
                         Text(activity.title).lineLimit(1)
@@ -58,8 +57,8 @@ struct DiagnosticsPage: View {
             }
             .padding(.horizontal, 6)
             .frame(height: 40)
-            .foregroundStyle(isSelected ? .white : Retro.ink)
-            .background(isSelected ? Retro.teal : .clear)
+            .foregroundStyle(isSelected ? .white : Glass.ink)
+            .background(isSelected ? Glass.accent : .clear)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -77,7 +76,7 @@ private struct LaunchDetail: View {
     var body: some View {
         let activity = model.activity(of: entry.id)
         let actions = GameActions(model: model, navigator: navigator)
-        RetroPanel(title: entry.displayName) {
+        GlassPanel(title: entry.displayName) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack(spacing: 6) {
@@ -90,10 +89,10 @@ private struct LaunchDetail: View {
                         fact("Problem type") { Text(launch.problemCategory?.title ?? "No problem found") }
                     }
                     ForEach(launch.findings, id: \.self) { finding in
-                        RetroNotice(tone: .warning) {
+                        GlassNotice(tone: .warning) {
                             Text(finding.summary)
                             if let suggestion = finding.suggestion {
-                                Text("Suggestion: \(suggestion)").foregroundStyle(Retro.muted)
+                                Text("Suggestion: \(suggestion)").foregroundStyle(Glass.muted)
                             }
                         }
                     }
@@ -105,7 +104,7 @@ private struct LaunchDetail: View {
                         Button("Show Logs") { actions.showLogs(entry.id) }
                         Button("Export Diagnostics…") { Task { await actions.exportDiagnostics(of: entry) } }
                     }
-                    .buttonStyle(.retro)
+                    .buttonStyle(.glass)
                 }
                 .padding(8)
             }
@@ -118,26 +117,26 @@ private struct LaunchDetail: View {
 
     private func fact(_ title: String, @ViewBuilder value: () -> some View) -> some View {
         VStack(alignment: .leading) {
-            Text(title).font(Retro.small).foregroundStyle(Retro.muted)
-            value().font(Retro.bold)
+            Text(title).font(Glass.small).foregroundStyle(Glass.muted)
+            value().font(Glass.bold)
         }
         .padding(.horizontal, 8)
         .padding(.vertical, 4)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .bevelled(.sunken, fill: Retro.field)
+        .glassInset(fill: Glass.field)
     }
 
     private func log(_ title: String, text: String, isConsole: Bool) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(title).font(Retro.bold)
+            Text(title).font(Glass.bold)
             Text(text.isEmpty ? "Empty" : text)
-                .font(Retro.mono)
+                .font(Glass.mono)
                 .lineSpacing(4)
-                .foregroundStyle(isConsole ? Retro.consoleText : Retro.ink)
+                .foregroundStyle(isConsole ? Glass.consoleText : Glass.ink)
                 .textSelection(.enabled)
                 .padding(8)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .bevelled(.sunken, fill: isConsole ? Retro.consoleBackground : Retro.field)
+                .glassInset(fill: isConsole ? Glass.consoleBackground : Glass.field)
         }
     }
 }

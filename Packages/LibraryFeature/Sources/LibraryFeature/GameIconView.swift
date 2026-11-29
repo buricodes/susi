@@ -33,7 +33,7 @@ struct GameIconView: View {
             if let image {
                 Image(nsImage: image).resizable().interpolation(.high)
             } else {
-                PixelIconView(PixelIcon.program.sized(size))
+                GlassIconView(GlassIcon.program.sized(size))
             }
         }
         .frame(width: size, height: size)
@@ -60,7 +60,7 @@ struct CoverArt: View {
                 } else if showsName {
                     VStack(spacing: 8) {
                         GameIconView(program: entry.executable)
-                        Text(entry.displayName).font(Retro.heading(14)).multilineTextAlignment(.center)
+                        Text(entry.displayName).font(Glass.heading(14)).multilineTextAlignment(.center)
                     }
                     .foregroundStyle(.white)
                     .padding(8)
@@ -78,7 +78,12 @@ struct CoverArt: View {
             }
     }
 
-    private var tile: Color {
-        entry.id == SteamClient.gameID ? Retro.steamTile : Retro.tile(for: entry.displayName)
+    private var tile: some View {
+        let colour = entry.id == SteamClient.gameID ? Glass.steamTile : Glass.tile(for: entry.displayName)
+        return RadialGradient(
+            colors: [colour, Glass.window.opacity(0.9)], center: UnitPoint(x: 0.5, y: 0.3), startRadius: 0,
+            endRadius: 220
+        )
+        .background(Glass.window)
     }
 }

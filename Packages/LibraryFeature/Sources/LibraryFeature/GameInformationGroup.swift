@@ -13,7 +13,7 @@ struct GameInformationGroup: View {
     @State private var arguments = ""
 
     var body: some View {
-        RetroGroup(title: "Game information") {
+        GlassGroup(title: "Game information") {
             Grid(alignment: .leading, horizontalSpacing: 8, verticalSpacing: 8) {
                 if let appID = entry.steamAppID {
                     row("Install folder") { path(entry.gameFolder.path) }
@@ -27,19 +27,19 @@ struct GameInformationGroup: View {
                 }
                 row("Launch options") {
                     TextField("Launch options", text: $arguments, prompt: Text("For example -windowed"))
-                        .retroField(monospaced: true)
+                        .glassField(monospaced: true)
                 }
             }
             overlayToggle
             if model.backendInUse(by: entry) == .d3dmetal {
-                RetroNotice(tone: .note) {
-                    Text("This game uses D3DMetal").font(Retro.bold)
+                GlassNotice(tone: .note) {
+                    Text("This game uses D3DMetal").font(Glass.bold)
                     Text("Switch off frame generation in the game’s settings.")
                     Text("Unreal Engine games start with -dx12 unless you choose another option.")
                 }
             }
             if entry.steamAppID != nil {
-                Text(Self.steamGameNote).foregroundStyle(Retro.muted).fixedSize(horizontal: false, vertical: true)
+                Text(Self.steamGameNote).foregroundStyle(Glass.muted).fixedSize(horizontal: false, vertical: true)
             }
         }
         .task(id: entry.id) { arguments = entry.arguments.joined(separator: " ") }
@@ -50,19 +50,19 @@ struct GameInformationGroup: View {
 
     private func row(_ label: String, @ViewBuilder value: () -> some View) -> some View {
         GridRow {
-            Text(label).foregroundStyle(Retro.muted).frame(width: 128, alignment: .leading)
+            Text(label).foregroundStyle(Glass.muted).frame(width: 128, alignment: .leading)
             value().frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
     private func path(_ text: String) -> some View {
-        Text(text).font(Retro.mono).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
+        Text(text).font(Glass.mono).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, 4).padding(.vertical, 2)
-            .frame(maxWidth: .infinity, alignment: .leading).bevelled(.thin, fill: Retro.field)
+            .frame(maxWidth: .infinity, alignment: .leading).glassInset(fill: Glass.field)
     }
 
     private var overlayToggle: some View {
-        RetroCheckbox(
+        GlassCheckbox(
             isOn: Binding(
                 get: { model.showsPerformanceOverlay(entry.id) },
                 set: { model.setPerformanceOverlay($0, for: entry.id) })
@@ -70,7 +70,7 @@ struct GameInformationGroup: View {
             VStack(alignment: .leading, spacing: 0) {
                 Text("Performance overlay")
                 Text(Self.overlayNote + (entry.steamAppID == nil ? "" : Self.steamOverlayNote)).foregroundStyle(
-                    Retro.muted)
+                    Glass.muted)
             }
         }
     }
@@ -78,9 +78,9 @@ struct GameInformationGroup: View {
     private var runtimePicker: some View {
         let defaultName = model.defaultRuntimeName.map { "Default (\($0))" } ?? "Default"
         let options =
-            [RetroPicker<URL?>.Option(value: nil, label: defaultName)]
+            [GlassPicker<URL?>.Option(value: nil, label: defaultName)]
             + model.runtimeStatuses.map { .init(value: $0.installation, label: label(for: $0)) }
-        return RetroPicker(
+        return GlassPicker(
             title: "Wine",
             selection: Binding(get: { entry.runtimeInstallation }, set: { model.updateRuntime(of: entry.id, to: $0) }),
             options: options

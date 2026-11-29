@@ -32,9 +32,9 @@ struct DialogHost: View {
         if let progress = model.installProgress {
             InstallDialog(progress: progress)
         } else if let problem = model.problem {
-            RetroDialog(
+            GlassDialog(
                 title: "Susi", width: 420,
-                buttons: [RetroDialogButton(label: "OK", isPrimary: true) { model.dismissProblem() }]
+                buttons: [GlassDialogButton(label: "OK", isPrimary: true) { model.dismissProblem() }]
             ) { DialogMessage(icon: .largeError, headline: "Something went wrong", text: problem) }
         } else if let current = navigator.dialog {
             navigatorDialog(current)

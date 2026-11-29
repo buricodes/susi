@@ -1,6 +1,6 @@
 # ADR 0023: A retro interface with Steam's cached cover art
 
-* **Status:** Accepted, to be reviewed by the maintainer
+* **Status:** Superseded in part by ADR 0027: the look, window and font are replaced; the cover art decision still holds
 * **Date:** 2026 10 26
 * **Deciders:** maintainer (buricodes), who designed the look in Claude Design and chose: cover art from Steam's own cache, the full retro window, bundling Pixelify Sans, and building the new library features now
 * **Related requirements:** FR-APP-02 to FR-APP-06, NFR-ACC-01, NFR-ACC-02, `docs/UI_CONTENT.md`, `SECURITY.md`, ADR 0009, ADR 0012

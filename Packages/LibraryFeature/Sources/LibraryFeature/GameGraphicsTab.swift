@@ -16,27 +16,27 @@ struct GameGraphicsTab: View {
     var body: some View {
         let isBusy = model.activity(of: entry.id).kind == .busy
         HStack(alignment: .top, spacing: 12) {
-            RetroGroup(title: "Default graphics") {
+            GlassGroup(title: "Default graphics") {
                 VStack(alignment: .leading, spacing: 6) {
                     ForEach(choices, id: \.self) { backend in
-                        RetroChoice(label: backend.displayName, isSelected: entry.effectiveGraphicsBackend == backend) {
+                        GlassChoice(label: backend.displayName, isSelected: entry.effectiveGraphicsBackend == backend) {
                             save(default: backend)
                         }
                     }
                 }
                 .disabled(isBusy)
-                RetroHint(text: Self.explanation)
+                GlassHint(text: Self.explanation)
                 if !model.hasD3DMetal {
                     Text("D3DMetal (DirectX 12) appears here once it is imported in Preferences.").foregroundStyle(
-                        Retro.muted)
+                        Glass.muted)
                 }
             }
             .frame(width: 320)
-            RetroGroup(title: "Programs with their own graphics choice") {
+            GlassGroup(title: "Programs with their own graphics choice") {
                 overridesTable
                 addRow
                 if isUnknownProgram {
-                    RetroNotice(tone: .warning) {
+                    GlassNotice(tone: .warning) {
                         Text("No program called \(typedProgram) is in this game’s folder. The name must match exactly.")
                     }
                 }
@@ -54,23 +54,23 @@ struct GameGraphicsTab: View {
     private var overridesTable: some View {
         VStack(spacing: 0) {
             HStack(spacing: 0) {
-                RetroColumnHeader(title: "Program")
-                RetroColumnHeader(title: "Graphics").frame(width: 200)
-                RetroColumnHeader(title: "").frame(width: 80)
+                GlassColumnHeader(title: "Program")
+                GlassColumnHeader(title: "Graphics").frame(width: 200)
+                GlassColumnHeader(title: "").frame(width: 80)
             }
             ForEach(programs, id: \.self) { program in
                 HStack(spacing: 0) {
-                    Text(program).font(Retro.mono).padding(.horizontal, 6).frame(
+                    Text(program).font(Glass.mono).padding(.horizontal, 6).frame(
                         maxWidth: .infinity, alignment: .leading)
                     Text((entry.programBackends?[program] ?? entry.effectiveGraphicsBackend).displayName)
                         .padding(.horizontal, 6).frame(width: 200, alignment: .leading)
-                    Button("Remove") { save(removing: program) }.buttonStyle(RetroButtonStyle(height: 20))
+                    Button("Remove") { save(removing: program) }.buttonStyle(GlassButtonStyle(height: 20))
                         .padding(.horizontal, 4).frame(width: 80, alignment: .leading)
                 }
                 .frame(height: 28)
             }
             if programs.isEmpty {
-                Text("Every program uses the default.").foregroundStyle(Retro.muted).padding(.horizontal, 6)
+                Text("Every program uses the default.").foregroundStyle(Glass.muted).padding(.horizontal, 6)
                     .padding(.vertical, 8).frame(maxWidth: .infinity, alignment: .leading)
             }
         }
@@ -80,13 +80,13 @@ struct GameGraphicsTab: View {
     private var addRow: some View {
         HStack(spacing: 6) {
             TextField("Program", text: $newProgram, prompt: Text("Program name, for example launcher.exe"))
-                .retroField(monospaced: true)
-            RetroPicker(
+                .glassField(monospaced: true)
+            GlassPicker(
                 title: "Graphics for this program", selection: $newBackend,
                 options: choices.map { .init(value: $0, label: $0.displayName) }
             )
             .frame(width: 200)
-            Button("Add") { save(adding: typedProgram) }.buttonStyle(RetroButtonStyle(height: 22))
+            Button("Add") { save(adding: typedProgram) }.buttonStyle(GlassButtonStyle(height: 22))
                 .disabled(typedProgram.isEmpty)
         }
     }

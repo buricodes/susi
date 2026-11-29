@@ -15,24 +15,24 @@ struct GameWindowsTab: View {
     var body: some View {
         let isBusy = model.activity(of: entry.id).isActive
         HStack(alignment: .top, spacing: 12) {
-            RetroGroup(title: "Windows components") {
+            GlassGroup(title: "Windows components") {
                 VStack(alignment: .leading, spacing: 6) {
                     ForEach(WindowsComponentID.allCases, id: \.self) { component in
-                        RetroCheckbox(isOn: binding(for: component)) { Text(component.displayName) }
+                        GlassCheckbox(isOn: binding(for: component)) { Text(component.displayName) }
                     }
                 }
                 .disabled(isBusy)
-                RetroHint(text: Self.componentsNote)
+                GlassHint(text: Self.componentsNote)
             }
-            RetroGroup(title: "Windows environment") {
+            GlassGroup(title: "Windows environment") {
                 backupList(isBusy: isBusy)
                 HStack(spacing: 6) {
                     Button("Back Up Now") { Task { await model.backUp(entry.id) } }
                     Button("Repair…") { navigator.dialog = .repair(entry.id) }
                 }
-                .buttonStyle(.retro)
+                .buttonStyle(.glass)
                 .disabled(isBusy)
-                RetroHint(text: "A backup keeps the game’s Windows settings, not its files or saves.")
+                GlassHint(text: "A backup keeps the game’s Windows settings, not its files or saves.")
             }
         }
         .task(id: model.activity(of: entry.id)) { backups = await model.backups(of: entry.id) }
@@ -40,7 +40,7 @@ struct GameWindowsTab: View {
 
     private func backupList(isBusy: Bool) -> some View {
         VStack(spacing: 0) {
-            RetroColumnHeader(title: "Backups")
+            GlassColumnHeader(title: "Backups")
             ForEach(backups) { backup in
                 HStack {
                     Text(backup.createdAt.formatted(date: .abbreviated, time: .shortened)).monospacedDigit()
@@ -52,7 +52,7 @@ struct GameWindowsTab: View {
                             }
                         }
                     }
-                    .buttonStyle(RetroButtonStyle(height: 20))
+                    .buttonStyle(GlassButtonStyle(height: 20))
                     .disabled(isBusy)
                 }
                 .padding(.leading, 6)
@@ -60,7 +60,7 @@ struct GameWindowsTab: View {
                 .frame(height: 28)
             }
             if backups.isEmpty {
-                Text("No backups yet.").foregroundStyle(Retro.muted).padding(.horizontal, 6).padding(.vertical, 8)
+                Text("No backups yet.").foregroundStyle(Glass.muted).padding(.horizontal, 6).padding(.vertical, 8)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
         }

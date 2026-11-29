@@ -8,28 +8,17 @@ public struct RootView: View {
     public init() {}
 
     public var body: some View {
-        VStack(spacing: 0) {
-            RetroTitleBar(title: windowTitle)
-            RetroMenuBar().zIndex(1)
-            LibraryToolbar()
-            HStack(alignment: .top, spacing: 8) {
-                SidebarView().frame(width: 200)
-                page.frame(maxWidth: .infinity, maxHeight: .infinity)
-            }
-            .padding(8)
-            RetroStatusBar()
+        HStack(spacing: 0) {
+            SidebarView().frame(width: 264).padding(10)
+            page.frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .padding(3)
-        .bevelled(.raised)
-        .overlay { menuLayer }
         .overlay { DialogHost() }
-        .coordinateSpace(.named(RetroMenuBar.coordinateSpace))
-        .font(Retro.body)
-        .foregroundStyle(Retro.ink)
-        .tint(Retro.teal)
+        .font(Glass.body)
+        .foregroundStyle(Glass.ink)
+        .tint(Glass.accent)
         .environment(navigator)
-        .environment(\.colorScheme, .light)
-        .background(Retro.desk)
+        .environment(\.colorScheme, .dark)
+        .background(Wallpaper())
         .ignoresSafeArea()
         .task { await model.load() }
     }
@@ -41,10 +30,6 @@ public struct RootView: View {
         return model.entries.first { $0.id == game }
     }
 
-    private var windowTitle: String {
-        openEntry?.displayName ?? navigator.section.title
-    }
-
     @ViewBuilder
     private var page: some View {
         switch navigator.section {
@@ -54,21 +39,22 @@ public struct RootView: View {
             } else {
                 LibraryPage()
             }
-        case .runtimes: RuntimesPage()
-        case .diagnostics: DiagnosticsPage()
-        case .preferences: PreferencesPage()
+        case .runtimes: SectionPage(title: navigator.section.title) { RuntimesPage() }
+        case .diagnostics: SectionPage(title: navigator.section.title) { DiagnosticsPage() }
+        case .preferences: SectionPage(title: navigator.section.title) { PreferencesPage() }
         }
     }
+}
 
-    @ViewBuilder
-    private var menuLayer: some View {
-        if let menu = navigator.openMenu {
-            let frame = navigator.menuFrames[menu] ?? .zero
-            ZStack(alignment: .topLeading) {
-                Color.clear.contentShape(Rectangle()).onTapGesture { navigator.openMenu = nil }
-                RetroMenuDropdown(items: MenuContents(model: model, navigator: navigator).items(for: menu))
-                    .offset(x: frame.minX, y: frame.maxY)
-            }
+private struct SectionPage<Content: View>: View {
+    let title: String
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 20) {
+            Text(title).font(Glass.heading(26)).frame(height: 44)
+            content.frame(maxHeight: .infinity, alignment: .top)
         }
+        .padding(EdgeInsets(top: 22, leading: 14, bottom: 24, trailing: 30))
     }
 }

@@ -4,22 +4,34 @@ import SwiftUI
 struct LibraryPage: View {
     @Environment(AppModel.self) private var model
     @Environment(Navigator.self) private var navigator
+    @State private var picked: GameID?
 
     var body: some View {
         let shown = navigator.query.apply(to: model.entries) { model.activity(of: $0).kind }
-        RetroPanel(title: "Games", accessory: Text("\(shown.count) OF \(model.entries.count)").monospacedDigit()) {
-            Group {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 26) {
+                LibraryHeader()
                 if let message = message(showing: shown) {
-                    message.frame(maxWidth: .infinity, maxHeight: .infinity)
-                } else if navigator.layout == .icons {
-                    ScrollView { LibraryGrid(entries: shown) }
+                    message
                 } else {
-                    LibraryList(entries: shown)
+                    if !navigator.query.isNarrowed, let featured {
+                        LibraryHero(entry: featured, recent: recent, picked: $picked)
+                    }
+                    YourGamesSection(entries: shown)
                 }
             }
-            .well()
-            .padding(6)
+            .padding(EdgeInsets(top: 22, leading: 14, bottom: 30, trailing: 30))
         }
+        .scrollIndicators(.hidden)
+    }
+
+    private var recent: [LibraryEntry] {
+        LibraryHighlights.recent(model.entries) { model.activity(of: $0).kind }
+    }
+
+    private var featured: LibraryEntry? {
+        model.entries.first { $0.id == picked }
+            ?? LibraryHighlights.featured(model.entries) { model.activity(of: $0).kind }
     }
 
     private func message(showing shown: [LibraryEntry]) -> LibraryMessage? {
@@ -32,8 +44,7 @@ struct LibraryPage: View {
         }
         if model.entries.isEmpty {
             return LibraryMessage(
-                title: "Games", text: "No games yet. Add a Windows game you already have installed.",
-                action: "Add Game…"
+                title: "No games yet", text: "Add a Windows game you already have installed.", action: "Add Game…"
             ) { navigator.dialog = .addGame }
         }
         guard shown.isEmpty else {
@@ -48,6 +59,44 @@ struct LibraryPage: View {
     }
 }
 
+private struct LibraryHeader: View {
+    @Environment(AppModel.self) private var model
+    @Environment(Navigator.self) private var navigator
+
+    var body: some View {
+        @Bindable var navigator = navigator
+        HStack(spacing: 12) {
+            Text("Library").font(Glass.heading(26))
+            Spacer()
+            HStack(spacing: 10) {
+                GlassIconView(.search)
+                TextField("Search games", text: $navigator.query.text).textFieldStyle(.plain)
+                    .accessibilityLabel("Search games by name")
+            }
+            .padding(.horizontal, 16)
+            .frame(width: 280, height: 40)
+            .background(Glass.panel, in: Capsule())
+            .overlay { Capsule().strokeBorder(Glass.rule) }
+            if model.hasSteam {
+                Button {
+                    Task { await model.findSteamGames() }
+                } label: {
+                    Label("Find Steam Games", systemImage: "arrow.triangle.2.circlepath")
+                }
+                .buttonStyle(GlassButtonStyle(height: 40))
+            }
+            Button {
+                navigator.dialog = .addGame
+            } label: {
+                Label("Add Game", systemImage: "plus")
+            }
+            .buttonStyle(GlassButtonStyle(isPrimary: true, height: 40))
+            .keyboardShortcut("n")
+        }
+        .frame(height: 44)
+    }
+}
+
 struct LibraryMessage: View {
     let title: String
     let text: String
@@ -56,142 +105,91 @@ struct LibraryMessage: View {
     let perform: () -> Void
 
     var body: some View {
-        VStack(spacing: 0) {
-            Text(title).font(Retro.bold).foregroundStyle(.white).padding(.horizontal, 6)
-                .frame(maxWidth: .infinity, minHeight: 20, alignment: .leading).background(Retro.titleBlue)
-            HStack(alignment: .top, spacing: 12) {
-                PixelIconView(.information)
-                Text(text).fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 0)
+        HStack(spacing: 24) {
+            GlassIconView(.information)
+                .frame(width: 64, height: 64)
+                .background(Glass.raised, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            VStack(alignment: .leading, spacing: 6) {
+                Text(title).font(Glass.heading(20))
+                Text(text).foregroundStyle(Glass.muted).fixedSize(horizontal: false, vertical: true)
             }
-            .padding(EdgeInsets(top: 16, leading: 12, bottom: 12, trailing: 12))
-            HStack {
-                Spacer()
-                Button(action, action: perform).buttonStyle(RetroButtonStyle(isPrimary: isPrimary)).frame(minWidth: 76)
-            }
-            .padding([.horizontal, .bottom], 12)
+            Spacer(minLength: 0)
+            Button(action, action: perform).buttonStyle(GlassButtonStyle(isPrimary: isPrimary, height: 40))
         }
-        .padding(3)
-        .frame(width: 380)
-        .bevelled(.raised)
+        .padding(28)
+        .glassSurface(cornerRadius: 24)
     }
 }
 
-private struct LibraryGrid: View {
+private struct YourGamesSection: View {
     @Environment(AppModel.self) private var model
     @Environment(Navigator.self) private var navigator
     let entries: [LibraryEntry]
 
     var body: some View {
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: 112), spacing: 12)], spacing: 16) {
-            ForEach(entries) { entry in
+        VStack(alignment: .leading, spacing: 16) {
+            HStack(spacing: 14) {
+                (Text("Your games ") + Text("(\(model.entries.count))").foregroundStyle(Glass.muted))
+                    .font(Glass.heading(22))
+                filterPills
+                Text("Showing \(entries.count) of \(model.entries.count) games").font(.system(size: 13))
+                    .foregroundStyle(Glass.muted)
+                Spacer()
+                sortButton
+                GlassIconButton(icon: .grid, help: "Icons", isSelected: navigator.layout == .icons) {
+                    navigator.layout = .icons
+                }
+                GlassIconButton(icon: .list, help: "Details", isSelected: navigator.layout == .list) {
+                    navigator.layout = .list
+                }
+            }
+            if navigator.layout == .icons {
+                LibraryGrid(entries: entries)
+            } else {
+                LibraryList(entries: entries)
+            }
+        }
+    }
+
+    private var filterPills: some View {
+        HStack(spacing: 4) {
+            ForEach(LibraryQuery.Filter.allCases, id: \.self) { filter in
+                let isOn = navigator.query.filter == filter
                 Button {
-                    navigator.open(entry.id)
+                    navigator.query.filter = filter
                 } label: {
-                    cell(entry)
+                    HStack(spacing: 6) {
+                        Text(filter.title)
+                        Text("\(count(filter))").fontWeight(.medium).opacity(0.7)
+                    }
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(isOn ? Glass.primaryText : Glass.ink)
+                    .padding(.horizontal, 14)
+                    .frame(height: 32)
+                    .background(isOn ? Glass.primaryFill : .clear, in: Capsule())
+                    .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
+                .accessibilityAddTraits(isOn ? .isSelected : [])
             }
         }
-        .padding(12)
+        .padding(4)
+        .background(Glass.panel, in: Capsule())
+        .overlay { Capsule().strokeBorder(Glass.rule) }
     }
 
-    private func cell(_ entry: LibraryEntry) -> some View {
-        let activity = model.activity(of: entry.id)
-        return VStack(spacing: 6) {
-            CoverArt(entry: entry)
-                .aspectRatio(2 / 3, contentMode: .fit)
-                .bevel(.thin)
-                .overlay(alignment: .topTrailing) {
-                    if LibraryQuery.isSteam(entry) {
-                        Text("STEAM").font(.system(size: 9, weight: .bold)).tracking(0.4).foregroundStyle(
-                            Retro.headerText
-                        )
-                        .padding(.horizontal, 4).frame(height: 14).background(Retro.ink).padding(4)
-                    }
-                }
-                .padding(3)
-                .bevelled(.raised)
-            Text(entry.displayName).lineLimit(1).truncationMode(.tail)
-            HStack(spacing: 4) {
-                StatusDot(kind: activity.kind)
-                Text(activity.title).lineLimit(1)
-            }
-            .font(Retro.small)
-            .foregroundStyle(Retro.muted)
-            .padding(.top, -4)
-        }
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .combine)
-    }
-}
-
-private struct LibraryList: View {
-    @Environment(AppModel.self) private var model
-    @Environment(Navigator.self) private var navigator
-    let entries: [LibraryEntry]
-
-    var body: some View {
-        ScrollView {
-            LazyVStack(spacing: 0, pinnedViews: .sectionHeaders) {
-                Section {
-                    ForEach(Array(entries.enumerated()), id: \.element.id) { index, entry in
-                        Button {
-                            navigator.open(entry.id)
-                        } label: {
-                            row(entry)
-                        }
-                        .buttonStyle(.plain)
-                        .background(index.isMultiple(of: 2) ? .clear : Retro.stripe)
-                    }
-                } header: {
-                    columns(
-                        sortHeader("Name", sort: .name), sortHeader("Status", sort: .status),
-                        RetroColumnHeader(title: "Store"),
-                        RetroColumnHeader(title: "Graphics"), RetroColumnHeader(title: "Wine"), padding: 0)
-                }
-            }
-        }
-    }
-
-    private func row(_ entry: LibraryEntry) -> some View {
-        let activity = model.activity(of: entry.id)
-        return columns(
-            HStack(spacing: 6) {
-                CoverArt(entry: entry, showsName: false).frame(width: 14, height: 20).bevel(.thin)
-                Text(entry.displayName).lineLimit(1)
-            },
-            HStack(spacing: 5) {
-                StatusDot(kind: activity.kind)
-                Text(activity.title).lineLimit(1)
-            },
-            Text(LibraryQuery.isSteam(entry) ? "Steam" : "Other"),
-            Text(model.graphicsName(for: entry)).lineLimit(1),
-            Text(model.runtimeName(for: entry)).lineLimit(1)
-        )
-        .frame(height: 26)
-        .contentShape(Rectangle())
-    }
-
-    private func sortHeader(_ title: String, sort: LibraryQuery.Sort) -> some View {
-        Button {
-            navigator.query.sort = sort
+    private var sortButton: some View {
+        let byStatus = navigator.query.sort == .status
+        return Button {
+            navigator.query.sort = byStatus ? .name : .status
         } label: {
-            RetroColumnHeader(title: navigator.query.sort == sort ? "\(title) ▾" : title)
+            Label(byStatus ? "Problems first" : "By name", systemImage: "arrow.up.arrow.down")
         }
-        .buttonStyle(.plain)
+        .buttonStyle(GlassButtonStyle(height: 34))
+        .font(.system(size: 13))
     }
 
-    private func columns(
-        _ name: some View, _ status: some View, _ store: some View, _ graphics: some View, _ wine: some View,
-        padding: CGFloat = 6
-    ) -> some View {
-        HStack(spacing: 0) {
-            name.padding(.horizontal, padding).frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
-            status.padding(.horizontal, padding).frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
-            store.padding(.horizontal, padding).frame(width: 80, alignment: .leading)
-            graphics.padding(.horizontal, padding).frame(width: 160, alignment: .leading)
-            wine.padding(.horizontal, padding).frame(width: 150, alignment: .leading)
-        }
+    private func count(_ filter: LibraryQuery.Filter) -> Int {
+        model.entries.filter { LibraryQuery.matches(filter, $0, kind: model.activity(of: $0.id).kind) }.count
     }
 }

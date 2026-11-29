@@ -30,11 +30,11 @@ struct AddGameDialog: View {
     @State private var switchedToInstalled = false
 
     var body: some View {
-        RetroDialog(
+        GlassDialog(
             title: "Add Game", width: 520,
             buttons: [
-                RetroDialogButton(label: "Cancel") { navigator.dialog = nil },
-                RetroDialogButton(
+                GlassDialogButton(label: "Cancel") { navigator.dialog = nil },
+                GlassDialogButton(
                     label: source == .installed ? "Add" : "Install", isPrimary: true, isEnabled: canSubmit
                 ) {
                     submit()
@@ -43,10 +43,10 @@ struct AddGameDialog: View {
             isClosable: true
         ) {
             VStack(alignment: .leading, spacing: 12) {
-                RetroGroup(title: "Kind") {
+                GlassGroup(title: "Kind") {
                     HStack(spacing: 24) {
                         ForEach(Source.allCases, id: \.self) { kind in
-                            RetroChoice(label: kind.title, isSelected: source == kind) { pick(kind) }
+                            GlassChoice(label: kind.title, isSelected: source == kind) { pick(kind) }
                         }
                     }
                 }
@@ -54,22 +54,22 @@ struct AddGameDialog: View {
                     GridRow {
                         Text(source == .installed ? "Windows program" : "Installer").frame(
                             width: 110, alignment: .leading)
-                        Text(program?.path ?? "No file chosen").font(Retro.mono).lineLimit(1).truncationMode(.head)
-                            .foregroundStyle(program == nil ? Retro.disabled : Retro.ink)
+                        Text(program?.path ?? "No file chosen").font(Glass.mono).lineLimit(1).truncationMode(.head)
+                            .foregroundStyle(program == nil ? Glass.faint : Glass.ink)
                             .padding(.horizontal, 6).frame(maxWidth: .infinity, minHeight: 22, alignment: .leading)
-                            .bevelled(.sunken, fill: Retro.field)
-                        Button("Choose…") { isChoosingFile = true }.buttonStyle(RetroButtonStyle(height: 22))
+                            .glassInset(fill: Glass.field)
+                        Button("Choose…") { isChoosingFile = true }.buttonStyle(GlassButtonStyle(height: 22))
                     }
                     GridRow {
                         Text("Name")
-                        TextField("Name", text: $name, prompt: Text("Game name")).retroField().gridCellColumns(2)
+                        TextField("Name", text: $name, prompt: Text("Game name")).glassField().gridCellColumns(2)
                     }
                 }
                 if switchedToInstalled, source == .installed {
-                    RetroNotice(tone: .note) { Text(Self.installedGameNote) }
+                    GlassNotice(tone: .note) { Text(Self.installedGameNote) }
                 }
                 if programInfo?.architecture == .x86 {
-                    RetroNotice(tone: .warning) { Text(Self.thirtyTwoBitWarning) }
+                    GlassNotice(tone: .warning) { Text(Self.thirtyTwoBitWarning) }
                 }
             }
             .padding(12)

@@ -10,24 +10,24 @@ struct WelcomeDialog: View {
     @State private var isChoosingToolkit = false
 
     var body: some View {
-        RetroDialog(
+        GlassDialog(
             title: "Welcome to Susi", width: 620,
             buttons: model.needsRuntime
-                ? [RetroDialogButton(label: "Later") { model.finishWelcome() }]
-                : [RetroDialogButton(label: "Start Playing", isPrimary: true) { model.finishWelcome() }],
+                ? [GlassDialogButton(label: "Later") { model.finishWelcome() }]
+                : [GlassDialogButton(label: "Start Playing", isPrimary: true) { model.finishWelcome() }],
             isClosable: true
         ) {
             HStack(alignment: .top, spacing: 0) {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("Susi").font(Retro.heading(28))
-                    Text("Windows games on this Mac, with Wine.").font(Retro.small).opacity(0.85)
+                    Text("Susi").font(Glass.heading(28))
+                    Text("Windows games on this Mac, with Wine.").font(Glass.small).opacity(0.85)
                     Spacer()
                 }
-                .foregroundStyle(Retro.headerText)
+                .foregroundStyle(Glass.ink)
                 .padding(EdgeInsets(top: 16, leading: 12, bottom: 16, trailing: 12))
                 .frame(width: 150)
                 .frame(maxHeight: .infinity)
-                .background(Retro.headerTeal)
+                .background(Glass.rule)
                 VStack(alignment: .leading, spacing: 12) {
                     Text(Self.introduction).fixedSize(horizontal: false, vertical: true)
                     wineStep
@@ -71,7 +71,7 @@ struct WelcomeDialog: View {
                 action: model.hasD3DMetal || model.isImportingD3DMetal ? nil : "Import…"
             ) { isChoosingToolkit = true }
             if !model.hasD3DMetal, let page = PreferencesPage.toolkitPage {
-                Link("Apple’s Game Porting Toolkit download page", destination: page).foregroundStyle(Retro.teal)
+                Link("Apple’s Game Porting Toolkit download page", destination: page).foregroundStyle(Glass.accent)
                     .padding(.leading, 36)
             }
         }
@@ -88,13 +88,13 @@ struct WelcomeDialog: View {
     private func step(
         _ title: String, isDone: Bool, text: String, action: String?, perform: @escaping () -> Void
     ) -> some View {
-        RetroGroup(title: title) {
+        GlassGroup(title: title) {
             HStack(spacing: 8) {
-                PixelIconView(isDone ? .done : .pending)
+                GlassIconView(isDone ? .done : .pending)
                 Text(text).fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
                 if let action {
-                    Button(action, action: perform).buttonStyle(RetroButtonStyle(height: 22))
+                    Button(action, action: perform).buttonStyle(GlassButtonStyle(height: 22))
                 }
             }
         }

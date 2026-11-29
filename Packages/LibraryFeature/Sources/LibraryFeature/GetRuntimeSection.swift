@@ -13,14 +13,14 @@ struct OfferedRuntimes: View {
         VStack(alignment: .leading, spacing: 0) {
             VStack(spacing: 0) {
                 HStack(spacing: 0) {
-                    RetroColumnHeader(title: "Runtime")
-                    RetroColumnHeader(title: "Wine version").frame(width: 110)
-                    RetroColumnHeader(title: "Download").frame(width: 100)
-                    RetroColumnHeader(title: "").frame(width: 240)
+                    GlassColumnHeader(title: "Runtime")
+                    GlassColumnHeader(title: "Wine version").frame(width: 110)
+                    GlassColumnHeader(title: "Download").frame(width: 100)
+                    GlassColumnHeader(title: "").frame(width: 240)
                 }
                 ForEach(model.runtimeReleases) { row(for: $0) }
                 if model.runtimeReleases.isEmpty {
-                    Text("No runtime downloads are listed in this build of Susi.").foregroundStyle(Retro.muted)
+                    Text("No runtime downloads are listed in this build of Susi.").foregroundStyle(Glass.muted)
                         .padding(.horizontal, 6).padding(.vertical, 8).frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
@@ -28,11 +28,11 @@ struct OfferedRuntimes: View {
             .well()
             .padding(6)
             if case .failed(let message) = model.runtimeInstall?.stage {
-                RetroNotice(tone: .error) { Text(message) }.padding([.horizontal, .bottom], 6)
+                GlassNotice(tone: .error) { Text(message) }.padding([.horizontal, .bottom], 6)
             }
             HStack(spacing: 6) {
-                PixelIconView(.lock)
-                Text(Self.explanation).foregroundStyle(Retro.muted)
+                GlassIconView(.lock)
+                Text(Self.explanation).foregroundStyle(Glass.muted)
             }
             .padding([.horizontal, .bottom], 8)
         }
@@ -40,7 +40,7 @@ struct OfferedRuntimes: View {
 
     private func row(for release: RuntimeRelease) -> some View {
         HStack(spacing: 0) {
-            Text(release.name).font(Retro.bold).padding(.horizontal, 6).frame(maxWidth: .infinity, alignment: .leading)
+            Text(release.name).font(Glass.bold).padding(.horizontal, 6).frame(maxWidth: .infinity, alignment: .leading)
             Text(release.wineVersion).padding(.horizontal, 6).frame(width: 110, alignment: .leading)
             Text(release.bytes.formatted(.byteCount(style: .file))).padding(.horizontal, 6).frame(
                 width: 100, alignment: .leading)
@@ -53,13 +53,13 @@ struct OfferedRuntimes: View {
     private func action(for release: RuntimeRelease) -> some View {
         if model.isInstalled(release) {
             HStack(spacing: 6) {
-                PixelIconView(PixelIcon.done.sized(12))
+                GlassIconView(GlassIcon.done.sized(12))
                 Text("Installed")
             }
         } else if let progress = model.runtimeInstall, progress.release == release, model.isInstallingRuntime {
             VStack(alignment: .leading, spacing: 2) {
-                Text(progress.stage == .downloading ? "Downloading…" : "Checking and installing…").font(Retro.small)
-                StripedProgress(height: 12)
+                Text(progress.stage == .downloading ? "Downloading…" : "Checking and installing…").font(Glass.small)
+                StripedProgress()
             }
         } else {
             HStack(spacing: 6) {
@@ -68,7 +68,7 @@ struct OfferedRuntimes: View {
                 }
                 Button("Install from File…") { chooseFile(for: release) }
             }
-            .buttonStyle(RetroButtonStyle(height: 22))
+            .buttonStyle(GlassButtonStyle(height: 22))
             .disabled(model.isInstallingRuntime)
         }
     }
