@@ -21,6 +21,8 @@ enum HeroSlide: Equatable, Identifiable {
 
 struct LibraryHero: View {
     static let interval = Duration.seconds(7)
+    static let searchNotch = CGSize(width: 318, height: 58)
+    static let cornerRadius: CGFloat = 26
 
     let slides: [HeroSlide]
     @State private var index = 0
@@ -41,16 +43,25 @@ struct LibraryHero: View {
                 pager.padding(24)
             }
         }
-        .frame(height: 380)
-        .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
-        .overlay { RoundedRectangle(cornerRadius: 26, style: .continuous).strokeBorder(Glass.rule) }
+        .frame(height: 400)
+        .clipShape(shape)
+        .overlay { shape.stroke(Glass.rule, lineWidth: 1) }
         .shadow(color: .black.opacity(0.45), radius: 30, y: 16)
+        .overlay(alignment: .topTrailing) {
+            SearchField().frame(width: Self.searchNotch.width - 14, height: Self.searchNotch.height - 14)
+        }
         .onHover { isHovered = $0 }
         .task(id: isHovered) {
             while !isHovered, slides.count > 1, (try? await Task.sleep(for: Self.interval)) != nil {
                 step(1)
             }
         }
+    }
+
+    private var shape: NotchedRectangle {
+        NotchedRectangle(
+            corner: .topTrailing, notch: Self.searchNotch, cornerRadius: Self.cornerRadius, innerRadius: 24,
+            outerRadius: 18)
     }
 
     private var pager: some View {

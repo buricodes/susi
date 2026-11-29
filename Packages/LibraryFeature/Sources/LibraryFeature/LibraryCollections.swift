@@ -7,7 +7,7 @@ struct LibraryGrid: View {
     let items: [LibraryItem]
 
     var body: some View {
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 18)], spacing: 18) {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 200), spacing: 20)], spacing: 18) {
             ForEach(items) { item in
                 switch item {
                 case .game(let entry): GameCard(entry: entry)
@@ -70,6 +70,7 @@ private struct GameCard: View {
             }
             .font(.system(size: 11.5, weight: .medium))
             .foregroundStyle(Glass.colour(of: activity.kind))
+            SteamFacts(appID: entry.steamAppID)
         }
         .padding(.trailing, 46)
         .frame(maxWidth: .infinity, alignment: .leading)

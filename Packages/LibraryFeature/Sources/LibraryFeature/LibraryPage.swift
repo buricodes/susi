@@ -12,13 +12,14 @@ struct LibraryPage: View {
         let shown = navigator.query.apply(to: items) { model.activity(of: $0).kind }
         ScrollView {
             VStack(alignment: .leading, spacing: 26) {
-                LibraryHeader(title: "Library") { EmptyView() }
-                if let message = message(showing: shown, of: items) {
+                if heroSlides.isEmpty {
+                    LibraryHeader(title: "Library") { EmptyView() }
+                } else {
+                    LibraryHero(slides: heroSlides)
+                }
+                if let message = message(for: items) {
                     message
                 } else {
-                    if !navigator.query.isNarrowed, !heroSlides.isEmpty {
-                        LibraryHero(slides: heroSlides)
-                    }
                     YourGamesSection(items: items, shown: shown)
                 }
                 let morePopular = Array(popular.dropFirst(HeroSlide.popularLimit))
@@ -49,7 +50,7 @@ struct LibraryPage: View {
             popular: model.settings.hidesPopularGames ? [] : popular)
     }
 
-    private func message(showing shown: [LibraryItem], of items: [LibraryItem]) -> LibraryMessage? {
+    private func message(for items: [LibraryItem]) -> LibraryMessage? {
         if model.needsRuntime {
             return LibraryMessage(
                 title: "Wine needed", text: "Susi needs a Wine runtime to run games.", action: "Get Wine"
@@ -64,15 +65,7 @@ struct LibraryPage: View {
                 action: model.hasSteam ? "Set Up Epic Games" : "Set Up Steam"
             ) { navigator.dialog = .setUp(model.hasSteam ? .epic : .steam) }
         }
-        guard shown.isEmpty else {
-            return nil
-        }
-        let text = navigator.query.text.trimmingCharacters(in: .whitespacesAndNewlines)
-        return LibraryMessage(
-            title: "No matches",
-            text: text.isEmpty ? "No games match this filter." : "No games match “\(text)” with this filter.",
-            action: "Clear Filters", isPrimary: false
-        ) { navigator.query = LibraryQuery(sort: navigator.query.sort) }
+        return nil
     }
 }
 
@@ -82,22 +75,31 @@ struct LibraryHeader<Accessory: View>: View {
     @ViewBuilder let accessory: Accessory
 
     var body: some View {
-        @Bindable var navigator = navigator
         HStack(spacing: 12) {
             Text(title).font(Glass.heading(26))
             Spacer()
-            HStack(spacing: 10) {
-                GlassIconView(.search)
-                TextField("Search games", text: $navigator.query.text).textFieldStyle(.plain)
-                    .accessibilityLabel("Search games by name")
-            }
-            .padding(.horizontal, 16)
-            .frame(width: 280, height: 40)
-            .background(Glass.panel, in: Capsule())
-            .overlay { Capsule().strokeBorder(Glass.rule) }
+            SearchField().frame(width: 280)
             accessory
         }
         .frame(height: 44)
+    }
+}
+
+struct SearchField: View {
+    @Environment(Navigator.self) private var navigator
+
+    var body: some View {
+        @Bindable var navigator = navigator
+        HStack(spacing: 10) {
+            GlassIconView(.search)
+            TextField("Search games", text: $navigator.query.text).textFieldStyle(.plain)
+                .accessibilityLabel("Search games by name")
+        }
+        .padding(.horizontal, 16)
+        .frame(height: 40)
+        .background(Glass.panel, in: Capsule())
+        .background(.ultraThinMaterial, in: Capsule())
+        .overlay { Capsule().strokeBorder(Glass.rule) }
     }
 }
 
@@ -126,20 +128,23 @@ struct LibraryMessage: View {
 }
 
 private struct YourGamesSection: View {
+    static let pageSize = 24
+
     @Environment(AppModel.self) private var model
     @Environment(Navigator.self) private var navigator
+    @State private var limit = Self.pageSize
     let items: [LibraryItem]
     let shown: [LibraryItem]
 
     var body: some View {
+        let visible = Array(shown.prefix(limit))
         VStack(alignment: .leading, spacing: 16) {
             HStack(spacing: 14) {
                 (Text("Your games ") + Text("(\(items.count))").foregroundStyle(Glass.muted))
                     .font(Glass.heading(22))
                 filterPills
-                Text("Showing \(shown.count) of \(items.count) games").font(.system(size: 13))
-                    .foregroundStyle(Glass.muted)
                 Spacer()
+                SearchField().frame(width: 240)
                 sortButton
                 GlassIconButton(icon: .grid, help: "Icons", isSelected: navigator.layout == .icons) {
                     navigator.layout = .icons
@@ -148,12 +153,37 @@ private struct YourGamesSection: View {
                     navigator.layout = .list
                 }
             }
-            if navigator.layout == .icons {
-                LibraryGrid(items: shown)
+            if shown.isEmpty {
+                noMatches
+            } else if navigator.layout == .icons {
+                LibraryGrid(items: visible)
             } else {
-                LibraryList(items: shown)
+                LibraryList(items: visible)
+            }
+            if shown.count > visible.count {
+                HStack(spacing: 12) {
+                    Spacer()
+                    Text("Showing \(visible.count) of \(shown.count)").font(.system(size: 13))
+                        .foregroundStyle(Glass.muted)
+                    Button("Load \(min(Self.pageSize, shown.count - visible.count)) More") {
+                        limit += Self.pageSize
+                    }
+                    .buttonStyle(GlassButtonStyle(height: 38))
+                    Spacer()
+                }
+                .padding(.top, 6)
             }
         }
+        .onChange(of: navigator.query) { limit = Self.pageSize }
+    }
+
+    private var noMatches: some View {
+        let text = navigator.query.text.trimmingCharacters(in: .whitespacesAndNewlines)
+        return LibraryMessage(
+            title: "No matches",
+            text: text.isEmpty ? "No games match this filter." : "No games match “\(text)” with this filter.",
+            action: "Clear Filters", isPrimary: false
+        ) { navigator.query = LibraryQuery(sort: navigator.query.sort) }
     }
 
     private var filterPills: some View {

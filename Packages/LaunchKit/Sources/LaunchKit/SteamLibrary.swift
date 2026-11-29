@@ -19,12 +19,14 @@ public struct SteamGame: Sendable, Equatable {
 public struct OwnedSteamGame: Sendable, Equatable, Identifiable {
     public let appID: Int
     public let name: String
+    public var facts: SteamStoreFacts
 
     public var id: Int { appID }
 
-    public init(appID: Int, name: String) {
+    public init(appID: Int, name: String, facts: SteamStoreFacts = SteamStoreFacts()) {
         self.appID = appID
         self.name = name
+        self.facts = facts
     }
 }
 
@@ -53,7 +55,7 @@ public enum SteamLibrary {
             else {
                 return nil
             }
-            return OwnedSteamGame(appID: appID, name: name)
+            return OwnedSteamGame(appID: appID, name: name, facts: app.facts)
         }
         .sorted { ($0.name.localizedLowercase, $0.appID) < ($1.name.localizedLowercase, $1.appID) }
     }

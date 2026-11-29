@@ -3,12 +3,13 @@ import CoreModels
 import SwiftUI
 
 struct SidebarView: View {
+    static let windowButtonsNotch = CGSize(width: 84, height: 40)
+
     @Environment(AppModel.self) private var model
     @Environment(Navigator.self) private var navigator
 
     var body: some View {
         VStack(alignment: .leading, spacing: 22) {
-            Color.clear.frame(height: 18).contentShape(Rectangle()).gesture(WindowDragGesture())
             header
             VStack(spacing: 2) {
                 row(.library, icon: .library, count: gameCount)
@@ -27,20 +28,24 @@ struct SidebarView: View {
             Spacer(minLength: 0)
             summary
         }
-        .padding(EdgeInsets(top: 4, leading: 12, bottom: 12, trailing: 12))
+        .padding(EdgeInsets(top: 0, leading: 12, bottom: 12, trailing: 12))
         .frame(maxHeight: .infinity, alignment: .top)
-        .glassSurface()
+        .glassSurface(in: NotchedRectangle(notch: Self.windowButtonsNotch))
     }
 
     private var header: some View {
-        HStack(spacing: 10) {
-            Image(nsImage: NSApplication.shared.applicationIconImage).resizable().frame(width: 40, height: 40)
-            VStack(alignment: .leading, spacing: 1) {
-                Text("Susi").font(Glass.heading(20))
-                Text("Windows games on your Mac").font(.system(size: 11)).foregroundStyle(Glass.muted)
+        HStack(spacing: 8) {
+            Image(nsImage: NSApplication.shared.applicationIconImage).resizable().frame(width: 26, height: 26)
+            VStack(alignment: .leading, spacing: 0) {
+                Text("Susi").font(Glass.heading(15))
+                Text("Windows games on your Mac").font(.system(size: 9.5)).foregroundStyle(Glass.muted).lineLimit(1)
             }
+            Spacer(minLength: 0)
         }
-        .padding(.horizontal, 6)
+        .padding(.leading, Self.windowButtonsNotch.width - 4)
+        .frame(height: Self.windowButtonsNotch.height + 6)
+        .contentShape(Rectangle())
+        .gesture(WindowDragGesture())
     }
 
     private var gameCount: Int {
@@ -111,52 +116,94 @@ private struct StoresSection: View {
     @Environment(Navigator.self) private var navigator
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 8) {
             SidebarHeading(title: "Stores")
-            store(.steam, isSetUp: model.hasSteam, client: .steam)
-            store(.epic, isSetUp: model.hasEpicGamesLauncher, client: .epic)
-            store(.rockstar, isSetUp: model.hasRockstarLauncher, client: .rockstar)
+            VStack(spacing: 4) {
+                store(.steam, isSetUp: model.hasSteam, client: .steam)
+                store(.epic, isSetUp: model.hasEpicGamesLauncher, client: .epic)
+                store(.rockstar, isSetUp: model.hasRockstarLauncher, client: .rockstar)
+            }
+            .padding(4)
+            .glassInset(fill: Color.black.opacity(0.18), cornerRadius: 16)
         }
     }
 
     @ViewBuilder
     private func store(_ store: LibraryStore, isSetUp: Bool, client: ClientSetupDialog.Client) -> some View {
         if isSetUp {
-            Button {
+            StoreTile(store: store, detail: detail(of: store)) {
                 navigator.show(.library)
                 navigator.open(store.launcher)
-            } label: {
-                row(store) {
-                    let activity = model.activity(of: store.launcher)
-                    HStack(spacing: 6) {
-                        StatusDot(kind: activity.kind)
-                        Text(activity.isActive ? activity.title : "Ready").lineLimit(1)
-                    }
-                    .font(.system(size: 12))
-                    .foregroundStyle(Glass.colour(of: activity.kind))
-                }
             }
-            .buttonStyle(.plain)
-            .help("Open \(store.title)")
         } else {
-            row(store) {
-                Button("Set Up") { navigator.dialog = .setUp(client) }
-                    .buttonStyle(GlassButtonStyle(height: 24))
-                    .font(.system(size: 12))
+            StoreTile(store: store, detail: "Not set up") {
+                navigator.dialog = .setUp(client)
             }
         }
     }
 
-    private func row(_ store: LibraryStore, @ViewBuilder trailing: () -> some View) -> some View {
-        HStack(spacing: 12) {
-            StoreMark(store: store)
-            Text(store.title).font(.system(size: 14, weight: .medium))
-            Spacer()
-            trailing()
+    private func detail(of store: LibraryStore) -> String {
+        let activity = model.activity(of: store.launcher)
+        if activity.isActive {
+            return activity.title
         }
-        .padding(.horizontal, 12)
-        .frame(height: 36)
-        .contentShape(Rectangle())
+        switch store {
+        case .steam:
+            let count = model.entries.filter { $0.steamAppID != nil }.count + model.uninstalledSteamGames.count
+            return count == 1 ? "1 game" : "\(count) games"
+        case .epic:
+            return model.epicGames.count == 1 ? "1 game" : "\(model.epicGames.count) games"
+        case .rockstar:
+            return "Launcher for Rockstar games"
+        }
+    }
+}
+
+private struct StoreTile: View {
+    @Environment(AppModel.self) private var model
+    @State private var isHovered = false
+    let store: LibraryStore
+    let detail: String
+    let action: () -> Void
+
+    var body: some View {
+        let isSetUp = model.entries.contains { $0.id == store.launcher }
+        let activity = model.activity(of: store.launcher)
+        Button(action: action) {
+            HStack(spacing: 11) {
+                StoreMark(store: store, size: 22)
+                    .frame(width: 34, height: 34)
+                    .background(Glass.raised, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .overlay(alignment: .bottomTrailing) {
+                        if activity.isActive {
+                            StatusDot(kind: activity.kind).padding(2)
+                                .background(Glass.window, in: Circle()).offset(x: 3, y: 3)
+                        }
+                    }
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(store.title).font(.system(size: 13.5, weight: .semibold))
+                    Text(detail).font(.system(size: 11))
+                        .foregroundStyle(activity.isActive ? Glass.colour(of: activity.kind) : Glass.muted)
+                        .lineLimit(1)
+                }
+                Spacer(minLength: 0)
+                if isSetUp {
+                    Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(Glass.faint)
+                } else {
+                    Text("Set Up").font(.system(size: 11.5, weight: .semibold)).foregroundStyle(Glass.primaryText)
+                        .padding(.horizontal, 10).frame(height: 24)
+                        .background(Glass.primaryFill, in: Capsule())
+                }
+            }
+            .padding(.horizontal, 8)
+            .padding(.vertical, 7)
+            .background(isHovered ? Glass.selected : .clear, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .onHover { isHovered = $0 }
+        .help(isSetUp ? "Open \(store.title)" : "Set up \(store.title)")
     }
 }
 

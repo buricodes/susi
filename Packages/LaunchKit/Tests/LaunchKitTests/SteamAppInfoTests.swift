@@ -8,6 +8,10 @@ struct AppInfoBuilder {
         let appID: UInt32
         let type: String
         let name: String
+        var developer: String?
+        var releaseDate: UInt32?
+        var reviewScore: UInt32?
+        var categories: [Int] = []
     }
 
     var usesKeyTable = true
@@ -22,6 +26,23 @@ struct AppInfoBuilder {
             tree += text("name", app.name, keys: &keys)
             tree += [2] + key("gameid", keys: &keys) + uint32(app.appID)
             tree += text("type", app.type, keys: &keys)
+            if let developer = app.developer {
+                tree += section("associations", keys: &keys) + section("0", keys: &keys)
+                tree += text("type", "developer", keys: &keys) + text("name", developer, keys: &keys) + [8, 8]
+            }
+            if let releaseDate = app.releaseDate {
+                tree += [2] + key("steam_release_date", keys: &keys) + uint32(releaseDate)
+            }
+            if let reviewScore = app.reviewScore {
+                tree += [2] + key("review_score", keys: &keys) + uint32(reviewScore)
+            }
+            if !app.categories.isEmpty {
+                tree += section("category", keys: &keys)
+                for category in app.categories {
+                    tree += [2] + key("category_\(category)", keys: &keys) + uint32(1)
+                }
+                tree += [8]
+            }
             tree += [8, 8, 8]
             body += uint32(app.appID) + uint32(UInt32(SteamAppInfo.entryHeaderBytes + tree.count))
             body += [UInt8](repeating: 0, count: SteamAppInfo.entryHeaderBytes) + tree
@@ -79,6 +100,20 @@ struct SteamAppInfoTests {
         let info = try #require(SteamAppInfo.parse(AppInfoBuilder(usesKeyTable: false).data(apps)))
 
         #expect(info.apps[1_174_180]?.name == "Red Dead Redemption 2")
+    }
+
+    @Test func readsStoreFacts() throws {
+        let app = AppInfoBuilder.App(
+            appID: 1_174_180, type: "Game", name: "Red Dead Redemption 2", developer: "Rockstar Games",
+            releaseDate: 1_575_565_200, reviewScore: 8, categories: [2, 38, 22])
+
+        let facts = try #require(SteamAppInfo.parse(AppInfoBuilder().data([app]))?.apps[1_174_180]?.facts)
+
+        #expect(facts.developers == ["Rockstar Games"])
+        #expect(facts.releaseDate == Date(timeIntervalSince1970: 1_575_565_200))
+        #expect(facts.reviewSummary == "Very Positive")
+        #expect(facts.features == ["Single-player", "Online co-op", "Steam achievements"])
+        #expect(facts.metacriticScore == nil)
     }
 
     @Test func refusesUnknownOrCutShortFiles() {

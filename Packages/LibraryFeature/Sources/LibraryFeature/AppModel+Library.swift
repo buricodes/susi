@@ -10,10 +10,7 @@ extension AppModel {
         return await artwork(kind, appID: appID)
     }
 
-    func steamDetails(for entry: LibraryEntry) async -> SteamGameDetails? {
-        guard let appID = entry.steamAppID else {
-            return nil
-        }
+    func steamDetails(appID: Int) async -> SteamGameDetails? {
         do {
             guard let wineprefix = try await prefixes.prefix(for: SteamClient.gameID)?.wineprefix else {
                 return nil

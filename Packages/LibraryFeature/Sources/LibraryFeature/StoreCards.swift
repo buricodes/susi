@@ -61,6 +61,7 @@ struct StoreGameCard: View {
     let store: LibraryStore
     let cover: StoreCover
     let status: String
+    var steamAppID: Int?
     let symbol: String
     let help: String
     let action: () -> Void
@@ -99,6 +100,7 @@ struct StoreGameCard: View {
         VStack(alignment: .leading, spacing: 6) {
             Text(name).font(.system(size: 14, weight: .semibold)).lineLimit(2)
             Text(status).font(.system(size: 11.5, weight: .medium)).foregroundStyle(Glass.muted)
+            SteamFacts(appID: steamAppID)
         }
         .padding(.trailing, 46)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -118,7 +120,8 @@ extension StoreGameCard {
     static func notInstalled(_ game: OwnedSteamGame, model: AppModel) -> StoreGameCard {
         StoreGameCard(
             name: game.name, store: .steam, cover: StoreCover(name: game.name, steamAppID: game.appID),
-            status: "Not installed", symbol: GlassIcon.download.symbol, help: "Install \(game.name) in Steam"
+            status: "Not installed", steamAppID: game.appID, symbol: GlassIcon.download.symbol,
+            help: "Install \(game.name) in Steam"
         ) { model.installSteamGame(game.appID) }
     }
 

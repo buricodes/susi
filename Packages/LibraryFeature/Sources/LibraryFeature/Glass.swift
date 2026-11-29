@@ -58,10 +58,7 @@ extension Color {
 
 extension View {
     func glassSurface(cornerRadius: CGFloat = Glass.cornerRadius) -> some View {
-        let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-        return background(Glass.panel, in: shape)
-            .background(.ultraThinMaterial, in: shape)
-            .overlay(shape.strokeBorder(Glass.rule))
+        glassSurface(in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
     }
 
     func glassInset(fill: Color = Glass.field, cornerRadius: CGFloat = 12) -> some View {

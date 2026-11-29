@@ -4,6 +4,7 @@ struct SteamAppInfo {
     struct App: Equatable {
         let type: String
         let name: String
+        var facts = SteamStoreFacts()
     }
 
     static let maximumFileBytes = 256 * 1_048_576
@@ -62,17 +63,57 @@ struct SteamAppInfo {
             if let common = reader.section(depth: 0)?["appinfo"]?.section?["common"]?.section,
                 let type = common["type"]?.text, let name = common["name"]?.text
             {
-                apps[Int(appID)] = App(type: type, name: name)
+                apps[Int(appID)] = App(type: type, name: name, facts: facts(from: common))
             }
             reader.position = end
         }
         return SteamAppInfo(apps: apps)
     }
 
+    private static func facts(from common: [String: Value]) -> SteamStoreFacts {
+        var facts = SteamStoreFacts()
+        for association in (common["associations"]?.section ?? [:]).sorted(by: { $0.key < $1.key }) {
+            guard let fields = association.value.section, let name = fields["name"]?.text, !name.isEmpty else {
+                continue
+            }
+            switch fields["type"]?.text {
+            case "developer": facts.developers.append(name)
+            case "publisher": facts.publishers.append(name)
+            case "franchise": facts.franchises.append(name)
+            default: break
+            }
+        }
+        facts.releaseDate = (common["steam_release_date"] ?? common["original_release_date"])?.number
+            .flatMap { $0 > 0 ? Date(timeIntervalSince1970: TimeInterval($0)) : nil }
+        facts.metacriticScore = common["metacritic_score"]?.number.flatMap { (1...100).contains($0) ? Int($0) : nil }
+        facts.reviewPercentage = common["review_percentage"]?.number.flatMap {
+            (1...100).contains($0) ? Int($0) : nil
+        }
+        facts.reviewSummary = common["review_score"]?.number.flatMap { SteamStoreFacts.reviewSummaries[Int($0)] }
+        facts.controllerSupport = common["controller_support"]?.text.flatMap {
+            SteamStoreFacts.controllerDescriptions[$0]
+        }
+        let genreIDs = (common["genres"]?.section ?? [:]).sorted { $0.key < $1.key }.compactMap { $0.value.number }
+        facts.genres = genreIDs.compactMap { SteamStoreFacts.genreNames[Int($0)] }
+        let categories = Set((common["category"]?.section ?? [:]).keys)
+        facts.features = SteamStoreFacts.featureNames.filter { categories.contains("category_\($0.0)") }.map(\.1)
+        facts.languageCount = common["languages"]?.section?.count ?? 0
+        return facts
+    }
+
     private indirect enum Value {
         case text(String)
         case section([String: Value])
+        case number(Int64)
         case other
+
+        var number: Int64? {
+            switch self {
+            case .number(let number): number
+            case .text(let text): Int64(text)
+            case .section, .other: nil
+            }
+        }
 
         var text: String? {
             guard case .text(let text) = self else {
@@ -142,8 +183,9 @@ struct SteamAppInfo {
             switch field {
             case .section: section(depth: depth + 1).map(Value.section)
             case .text: cString().map(Value.text)
-            case .int32, .float, .pointer, .colour: skip(4) ? .other : nil
-            case .uint64, .int64: skip(8) ? .other : nil
+            case .int32: uint32().map { .number(Int64(Int32(bitPattern: $0))) }
+            case .float, .pointer, .colour: skip(4) ? .other : nil
+            case .uint64, .int64: uint64().map { .number(Int64(bitPattern: $0)) }
             case .wideText: wideString() ? .other : nil
             case .end, .alternateEnd: nil
             }
