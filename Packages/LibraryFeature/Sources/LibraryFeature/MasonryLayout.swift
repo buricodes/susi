@@ -5,13 +5,13 @@ struct MasonryLayout: Layout {
     var spacing: CGFloat = 18
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let width = proposal.width ?? minimumColumnWidth
+        let width = usableWidth(proposal.width)
         let placement = place(subviews, in: width)
         return CGSize(width: width, height: placement.height)
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        let placement = place(subviews, in: bounds.width)
+        let placement = place(subviews, in: usableWidth(bounds.width))
         for (subview, frame) in zip(subviews, placement.frames) {
             subview.place(
                 at: CGPoint(x: bounds.minX + frame.minX, y: bounds.minY + frame.minY),
@@ -19,8 +19,16 @@ struct MasonryLayout: Layout {
         }
     }
 
+    func usableWidth(_ proposed: CGFloat?) -> CGFloat {
+        guard let proposed, proposed.isFinite, proposed > 0 else {
+            return minimumColumnWidth * 2 + spacing
+        }
+        return proposed
+    }
+
     func columnCount(for width: CGFloat) -> Int {
-        max(1, Int((width + spacing) / (minimumColumnWidth + spacing)))
+        let columns = (usableWidth(width) + spacing) / (minimumColumnWidth + spacing)
+        return max(1, Int(columns.rounded(.down)))
     }
 
     private func place(_ subviews: Subviews, in width: CGFloat) -> (frames: [CGRect], height: CGFloat) {
