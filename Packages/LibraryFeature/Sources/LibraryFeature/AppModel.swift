@@ -54,6 +54,7 @@ public final class AppModel {
     public internal(set) var runtimeInstall: RuntimeInstallProgress?
     public internal(set) var hasCheckedRuntimes = false
     public internal(set) var isShowingWelcome = false
+    public internal(set) var ownedSteamGames: [OwnedSteamGame] = []
     public let host = HostInfo.current()
 
     let environment: AppEnvironment

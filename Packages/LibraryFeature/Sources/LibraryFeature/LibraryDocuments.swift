@@ -47,9 +47,10 @@ public struct AppSettings: VersionedDocument, Equatable {
     public var preferredRuntime: URL?
     public var hasSeenWelcome: Bool
     public var performanceOverlayGames: [GameID]
+    public var hidesPopularGames: Bool
 
     private enum CodingKeys: String, CodingKey {
-        case runtimeSearchFolders, preferredRuntime, hasSeenWelcome, performanceOverlayGames
+        case runtimeSearchFolders, preferredRuntime, hasSeenWelcome, performanceOverlayGames, hidesPopularGames
     }
 
     init(runtimeSearchFolders: [URL], preferredRuntime: URL?, hasSeenWelcome: Bool = false) {
@@ -57,6 +58,7 @@ public struct AppSettings: VersionedDocument, Equatable {
         self.preferredRuntime = preferredRuntime
         self.hasSeenWelcome = hasSeenWelcome
         performanceOverlayGames = []
+        hidesPopularGames = false
     }
 
     public init(from decoder: any Decoder) throws {
@@ -65,6 +67,7 @@ public struct AppSettings: VersionedDocument, Equatable {
         preferredRuntime = try container.decodeIfPresent(URL.self, forKey: .preferredRuntime)
         hasSeenWelcome = try container.decodeIfPresent(Bool.self, forKey: .hasSeenWelcome) ?? false
         performanceOverlayGames = try container.decodeIfPresent([GameID].self, forKey: .performanceOverlayGames) ?? []
+        hidesPopularGames = try container.decodeIfPresent(Bool.self, forKey: .hidesPopularGames) ?? false
     }
 
     static func defaults(for environment: AppEnvironment) -> AppSettings {

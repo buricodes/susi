@@ -28,9 +28,12 @@ public struct PreferencesPage: View {
     public init() {}
 
     public var body: some View {
-        HStack(alignment: .top, spacing: 18) {
-            GlassPanel(title: "Where Susi looks for Wine") { foldersContent }
-            GlassPanel(title: "D3DMetal") { d3dmetalContent }
+        VStack(alignment: .leading, spacing: 18) {
+            HStack(alignment: .top, spacing: 18) {
+                GlassPanel(title: "Where Susi looks for Wine") { foldersContent }
+                GlassPanel(title: "D3DMetal") { d3dmetalContent }
+            }
+            GlassPanel(title: "Library") { libraryContent }
         }
         .fileImporter(isPresented: $isChoosing, allowedContentTypes: choice.contentTypes) { result in
             guard case .success(let url) = result else {
@@ -85,6 +88,19 @@ public struct PreferencesPage: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+    }
+
+    private var libraryContent: some View {
+        GlassCheckbox(
+            isOn: Binding(get: { !model.settings.hidesPopularGames }, set: { model.setShowsPopularGames($0) })
+        ) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text("Show popular games").font(Glass.bold)
+                Text("Names and cover art come from public store pages. Nothing about you is sent.")
+                    .font(Glass.small).foregroundStyle(Glass.muted)
+            }
+        }
+        .padding(8)
     }
 
     private var d3dmetalContent: some View {

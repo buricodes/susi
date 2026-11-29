@@ -41,13 +41,17 @@ public struct SteamController: Sendable {
     }
 
     public func requestLaunch(appID: Int, arguments: [String]) async throws {
+        try await requestOpen(SteamClient.launchArguments(for: appID) + arguments)
+    }
+
+    public func requestOpen(_ arguments: [String]) async throws {
         guard try await isClientRunning() else {
             throw SteamError.clientNotRunning
         }
         guard try await wait(limit: Self.readyLimit, until: isClientReady) else {
             throw SteamError.clientDidNotStart
         }
-        try await request(SteamClient.launchArguments(for: appID) + arguments)
+        try await request(arguments)
     }
 
     private func isClientReady() async throws -> Bool {

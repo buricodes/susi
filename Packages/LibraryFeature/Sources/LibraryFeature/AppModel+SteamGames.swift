@@ -4,6 +4,7 @@ import LaunchKit
 
 extension AppModel {
     static let steamClientPollInterval = Duration.milliseconds(200)
+    static let steamLibraryPollInterval = Duration.seconds(30)
 
     public func findSteamGames() async {
         guard hasSteam else {
@@ -13,7 +14,10 @@ extension AppModel {
             guard let wineprefix = try await prefixes.prefix(for: SteamClient.gameID)?.wineprefix else {
                 return
             }
-            let games = await Task.detached { SteamLibrary.installedGames(in: wineprefix) }.value
+            let (games, owned) = await Task.detached {
+                (SteamLibrary.installedGames(in: wineprefix), SteamLibrary.ownedGames(in: wineprefix))
+            }.value
+            ownedSteamGames = owned
             let known = Set(entries.compactMap(\.steamAppID))
             let active = Set(entries.map(\.id).filter { activity(of: $0).isActive })
             let merged = SteamGameEntries.merged(entries, with: games, catalogue: catalogue, keeping: active)
@@ -25,6 +29,44 @@ extension AppModel {
             await adviseSteam(about: games.filter { !known.contains($0.appID) })
         } catch {
             report(error)
+        }
+    }
+
+    public func followSteamLibrary() async {
+        repeat {
+            await findSteamGames()
+            try? await Task.sleep(for: Self.steamLibraryPollInterval)
+        } while activity(of: SteamClient.gameID).isActive && !Task.isCancelled
+    }
+
+    public var uninstalledSteamGames: [OwnedSteamGame] {
+        let installed = Set(entries.compactMap(\.steamAppID))
+        return ownedSteamGames.filter { !installed.contains($0.appID) }
+    }
+
+    public func installSteamGame(_ appID: Int) {
+        openInSteam(SteamClient.installArguments(for: appID))
+    }
+
+    public func openSteamStore(_ appID: Int) {
+        openInSteam(SteamClient.storeArguments(for: appID))
+    }
+
+    private func openInSteam(_ arguments: [String]) {
+        Task {
+            do {
+                let steam = try await steamController()
+                if activity(of: SteamClient.gameID).isActive {
+                    try await waitForSteamClient()
+                }
+                if try await steam.isClientRunning() {
+                    try await steam.requestOpen(arguments)
+                } else {
+                    try await startSteamClient(adding: arguments, d3dmetal: false, overlay: false)
+                }
+            } catch {
+                report(error)
+            }
         }
     }
 

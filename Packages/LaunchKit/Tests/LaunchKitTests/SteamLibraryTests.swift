@@ -125,3 +125,45 @@ struct SteamLibraryTests {
         #expect(SteamLibrary.installedGames(in: fixture.wineprefix).isEmpty)
     }
 }
+
+struct OwnedSteamGamesTests {
+    private func cache(_ fixture: SteamPrefixFixture, _ appIDs: [String]) throws {
+        for appID in appIDs {
+            let folder = fixture.client.appending(path: "appcache/librarycache/\(appID)")
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        }
+    }
+
+    private func appInfo(_ fixture: SteamPrefixFixture, _ apps: [AppInfoBuilder.App]) throws {
+        try AppInfoBuilder().data(apps).write(to: fixture.client.appending(path: "appcache/appinfo.vdf"))
+    }
+
+    @Test func listsTheGamesInSteamsLibraryCache() throws {
+        let fixture = try SteamPrefixFixture()
+        try cache(fixture, ["1174180", "1091500", "228980", "3132990", "999", "notes"])
+        try appInfo(
+            fixture,
+            [
+                .init(appID: 1_174_180, type: "Game", name: "Red Dead Redemption 2"),
+                .init(appID: 1_091_500, type: "game", name: "Cyberpunk 2077"),
+                .init(appID: 228_980, type: "Game", name: "Steamworks Common Redistributables"),
+                .init(appID: 3_132_990, type: "Tool", name: "Benchmark Tool"),
+                .init(appID: 46_500, type: "Game", name: "Not In The Library"),
+            ])
+
+        let games = SteamLibrary.ownedGames(in: fixture.wineprefix)
+
+        #expect(
+            games == [
+                OwnedSteamGame(appID: 1_091_500, name: "Cyberpunk 2077"),
+                OwnedSteamGame(appID: 1_174_180, name: "Red Dead Redemption 2"),
+            ])
+    }
+
+    @Test func listsNothingBeforeSteamHasCachedItsLibrary() throws {
+        let fixture = try SteamPrefixFixture()
+        try cache(fixture, ["1174180"])
+
+        #expect(SteamLibrary.ownedGames(in: fixture.wineprefix).isEmpty)
+    }
+}

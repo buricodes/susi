@@ -7,6 +7,10 @@ extension AppModel {
         guard let appID = entry.steamAppID else {
             return nil
         }
+        return await artwork(kind, appID: appID)
+    }
+
+    func artwork(_ kind: SteamArtwork.Kind, appID: Int) async -> URL? {
         do {
             guard let wineprefix = try await prefixes.prefix(for: SteamClient.gameID)?.wineprefix else {
                 return nil
@@ -16,6 +20,14 @@ extension AppModel {
             report(error)
             return nil
         }
+    }
+
+    public func setShowsPopularGames(_ isOn: Bool) {
+        guard isOn == settings.hidesPopularGames else {
+            return
+        }
+        settings.hidesPopularGames = !isOn
+        save(settings, named: AppSettings.name)
     }
 
     var defaultRuntimeName: String? {

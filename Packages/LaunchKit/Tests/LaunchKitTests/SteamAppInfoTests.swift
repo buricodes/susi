@@ -1,0 +1,90 @@
+import Foundation
+import Testing
+
+@testable import LaunchKit
+
+struct AppInfoBuilder {
+    struct App {
+        let appID: UInt32
+        let type: String
+        let name: String
+    }
+
+    var usesKeyTable = true
+
+    func data(_ apps: [App]) -> Data {
+        var keys: [String] = []
+        var body: [UInt8] = []
+        for app in apps {
+            var tree: [UInt8] = []
+            tree += section("appinfo", keys: &keys)
+            tree += section("common", keys: &keys)
+            tree += text("name", app.name, keys: &keys)
+            tree += [2] + key("gameid", keys: &keys) + uint32(app.appID)
+            tree += text("type", app.type, keys: &keys)
+            tree += [8, 8, 8]
+            body += uint32(app.appID) + uint32(UInt32(SteamAppInfo.entryHeaderBytes + tree.count))
+            body += [UInt8](repeating: 0, count: SteamAppInfo.entryHeaderBytes) + tree
+        }
+        body += uint32(0)
+        let magic = usesKeyTable ? SteamAppInfo.tableKeysMagic : SteamAppInfo.inlineKeysMagic
+        var header = uint32(magic) + uint32(1)
+        guard usesKeyTable else {
+            return Data(header + body)
+        }
+        let tableOffset = UInt64(header.count + 8 + body.count)
+        header += (0..<8).map { UInt8(truncatingIfNeeded: tableOffset >> ($0 * 8)) }
+        let table = uint32(UInt32(keys.count)) + keys.flatMap { Array($0.utf8) + [0] }
+        return Data(header + body + table)
+    }
+
+    private func section(_ name: String, keys: inout [String]) -> [UInt8] {
+        [0] + key(name, keys: &keys)
+    }
+
+    private func text(_ name: String, _ value: String, keys: inout [String]) -> [UInt8] {
+        [1] + key(name, keys: &keys) + Array(value.utf8) + [0]
+    }
+
+    private func key(_ name: String, keys: inout [String]) -> [UInt8] {
+        guard usesKeyTable else {
+            return Array(name.utf8) + [0]
+        }
+        if let index = keys.firstIndex(of: name) {
+            return uint32(UInt32(index))
+        }
+        keys.append(name)
+        return uint32(UInt32(keys.count - 1))
+    }
+
+    private func uint32(_ value: UInt32) -> [UInt8] {
+        (0..<4).map { UInt8(truncatingIfNeeded: value >> ($0 * 8)) }
+    }
+}
+
+struct SteamAppInfoTests {
+    private let apps = [
+        AppInfoBuilder.App(appID: 1_174_180, type: "Game", name: "Red Dead Redemption 2"),
+        AppInfoBuilder.App(appID: 228_980, type: "Tool", name: "Steamworks Common Redistributables"),
+    ]
+
+    @Test func readsNamesAndTypesWithAKeyTable() throws {
+        let info = try #require(SteamAppInfo.parse(AppInfoBuilder().data(apps)))
+
+        #expect(info.apps[1_174_180] == SteamAppInfo.App(type: "Game", name: "Red Dead Redemption 2"))
+        #expect(info.apps[228_980]?.type == "Tool")
+    }
+
+    @Test func readsTheOlderFormatWithInlineKeys() throws {
+        let info = try #require(SteamAppInfo.parse(AppInfoBuilder(usesKeyTable: false).data(apps)))
+
+        #expect(info.apps[1_174_180]?.name == "Red Dead Redemption 2")
+    }
+
+    @Test func refusesUnknownOrCutShortFiles() {
+        let whole = AppInfoBuilder().data(apps)
+
+        #expect(SteamAppInfo.parse(Data([1, 2, 3, 4, 5, 6, 7, 8])) == nil)
+        #expect(SteamAppInfo.parse(whole.prefix(40)) == nil)
+    }
+}

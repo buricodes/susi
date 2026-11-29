@@ -17,9 +17,10 @@ Launches a game, supervises it, captures its output and stops it cleanly (roadma
 | `GameInstaller` | Actor that runs a Windows installer in a new prefix, finds what it installed, and cleans up on failure or cancellation |
 | `InstallPhase`, `InstallError` | Installer progress and errors |
 | `SteamClient` | Everything the app knows about the Steam client: reserved `steam` identifier, Valve's installer address and host, `/S`, the client's path in the prefix and its graphics (ADR 0011) |
-| `SteamLibrary`, `SteamGame` | Reads the games installed through Steam from its manifests: app id, name, install folder and main program only (ADR 0012) |
-| `SteamArtwork` | Finds the cover (`library_600x900.jpg`) or page header (`library_hero.jpg`) Steam cached for an app id in its `appcache/librarycache` folder; reads only those two names and nothing outside the cache, even through links (ADR 0023) |
-| `SteamController` | Asks the running Steam client to start a game (`-applaunch`) or quit (`-shutdown`), tells whether Steam or a game is running, and stops a game without stopping Steam |
+| `SteamLibrary`, `SteamGame`, `OwnedSteamGame` | Reads the games installed through Steam from its manifests: app id, name, install folder and main program only (ADR 0012); and the games in the signed in account's library that Steam has cached, by app id and name (ADR 0028) |
+| `SteamAppInfo` | Reads only each app's name and type from Steam's binary `appcache/appinfo.vdf`, in both formats Steam has used, checking every length (ADR 0028) |
+| `SteamArtwork` | Finds the cover (`library_600x900.jpg`) or page header (`library_hero.jpg`) Steam cached for an app id in its `appcache/librarycache` folder; reads only those two names and nothing outside the cache, even through links (ADR 0023). Also gives the public address of an app's cover on Steam's image server (ADR 0028) |
+| `SteamController` | Asks the running Steam client to start a game (`-applaunch`), open a `steam://` address such as a store page or an install, or quit (`-shutdown`), tells whether Steam or a game is running, and stops a game without stopping Steam |
 | `SteamError` | Steam problems with plain English messages and suggestions |
 | `WindowsProcessList` | Finds the user's own processes whose command line starts with given paths (`/bin/ps -x`), which is how Wine shows Windows programs, with each one's total processor time |
 | `FreezeWatchdog` | Decides from processor time samples whether a running game looks frozen: after 45 seconds of start up, less than 5% of one processor core over the last minute (ADR 0016) |

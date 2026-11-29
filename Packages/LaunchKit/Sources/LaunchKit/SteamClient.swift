@@ -19,4 +19,12 @@ public enum SteamClient {
     public static func launchArguments(for appID: Int) -> [String] {
         ["-applaunch", String(appID)]
     }
+
+    public static func installArguments(for appID: Int) -> [String] {
+        ["steam://install/\(appID)"]
+    }
+
+    public static func storeArguments(for appID: Int) -> [String] {
+        ["steam://store/\(appID)"]
+    }
 }

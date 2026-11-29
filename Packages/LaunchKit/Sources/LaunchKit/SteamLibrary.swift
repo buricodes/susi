@@ -16,15 +16,46 @@ public struct SteamGame: Sendable, Equatable {
     }
 }
 
+public struct OwnedSteamGame: Sendable, Equatable, Identifiable {
+    public let appID: Int
+    public let name: String
+
+    public var id: Int { appID }
+
+    public init(appID: Int, name: String) {
+        self.appID = appID
+        self.name = name
+    }
+}
+
 public enum SteamLibrary {
     static let maximumFileBytes = 1_048_576
     static let libraryFoldersRelativePath = "steamapps/libraryfolders.vdf"
     static let manifestPrefix = "appmanifest_"
     static let manifestExtension = "acf"
     static let gamesFolderRelativePath = "steamapps/common"
+    static let gameType = "game"
 
     public static func installedGames(in wineprefix: URL) -> [SteamGame] {
         libraryFolders(in: wineprefix).flatMap(games(in:)).sorted { ($0.name, $0.appID) < ($1.name, $1.appID) }
+    }
+
+    public static func ownedGames(in wineprefix: URL) -> [OwnedSteamGame] {
+        let client = wineprefix.appending(path: SteamClient.clientFolderRelativePath, directoryHint: .isDirectory)
+        guard let info = SteamAppInfo.load(from: client.appending(path: SteamAppInfo.relativePath)) else {
+            return []
+        }
+        let cache = client.appending(path: SteamArtwork.cacheRelativePath, directoryHint: .isDirectory)
+        let folders = (try? FileManager.default.contentsOfDirectory(atPath: cache.path)) ?? []
+        return Set(folders.compactMap(Int.init)).compactMap { appID -> OwnedSteamGame? in
+            guard !SteamClient.toolAppIDs.contains(appID), let app = info.apps[appID],
+                app.type.caseInsensitiveCompare(gameType) == .orderedSame, let name = displayName(app.name)
+            else {
+                return nil
+            }
+            return OwnedSteamGame(appID: appID, name: name)
+        }
+        .sorted { ($0.name.localizedLowercase, $0.appID) < ($1.name.localizedLowercase, $1.appID) }
     }
 
     static func libraryFolders(in wineprefix: URL) -> [URL] {

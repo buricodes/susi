@@ -80,6 +80,13 @@ struct SteamControllerTests {
         #expect(request.environment["WINEPREFIX"] == fixture.wineprefix.path)
     }
 
+    @Test func asksTheRunningClientToOpenAStoreAddress() async throws {
+        let runner = FakeProcessRunner(processList: Self.clientLine + Self.webHelperLine)
+        try await controller(runner).requestOpen(SteamClient.installArguments(for: 1_174_180))
+        let request = try #require(runner.requests.first)
+        #expect(Array(request.arguments.dropFirst()) == ["steam://install/1174180"])
+    }
+
     @Test func refusesToLaunchWhenTheClientIsNotRunning() async {
         let runner = FakeProcessRunner()
         await #expect(throws: SteamError.clientNotRunning) {

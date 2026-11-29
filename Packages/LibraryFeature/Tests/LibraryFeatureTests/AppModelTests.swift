@@ -91,7 +91,17 @@ struct AppModelTests {
         let json = #"{"runtimeSearchFolders": ["file:///Wine/"]}"#
         let settings = try JSONDecoder().decode(AppSettings.self, from: Data(json.utf8))
         #expect(!settings.hasSeenWelcome)
+        #expect(!settings.hidesPopularGames)
         #expect(settings.runtimeSearchFolders == [URL(string: "file:///Wine/")])
+    }
+
+    @Test func remembersHidingPopularGames() async {
+        let model = AppModel(environment: environment)
+        await model.load()
+        model.setShowsPopularGames(false)
+        let restarted = AppModel(environment: environment)
+        await restarted.load()
+        #expect(restarted.settings.hidesPopularGames)
     }
 
     @Test func remembersWhichGamesShowThePerformanceOverlay() async {

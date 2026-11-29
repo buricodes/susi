@@ -16,7 +16,7 @@ The maintainer replaced the retro design with a dark one: translucent "glass" pa
 * **Window:** the macOS title bar stays hidden but its standard buttons are kept and sit over the top of the sidebar, which can be dragged to move the window. The in-window File, View, Game and Help menus and the status bar are gone: their commands are in the sidebar, the Library header and the game page, the status summary is at the bottom of the sidebar, and Welcome stays in the macOS Help menu.
 * **Library:** a header with search, Find Steam Games and Add Game; a large panel for one game with up to four recently played games beside it (`LibraryHighlights`: running games first, then games that need attention, busy games and the latest good run); then the games with filter, sort and icons or list.
 * **Game page:** a banner with the game's Steam header art, status and Play, Stop or Try Another Setup, then the existing groups as cards in two columns.
-* **Popular games** are not built yet. Fetching them from Steam's store touches Steam and needs the maintainer's approval, and bundling cover art raises a licence question.
+* **Popular games** were left out at first and are now decided in ADR 0028.
 * The interface is dark only.
 
 ## Consequences

@@ -1,4 +1,5 @@
 import CoreModels
+import LaunchKit
 import SwiftUI
 
 struct LibraryPage: View {
@@ -19,10 +20,27 @@ struct LibraryPage: View {
                     }
                     YourGamesSection(entries: shown)
                 }
+                if !uninstalled.isEmpty {
+                    SteamLibrarySection(games: uninstalled)
+                }
+                if !model.settings.hidesPopularGames, !navigator.query.isNarrowed, !popular.isEmpty {
+                    PopularSection(games: popular)
+                }
             }
             .padding(EdgeInsets(top: 22, leading: 14, bottom: 30, trailing: 30))
         }
         .scrollIndicators(.hidden)
+        .task(id: model.activity(of: SteamClient.gameID)) { await model.followSteamLibrary() }
+    }
+
+    private var uninstalled: [OwnedSteamGame] {
+        let text = navigator.query.text.trimmingCharacters(in: .whitespacesAndNewlines)
+        return model.uninstalledSteamGames.filter { text.isEmpty || $0.name.localizedStandardContains(text) }
+    }
+
+    private var popular: [PopularGame] {
+        PopularGames.suggestions(
+            excluding: Set(model.ownedSteamGames.map(\.appID) + model.entries.compactMap(\.steamAppID)))
     }
 
     private var recent: [LibraryEntry] {

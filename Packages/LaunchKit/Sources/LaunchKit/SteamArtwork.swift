@@ -7,6 +7,14 @@ public enum SteamArtwork {
     }
 
     static let cacheRelativePath = "appcache/librarycache"
+    public static let storeHost = "shared.fastly.steamstatic.com"
+
+    public static func storeAddress(_ kind: Kind, appID: Int) -> URL? {
+        guard appID > 0 else {
+            return nil
+        }
+        return URL(string: "https://\(storeHost)/store_item_assets/steam/apps/\(appID)/\(kind.rawValue)")
+    }
 
     public static func image(_ kind: Kind, appID: Int, in wineprefix: URL) -> URL? {
         guard appID > 0 else {

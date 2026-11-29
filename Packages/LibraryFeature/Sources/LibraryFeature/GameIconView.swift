@@ -7,7 +7,7 @@ enum LoadedImages {
     static var images: [URL: NSImage] = [:]
     static var missing: Set<URL> = []
 
-    static func image(for key: URL, reading data: @escaping @Sendable () -> Data?) async -> NSImage? {
+    static func image(for key: URL, reading data: @escaping @Sendable () async -> Data?) async -> NSImage? {
         if let cached = images[key] {
             return cached
         }

@@ -32,7 +32,9 @@ private struct GameCard: View {
                             .init(color: .clear, location: 0.6),
                         ], startPoint: .bottom, endPoint: .top)
                 }
-                .overlay(alignment: .topLeading) { storeBadge }
+                .overlay(alignment: .topLeading) {
+                    CardBadge(title: LibraryQuery.isSteam(entry) ? "Steam" : "Other").padding(10)
+                }
                 .overlay(alignment: .bottomLeading) { caption(activity).padding(12) }
                 .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
                 .overlay { RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Glass.rule) }
@@ -47,16 +49,6 @@ private struct GameCard: View {
         .onHover { isHovered = $0 }
         .overlay(alignment: .bottomTrailing) { QuickAction(entry: entry, activity: activity).padding(12) }
         .accessibilityLabel("\(entry.displayName), \(activity.title)")
-    }
-
-    private var storeBadge: some View {
-        Text(LibraryQuery.isSteam(entry) ? "Steam" : "Other")
-            .font(.system(size: 11, weight: .semibold))
-            .padding(.horizontal, 9)
-            .frame(height: 24)
-            .background(.ultraThinMaterial, in: Capsule())
-            .overlay { Capsule().strokeBorder(Glass.rule) }
-            .padding(10)
     }
 
     private func caption(_ activity: GameActivity) -> some View {

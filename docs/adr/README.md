@@ -29,6 +29,7 @@
 | 0025 | AVX and .NET launch settings for Rosetta | Accepted, to be reviewed |
 | 0026 | Video playback in the Wine runtime with GStreamer | Accepted, to be reviewed |
 | 0027 | A dark glass interface | Accepted, to be reviewed |
+| 0028 | Games in the Steam library and popular games to get | Accepted, to be reviewed |
 
 ## Backlog (to be decided in Phase 0)
 
