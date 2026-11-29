@@ -1,5 +1,6 @@
 import AppKit
 import CoreModels
+import LaunchKit
 import SwiftUI
 
 struct SidebarView: View {
@@ -55,7 +56,9 @@ struct SidebarView: View {
     }
 
     private var active: [LibraryEntry] {
-        model.entries.filter { [.running, .busy].contains(model.activity(of: $0.id).kind) }
+        model.entries.filter {
+            !ClientSetup.isClient($0.id) && [.running, .busy].contains(model.activity(of: $0.id).kind)
+        }
     }
 
     private var summary: some View {
@@ -215,35 +218,57 @@ private struct StoreTile: View {
 private struct ActiveGameRow: View {
     @Environment(AppModel.self) private var model
     @Environment(Navigator.self) private var navigator
+    @State private var isHovered = false
     let entry: LibraryEntry
 
     var body: some View {
         let activity = model.activity(of: entry.id)
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 10) {
-                CoverArt(entry: entry, showsName: false).frame(width: 34, height: 34).glassOutline(cornerRadius: 9)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(entry.displayName).font(Glass.bold).lineLimit(1)
-                    HStack(spacing: 6) {
-                        StatusDot(kind: activity.kind)
-                        Text(activity.title).lineLimit(1)
+        HStack(spacing: 11) {
+            Button {
+                navigator.open(entry.id)
+            } label: {
+                HStack(spacing: 11) {
+                    CoverArt(entry: entry, showsName: false).frame(width: 34, height: 34)
+                        .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(entry.displayName).font(.system(size: 13.5, weight: .semibold)).lineLimit(1)
+                        if activity.kind == .busy {
+                            StripedProgress(height: 3)
+                        } else {
+                            HStack(spacing: 5) {
+                                StatusDot(kind: activity.kind)
+                                Text(activity.title).lineLimit(1)
+                            }
+                            .font(.system(size: 11))
+                            .foregroundStyle(Glass.colour(of: activity.kind))
+                        }
                     }
-                    .font(.system(size: 12))
-                    .foregroundStyle(Glass.colour(of: activity.kind))
+                    Spacer(minLength: 0)
                 }
+                .contentShape(Rectangle())
             }
-            if activity.kind == .busy {
-                StripedProgress(height: 4)
-            } else {
-                HStack(spacing: 6) {
-                    Button("Open") { navigator.open(entry.id) }.buttonStyle(GlassButtonStyle(height: 28))
-                    Button("Stop") { model.stop(entry.id) }.buttonStyle(GlassButtonStyle(height: 28))
-                        .disabled(activity != .running)
+            .buttonStyle(.plain)
+            .help(activity.kind == .busy ? activity.title : "Open \(entry.displayName)")
+            if activity == .running {
+                Button {
+                    model.stop(entry.id)
+                } label: {
+                    Image(systemName: "stop.fill").font(.system(size: 10, weight: .bold))
+                        .frame(width: 26, height: 26)
+                        .background(isHovered ? Glass.selected : Glass.raised, in: Circle())
                 }
-                .font(.system(size: 12))
+                .buttonStyle(.plain)
+                .help("Stop \(entry.displayName)")
             }
         }
-        .padding(10)
-        .glassInset(fill: Glass.colour(of: activity.kind).opacity(0.08), cornerRadius: 14)
+        .padding(.horizontal, 8)
+        .padding(.vertical, 7)
+        .frame(maxWidth: .infinity)
+        .background(
+            isHovered ? Glass.selected : Glass.colour(of: activity.kind).opacity(0.07),
+            in: RoundedRectangle(cornerRadius: 12, style: .continuous)
+        )
+        .onHover { isHovered = $0 }
+        .animation(Glass.motion, value: activity.kind)
     }
 }
