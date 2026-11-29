@@ -14,7 +14,7 @@ struct GameWindowsTab: View {
 
     var body: some View {
         let isBusy = model.activity(of: entry.id).isActive
-        HStack(alignment: .top, spacing: 12) {
+        Group {
             GlassGroup(title: "Windows components") {
                 VStack(alignment: .leading, spacing: 6) {
                     ForEach(WindowsComponentID.allCases, id: \.self) { component in
@@ -34,8 +34,8 @@ struct GameWindowsTab: View {
                 .disabled(isBusy)
                 GlassHint(text: "A backup keeps the game’s Windows settings, not its files or saves.")
             }
+            .task(id: model.activity(of: entry.id)) { backups = await model.backups(of: entry.id) }
         }
-        .task(id: model.activity(of: entry.id)) { backups = await model.backups(of: entry.id) }
     }
 
     private func backupList(isBusy: Bool) -> some View {

@@ -11,21 +11,16 @@ struct GamePage: View {
                 GameBanner(entry: entry)
                 GameStoreDetails(entry: entry)
                 Text("Settings and technical details").font(Glass.heading(20)).padding(.top, 8)
-                HStack(alignment: .top, spacing: 18) {
-                    VStack(spacing: 18) {
-                        GameGeneralTab(entry: entry)
-                        if isWindowsGame {
-                            GameGraphicsTab(entry: entry)
-                            GameWindowsTab(entry: entry)
-                        }
+                MasonryLayout {
+                    GameGeneralTab(entry: entry)
+                    if entry.id != SteamClient.gameID {
+                        GameWorkedTab(entry: entry)
                     }
-                    VStack(spacing: 18) {
-                        if entry.id != SteamClient.gameID {
-                            GameWorkedTab(entry: entry)
-                        }
-                        GameFilesTab(entry: entry)
+                    GameFilesTab(entry: entry)
+                    if isWindowsGame {
+                        GameGraphicsTab(entry: entry)
+                        GameWindowsTab(entry: entry)
                     }
-                    .frame(width: 380)
                 }
             }
             .padding(EdgeInsets(top: 22, leading: 14, bottom: 30, trailing: 30))

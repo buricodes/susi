@@ -63,6 +63,11 @@ enum LibraryItem: Equatable, Identifiable {
             + notInstalled.map(LibraryItem.notInstalled) + epic.map(LibraryItem.epic)
     }
 
+    static func installed(_ entries: [LibraryEntry], epic: [EpicGame]) -> [LibraryItem] {
+        entries.filter { LibraryShelf.of($0) == .games }.map(LibraryItem.game)
+            + epic.filter(\.isInstalled).map(LibraryItem.epic)
+    }
+
     static func developer(_ entries: [LibraryEntry]) -> [LibraryItem] {
         entries.filter { LibraryShelf.of($0) == .developer }.map(LibraryItem.game)
     }

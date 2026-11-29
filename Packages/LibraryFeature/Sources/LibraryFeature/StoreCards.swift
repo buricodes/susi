@@ -35,7 +35,7 @@ struct StoreCover: View {
         .background(Glass.window)
         .overlay {
             if let image {
-                Image(nsImage: image).resizable().interpolation(.high).scaledToFill()
+                Image(nsImage: image).resizable().interpolation(.high).scaledToFill().allowsHitTesting(false)
             } else if showsName {
                 Text(name).font(Glass.heading(16)).multilineTextAlignment(.center).padding(16)
             }

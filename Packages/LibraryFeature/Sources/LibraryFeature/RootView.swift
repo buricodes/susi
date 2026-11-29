@@ -24,7 +24,7 @@ public struct RootView: View {
     }
 
     private var openEntry: LibraryEntry? {
-        guard [.library, .developer].contains(navigator.section), let game = navigator.openGame else {
+        guard [.library, .installed, .developer].contains(navigator.section), let game = navigator.openGame else {
             return nil
         }
         return model.entries.first { $0.id == game }
@@ -33,9 +33,11 @@ public struct RootView: View {
     @ViewBuilder
     private var page: some View {
         switch navigator.section {
-        case .library, .developer:
+        case .library, .installed, .developer:
             if let entry = openEntry {
                 GamePage(entry: entry)
+            } else if navigator.section == .installed {
+                InstalledPage()
             } else if navigator.section == .developer {
                 DeveloperPage()
             } else {

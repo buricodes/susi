@@ -56,7 +56,7 @@ struct CoverArt: View {
         tile
             .overlay {
                 if let image {
-                    Image(nsImage: image).resizable().interpolation(.high).scaledToFill()
+                    Image(nsImage: image).resizable().interpolation(.high).scaledToFill().allowsHitTesting(false)
                 } else if showsName {
                     VStack(spacing: 8) {
                         GameIconView(program: entry.executable)

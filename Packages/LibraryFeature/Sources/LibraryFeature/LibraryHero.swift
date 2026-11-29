@@ -48,7 +48,7 @@ struct LibraryHero: View {
         .overlay { shape.stroke(Glass.rule, lineWidth: 1) }
         .shadow(color: .black.opacity(0.45), radius: 30, y: 16)
         .overlay(alignment: .topTrailing) {
-            SearchField().frame(width: Self.searchNotch.width - 14, height: Self.searchNotch.height - 14)
+            SearchDropdown().frame(width: Self.searchNotch.width - 14).padding(.top, 2)
         }
         .onHover { isHovered = $0 }
         .task(id: isHovered) {

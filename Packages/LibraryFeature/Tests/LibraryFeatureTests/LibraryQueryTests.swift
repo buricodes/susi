@@ -44,6 +44,16 @@ struct LibraryQueryTests {
         #expect(LibraryShelf.of(Self.elden) == .games)
     }
 
+    @Test func installedHoldsOnlyGamesReadyToPlay() {
+        let notInstalled = EpicGame(
+            appName: "Payday", namespace: "3b66", catalogItemID: "d916", title: "PAYDAY 2", cover: nil,
+            isInstalled: false)
+
+        let installed = LibraryItem.installed(Self.entries, epic: [Self.hitman, notInstalled])
+
+        #expect(installed.map(\.name) == ["Elden", "cyberpunk", "HITMAN"])
+    }
+
     @Test func sortsByStatusWithProblemsFirstThenGamesNotStartedHere() {
         #expect(
             Self.names(LibraryQuery(sort: .status)) == ["Elden", "cyberpunk", "HITMAN", "Red Dead Redemption 2"])

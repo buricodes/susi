@@ -9,7 +9,7 @@ struct RemoteImage: View {
     var body: some View {
         Group {
             if let image {
-                Image(nsImage: image).resizable().interpolation(.high).scaledToFill()
+                Image(nsImage: image).resizable().interpolation(.high).scaledToFill().allowsHitTesting(false)
             } else {
                 Glass.raised
             }

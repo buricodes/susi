@@ -15,7 +15,7 @@ struct GameGraphicsTab: View {
 
     var body: some View {
         let isBusy = model.activity(of: entry.id).kind == .busy
-        HStack(alignment: .top, spacing: 12) {
+        Group {
             GlassGroup(title: "Default graphics") {
                 VStack(alignment: .leading, spacing: 6) {
                     ForEach(choices, id: \.self) { backend in
@@ -31,7 +31,6 @@ struct GameGraphicsTab: View {
                         Glass.muted)
                 }
             }
-            .frame(width: 320)
             GlassGroup(title: "Programs with their own graphics choice") {
                 overridesTable
                 addRow
@@ -41,13 +40,13 @@ struct GameGraphicsTab: View {
                     }
                 }
             }
-        }
-        .task(id: typedProgram) {
-            isUnknownProgram = false
-            guard !typedProgram.isEmpty, (try? await Task.sleep(for: Self.typingPause)) != nil else {
-                return
+            .task(id: typedProgram) {
+                isUnknownProgram = false
+                guard !typedProgram.isEmpty, (try? await Task.sleep(for: Self.typingPause)) != nil else {
+                    return
+                }
+                isUnknownProgram = await !model.hasProgram(named: typedProgram, in: entry)
             }
-            isUnknownProgram = await !model.hasProgram(named: typedProgram, in: entry)
         }
     }
 

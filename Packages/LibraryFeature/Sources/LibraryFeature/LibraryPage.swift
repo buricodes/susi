@@ -93,7 +93,17 @@ struct SearchField: View {
         HStack(spacing: 10) {
             GlassIconView(.search)
             TextField("Search games", text: $navigator.query.text).textFieldStyle(.plain)
+                .onExitCommand { navigator.query.text = "" }
                 .accessibilityLabel("Search games by name")
+            if !navigator.query.text.isEmpty {
+                Button {
+                    navigator.query.text = ""
+                } label: {
+                    Image(systemName: "xmark.circle.fill").foregroundStyle(Glass.muted)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Clear search")
+            }
         }
         .padding(.horizontal, 16)
         .frame(height: 40)

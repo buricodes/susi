@@ -5,7 +5,7 @@ struct GameGeneralTab: View {
     let entry: LibraryEntry
 
     var body: some View {
-        HStack(alignment: .top, spacing: 12) {
+        Group {
             GameStatusGroup(entry: entry)
             GameInformationGroup(entry: entry)
         }

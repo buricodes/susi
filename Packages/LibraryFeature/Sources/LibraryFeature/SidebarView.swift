@@ -13,6 +13,7 @@ struct SidebarView: View {
             header
             VStack(spacing: 2) {
                 row(.library, icon: .library, count: gameCount)
+                row(.installed, icon: .play, count: LibraryItem.installed(model.entries, epic: model.epicGames).count)
                 row(.developer, icon: .program, count: LibraryItem.developer(model.entries).count)
                 row(.runtimes, icon: .chip, count: model.runtimeStatuses.count)
                 row(.diagnostics, icon: .diagnostics, count: model.lastLaunches.count)
