@@ -75,16 +75,6 @@ extension AppModel {
         }
     }
 
-    func followRunningSteam() {
-        guard hasSteam else {
-            return
-        }
-        Task { await followSteamClientOutsideSusi() }
-        for entry in entries where entry.steamAppID != nil {
-            Task { await followSteamGameIfRunning(entry) }
-        }
-    }
-
     func playSteamGame(_ entry: LibraryEntry, appID: Int) async {
         do {
             let steam = try await steamController()
@@ -213,7 +203,7 @@ extension AppModel {
         activities[entry.id] = .closed
     }
 
-    private func followSteamGameIfRunning(_ entry: LibraryEntry) async {
+    func followSteamGameIfRunning(_ entry: LibraryEntry) async {
         do {
             let steam = try await steamController()
             guard !activity(of: entry.id).isActive, try await steam.isRunning(installFolder: entry.gameFolder) else {
@@ -225,7 +215,7 @@ extension AppModel {
         }
     }
 
-    private func followSteamClientOutsideSusi() async {
+    func followSteamClientOutsideSusi() async {
         do {
             let steam = try await steamController()
             guard !activity(of: SteamClient.gameID).isActive, try await steam.isClientRunning() else {

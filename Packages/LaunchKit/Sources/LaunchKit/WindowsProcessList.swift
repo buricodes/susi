@@ -1,3 +1,4 @@
+import Darwin
 import Foundation
 import RuntimeKit
 
@@ -28,16 +29,35 @@ public struct WindowsProcessList: Sendable {
         guard result.exitCode == 0 else {
             throw SteamError.processListUnavailable(exitCode: result.exitCode)
         }
-        let wanted = paths.map { $0.lowercased() }
+        let wanted = paths.map(Self.normalised)
         return result.standardOutput.split(separator: "\n").compactMap { line in
             let fields = line.split(separator: " ", maxSplits: 2, omittingEmptySubsequences: true)
             guard fields.count == 3, let processID = Int32(fields[0]), let seconds = Self.seconds(in: fields[1]) else {
                 return nil
             }
             let commandLine = fields[2].drop { $0 == " " || $0 == "\"" }.lowercased()
-            return wanted.contains { commandLine.hasPrefix($0) }
+            return Self.starts(Self.normalised(commandLine), with: wanted)
                 ? RunningProgram(processID: processID, commandLine: commandLine, processorSeconds: seconds) : nil
         }
+    }
+
+    public static func isRunning(_ program: RunningProgram, from paths: [String]) -> Bool {
+        starts(normalised(program.commandLine), with: paths.map(normalised))
+    }
+
+    public func signal(_ signal: Int32, toProgramsFrom paths: [String]) async throws -> Int32? {
+        for processID in try await processIDs(runningFrom: paths) where kill(processID, signal) != 0 && errno != ESRCH {
+            return errno
+        }
+        return nil
+    }
+
+    static func normalised(_ path: some StringProtocol) -> String {
+        path.lowercased().replacingOccurrences(of: "\\", with: "/")
+    }
+
+    private static func starts(_ commandLine: String, with paths: [String]) -> Bool {
+        paths.contains { commandLine.hasPrefix($0) }
     }
 
     static func seconds(in time: Substring) -> Double? {

@@ -67,6 +67,7 @@ public final class AppModel {
     var catalogue = ProfileCatalogue(profiles: [])
     var steamUpdateRestarts = 0
     var handedOverGames: Set<GameID> = []
+    var busyStores: Set<LibraryStore> = []
 
     public init(environment: AppEnvironment) {
         self.environment = environment
@@ -97,7 +98,7 @@ public final class AppModel {
         isShowingWelcome = !settings.hasSeenWelcome
         await findSteamGames()
         await findEpicGames()
-        followRunningSteam()
+        Task { await watchStores() }
     }
 
     public func activity(of game: GameID) -> GameActivity {
@@ -132,10 +133,6 @@ public final class AppModel {
             isOn
             ? settings.performanceOverlayGames + [game] : settings.performanceOverlayGames.filter { $0 != game }
         save(settings, named: AppSettings.name)
-    }
-
-    public func showWelcome() {
-        isShowingWelcome = true
     }
 
     public func finishWelcome() {

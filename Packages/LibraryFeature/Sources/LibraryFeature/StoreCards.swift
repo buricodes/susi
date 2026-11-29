@@ -61,6 +61,7 @@ struct StoreGameCard: View {
     let store: LibraryStore
     let cover: StoreCover
     let status: String
+    var statusKind: GameActivity.Kind?
     var steamAppID: Int?
     let symbol: String
     let help: String
@@ -99,7 +100,14 @@ struct StoreGameCard: View {
     private var caption: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(name).font(.system(size: 14, weight: .semibold)).lineLimit(2)
-            Text(status).font(.system(size: 11.5, weight: .medium)).foregroundStyle(Glass.muted)
+            HStack(spacing: 6) {
+                if let statusKind {
+                    StatusDot(kind: statusKind, size: 6)
+                }
+                Text(status).lineLimit(1)
+            }
+            .font(.system(size: 11.5, weight: .medium))
+            .foregroundStyle(statusKind.map(Glass.colour) ?? Glass.muted)
             SteamFacts(appID: steamAppID)
         }
         .padding(.trailing, 46)
@@ -110,7 +118,7 @@ struct StoreGameCard: View {
         Image(systemName: symbol).font(.system(size: 13, weight: .bold))
             .foregroundStyle(Glass.primaryText)
             .frame(width: 38, height: 38)
-            .background(Glass.primaryFill, in: Circle())
+            .background(statusKind.map(Glass.colour) ?? Glass.primaryFill, in: Circle())
             .shadow(color: .black.opacity(0.4), radius: 8, y: 4)
     }
 }
@@ -127,7 +135,17 @@ extension StoreGameCard {
 
     @MainActor
     static func epic(_ game: EpicGame, model: AppModel) -> StoreGameCard {
-        StoreGameCard(
+        let activity = model.activity(of: game.gameID)
+        if activity.isActive {
+            let isNotResponding = model.isNotResponding(game.gameID)
+            return StoreGameCard(
+                name: game.title, store: .epic, cover: StoreCover(name: game.title, remote: game.cover),
+                status: model.statusTitle(of: game.gameID), statusKind: model.statusKind(of: game.gameID),
+                symbol: isNotResponding ? "xmark" : "stop.fill",
+                help: isNotResponding ? "Force quit \(game.title)" : "Stop \(game.title)"
+            ) { model.stop(game.gameID) }
+        }
+        return StoreGameCard(
             name: game.title, store: .epic, cover: StoreCover(name: game.title, remote: game.cover),
             status: game.isInstalled ? "Installed" : "Not installed",
             symbol: game.isInstalled ? "play.fill" : GlassIcon.download.symbol,
@@ -141,6 +159,7 @@ extension StoreGameCard {
             }
         }
     }
+
 }
 
 struct CardBadge: View {

@@ -22,6 +22,18 @@ extension AppModel {
         }
     }
 
+    public func isNotResponding(_ game: GameID) -> Bool {
+        frozenGames.contains(game) && activity(of: game) == .running
+    }
+
+    public func statusTitle(of game: GameID) -> String {
+        isNotResponding(game) ? "Not responding" : activity(of: game).title
+    }
+
+    public func statusKind(of game: GameID) -> GameActivity.Kind {
+        isNotResponding(game) ? .bad : activity(of: game).kind
+    }
+
     public func tryAnotherSetup(for game: GameID) {
         guard canTryAnotherSetup(game), let entry = entries.first(where: { $0.id == game }) else {
             return

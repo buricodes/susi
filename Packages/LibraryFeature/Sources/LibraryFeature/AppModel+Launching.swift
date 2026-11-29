@@ -24,7 +24,14 @@ extension AppModel {
     }
 
     public func stop(_ game: GameID) {
-        guard activity(of: game) == .running, let entry = entries.first(where: { $0.id == game }) else {
+        guard activity(of: game) == .running else {
+            return
+        }
+        if let epic = epicGames.first(where: { $0.gameID == game }) {
+            stopEpicGame(epic)
+            return
+        }
+        guard let entry = entries.first(where: { $0.id == game }) else {
             return
         }
         if entry.steamAppID != nil {

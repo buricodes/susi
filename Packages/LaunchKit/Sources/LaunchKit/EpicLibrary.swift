@@ -1,3 +1,4 @@
+import CoreModels
 import Foundation
 import ProfileKit
 
@@ -8,11 +9,17 @@ public struct EpicGame: Sendable, Equatable, Identifiable {
     public let title: String
     public let cover: URL?
     public let isInstalled: Bool
+    public let installFolder: URL?
 
     public var id: String { appName }
 
+    public var gameID: GameID {
+        GameID("epic-app-\(appName)")
+    }
+
     public init(
-        appName: String, namespace: String, catalogItemID: String, title: String, cover: URL?, isInstalled: Bool
+        appName: String, namespace: String, catalogItemID: String, title: String, cover: URL?, isInstalled: Bool,
+        installFolder: URL? = nil
     ) {
         self.appName = appName
         self.namespace = namespace
@@ -20,6 +27,7 @@ public struct EpicGame: Sendable, Equatable, Identifiable {
         self.title = title
         self.cover = cover
         self.isInstalled = isInstalled
+        self.installFolder = installFolder
     }
 
     public var launchAddress: String {
@@ -46,6 +54,13 @@ public enum EpicLibrary {
     static let windowsPlatform = "Windows"
     static let tallCover = "DieselGameBoxTall"
     public static let artworkHost = "cdn1.epicgames.com"
+    static let backgroundRelativePaths = [
+        "drive_c/Program Files/Epic Games/Launcher", "drive_c/Program Files (x86)/Epic Games",
+    ]
+
+    public static func backgroundFolders(in wineprefix: URL) -> [URL] {
+        backgroundRelativePaths.map { wineprefix.appending(path: $0, directoryHint: .isDirectory) }
+    }
 
     private struct CatalogItem: Decodable {
         struct Category: Decodable {
@@ -77,9 +92,11 @@ public enum EpicLibrary {
 
     private struct InstalledApp: Decodable {
         let appName: String?
+        let installLocation: String?
 
         private enum CodingKeys: String, CodingKey {
             case appName = "AppName"
+            case installLocation = "InstallLocation"
         }
     }
 
@@ -127,7 +144,7 @@ public enum EpicLibrary {
             .sorted { ($0.title.localizedLowercase, $0.appName) < ($1.title.localizedLowercase, $1.appName) }
     }
 
-    private static func game(from item: CatalogItem, installed: Set<String>) -> EpicGame? {
+    private static func game(from item: CatalogItem, installed: [String: URL?]) -> EpicGame? {
         guard item.categories?.contains(where: { $0.path == gamesCategory }) == true,
             item.mainGameItem?.id?.isEmpty ?? true,
             let release = item.releaseInfo?.first(where: { $0.platform?.contains(windowsPlatform) == true }),
@@ -139,18 +156,27 @@ public enum EpicLibrary {
         return EpicGame(
             appName: appName, namespace: namespace, catalogItemID: itemID, title: title,
             cover: item.keyImages?.first { $0.type == tallCover }?.url.flatMap(artworkAddress),
-            isInstalled: installed.contains(appName))
+            isInstalled: installed.keys.contains(appName), installFolder: installed[appName].flatMap { $0 })
     }
 
-    private static func installedApps(in wineprefix: URL) -> Set<String> {
+    private static func installedApps(in wineprefix: URL) -> [String: URL?] {
         let listed =
             read(wineprefix.appending(path: installedRelativePath))
             .flatMap { try? JSONDecoder().decode(Installed.self, from: $0) }?
-            .installationList?.compactMap { $0.appName.flatMap(identifier) } ?? []
-        return Set(listed).union(completeManifests(in: wineprefix))
+            .installationList ?? []
+        var apps: [String: URL?] = [:]
+        for app in listed {
+            if let appName = app.appName.flatMap(identifier) {
+                apps[appName] = app.installLocation.flatMap { WindowsPath.url(for: $0, in: wineprefix) }
+            }
+        }
+        for (appName, folder) in completeManifests(in: wineprefix) where apps[appName].flatMap({ $0 }) == nil {
+            apps[appName] = folder
+        }
+        return apps
     }
 
-    private static func completeManifests(in wineprefix: URL) -> [String] {
+    private static func completeManifests(in wineprefix: URL) -> [(String, URL)] {
         let folder = wineprefix.appending(path: manifestsRelativePath, directoryHint: .isDirectory)
         let files = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []
         return files.filter { $0.pathExtension == manifestExtension }.compactMap { file in
@@ -162,7 +188,7 @@ public enum EpicLibrary {
                 return nil
             }
             let executable = location.appending(path: program.replacingOccurrences(of: "\\", with: "/"))
-            return FileManager.default.fileExists(atPath: executable.path) ? appName : nil
+            return FileManager.default.fileExists(atPath: executable.path) ? (appName, location) : nil
         }
     }
 

@@ -22,10 +22,19 @@ struct SidebarView: View {
                 row(.preferences, icon: .gear, count: nil)
             }
             StoresSection()
-            if !active.isEmpty {
+            if !active.isEmpty || !model.activeEpicGames.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {
                     SidebarHeading(title: "Active now")
-                    ForEach(active) { ActiveGameRow(entry: $0) }
+                    ForEach(active) { entry in
+                        ActiveGameRow(game: entry.id, name: entry.displayName, opensPage: true) {
+                            CoverArt(entry: entry, showsName: false)
+                        }
+                    }
+                    ForEach(model.activeEpicGames) { game in
+                        ActiveGameRow(game: game.gameID, name: game.title, opensPage: false) {
+                            StoreCover(name: game.title, remote: game.cover, showsName: false)
+                        }
+                    }
                 }
             }
             Spacer(minLength: 0)
@@ -61,12 +70,16 @@ struct SidebarView: View {
         }
     }
 
+    private var activeCount: Int {
+        active.count + model.activeEpicGames.count
+    }
+
     private var summary: some View {
         VStack(spacing: 8) {
             summaryRow("Default Wine", model.defaultRuntimeName ?? "None")
             summaryRow("D3DMetal", model.hasD3DMetal ? "Imported" : "Not imported")
             summaryRow(
-                "Games", active.isEmpty ? "\(gameCount)" : "\(gameCount) · \(active.count) active")
+                "Games", activeCount == 0 ? "\(gameCount)" : "\(gameCount) · \(activeCount) active")
         }
         .font(.system(size: 12))
         .padding(12)
@@ -152,24 +165,23 @@ private struct StoresSection: View {
 
     private func detail(of store: LibraryStore) -> String {
         let activity = model.activity(of: store.launcher)
+        if activity == .running, model.isUsingLotsOfPower(store) {
+            return "Running · using a lot of power"
+        }
         if activity.isActive {
             return activity.title
         }
-        switch store {
-        case .steam:
-            let count = model.entries.filter { $0.steamAppID != nil }.count + model.uninstalledSteamGames.count
-            return count == 1 ? "1 game" : "\(count) games"
-        case .epic:
-            return model.epicGames.count == 1 ? "1 game" : "\(model.epicGames.count) games"
-        case .rockstar:
+        guard let counts = model.gameCounts(of: store) else {
             return "Launcher for Rockstar games"
         }
+        return counts.games == 1 ? "1 game" : "\(counts.games) games"
     }
 }
 
 private struct StoreTile: View {
     @Environment(AppModel.self) private var model
     @State private var isHovered = false
+    @State private var isConfirmingClose = false
     let store: LibraryStore
     let detail: String
     let action: () -> Void
@@ -177,70 +189,97 @@ private struct StoreTile: View {
     var body: some View {
         let isSetUp = model.entries.contains { $0.id == store.launcher }
         let activity = model.activity(of: store.launcher)
-        Button(action: action) {
-            HStack(spacing: 11) {
-                StoreMark(store: store, size: 22)
-                    .frame(width: 34, height: 34)
-                    .background(Glass.raised, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                    .overlay(alignment: .bottomTrailing) {
-                        if activity.isActive {
-                            StatusDot(kind: activity.kind).padding(2)
-                                .background(Glass.window, in: Circle()).offset(x: 3, y: 3)
+        let isBusy = activity == .running && model.isUsingLotsOfPower(store)
+        HStack(spacing: 8) {
+            Button(action: action) {
+                HStack(spacing: 11) {
+                    StoreMark(store: store, size: 22)
+                        .frame(width: 34, height: 34)
+                        .background(Glass.raised, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        .overlay(alignment: .bottomTrailing) {
+                            if activity.isActive {
+                                StatusDot(kind: isBusy ? .busy : activity.kind).padding(2)
+                                    .background(Glass.window, in: Circle()).offset(x: 3, y: 3)
+                            }
                         }
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(store.title).font(.system(size: 13.5, weight: .semibold))
+                        Text(detail).font(.system(size: 11))
+                            .foregroundStyle(
+                                isBusy
+                                    ? Glass.colour(of: .busy)
+                                    : activity.isActive ? Glass.colour(of: activity.kind) : Glass.muted
+                            )
+                            .lineLimit(1)
                     }
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(store.title).font(.system(size: 13.5, weight: .semibold))
-                    Text(detail).font(.system(size: 11))
-                        .foregroundStyle(activity.isActive ? Glass.colour(of: activity.kind) : Glass.muted)
-                        .lineLimit(1)
+                    Spacer(minLength: 0)
+                    if !isSetUp {
+                        Text("Set Up").font(.system(size: 11.5, weight: .semibold)).foregroundStyle(Glass.primaryText)
+                            .padding(.horizontal, 10).frame(height: 24)
+                            .background(Glass.primaryFill, in: Capsule())
+                    } else if activity != .running {
+                        Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold))
+                            .foregroundStyle(Glass.faint)
+                    }
                 }
-                Spacer(minLength: 0)
-                if isSetUp {
-                    Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold))
-                        .foregroundStyle(Glass.faint)
-                } else {
-                    Text("Set Up").font(.system(size: 11.5, weight: .semibold)).foregroundStyle(Glass.primaryText)
-                        .padding(.horizontal, 10).frame(height: 24)
-                        .background(Glass.primaryFill, in: Capsule())
-                }
+                .contentShape(Rectangle())
             }
-            .padding(.horizontal, 8)
-            .padding(.vertical, 7)
-            .background(isHovered ? Glass.selected : .clear, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-            .contentShape(Rectangle())
+            .buttonStyle(.plain)
+            .help(isSetUp ? "Open \(store.title)" : "Set up \(store.title)")
+            if isSetUp, activity == .running {
+                Button {
+                    if model.runningGames(of: store).isEmpty {
+                        model.closeStore(store)
+                    } else {
+                        isConfirmingClose = true
+                    }
+                } label: {
+                    Image(systemName: "power").font(.system(size: 11, weight: .bold))
+                        .frame(width: 26, height: 26)
+                        .background(isBusy ? Glass.colour(of: .busy).opacity(0.5) : Glass.raised, in: Circle())
+                }
+                .buttonStyle(.plain)
+                .help("Close \(store.title) and everything running in it")
+            }
         }
-        .buttonStyle(.plain)
+        .padding(.horizontal, 8)
+        .padding(.vertical, 7)
+        .background(isHovered ? Glass.selected : .clear, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         .onHover { isHovered = $0 }
-        .help(isSetUp ? "Open \(store.title)" : "Set up \(store.title)")
+        .closeStoreConfirmation(store, isPresented: $isConfirmingClose)
     }
 }
 
-private struct ActiveGameRow: View {
+private struct ActiveGameRow<Cover: View>: View {
     @Environment(AppModel.self) private var model
     @Environment(Navigator.self) private var navigator
     @State private var isHovered = false
-    let entry: LibraryEntry
+    let game: GameID
+    let name: String
+    let opensPage: Bool
+    @ViewBuilder let cover: Cover
 
     var body: some View {
-        let activity = model.activity(of: entry.id)
+        let activity = model.activity(of: game)
+        let isNotResponding = model.isNotResponding(game)
         HStack(spacing: 11) {
             Button {
-                navigator.open(entry.id)
+                navigator.open(game)
             } label: {
                 HStack(spacing: 11) {
-                    CoverArt(entry: entry, showsName: false).frame(width: 34, height: 34)
+                    cover.frame(width: 34, height: 34)
                         .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(entry.displayName).font(.system(size: 13.5, weight: .semibold)).lineLimit(1)
+                        Text(name).font(.system(size: 13.5, weight: .semibold)).lineLimit(1)
                         if activity.kind == .busy {
                             StripedProgress(height: 3)
                         } else {
                             HStack(spacing: 5) {
-                                StatusDot(kind: activity.kind)
-                                Text(activity.title).lineLimit(1)
+                                StatusDot(kind: model.statusKind(of: game))
+                                Text(model.statusTitle(of: game)).lineLimit(1)
                             }
                             .font(.system(size: 11))
-                            .foregroundStyle(Glass.colour(of: activity.kind))
+                            .foregroundStyle(Glass.colour(of: model.statusKind(of: game)))
                         }
                     }
                     Spacer(minLength: 0)
@@ -248,27 +287,30 @@ private struct ActiveGameRow: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .help(activity.kind == .busy ? activity.title : "Open \(entry.displayName)")
+            .disabled(!opensPage)
+            .help(opensPage ? "Open \(name)" : model.statusTitle(of: game))
             if activity == .running {
                 Button {
-                    model.stop(entry.id)
+                    model.stop(game)
                 } label: {
-                    Image(systemName: "stop.fill").font(.system(size: 10, weight: .bold))
+                    Image(systemName: isNotResponding ? "xmark" : "stop.fill").font(.system(size: 10, weight: .bold))
                         .frame(width: 26, height: 26)
-                        .background(isHovered ? Glass.selected : Glass.raised, in: Circle())
+                        .background(
+                            isNotResponding ? Glass.colour(of: .bad) : isHovered ? Glass.selected : Glass.raised,
+                            in: Circle())
                 }
                 .buttonStyle(.plain)
-                .help("Stop \(entry.displayName)")
+                .help(isNotResponding ? "Force quit \(name)" : "Stop \(name)")
             }
         }
         .padding(.horizontal, 8)
         .padding(.vertical, 7)
         .frame(maxWidth: .infinity)
         .background(
-            isHovered ? Glass.selected : Glass.colour(of: activity.kind).opacity(0.07),
+            isHovered ? Glass.selected : Glass.colour(of: model.statusKind(of: game)).opacity(0.07),
             in: RoundedRectangle(cornerRadius: 12, style: .continuous)
         )
         .onHover { isHovered = $0 }
-        .animation(Glass.motion, value: activity.kind)
+        .animation(Glass.motion, value: model.statusKind(of: game))
     }
 }

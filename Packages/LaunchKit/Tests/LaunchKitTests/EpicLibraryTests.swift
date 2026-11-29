@@ -75,7 +75,9 @@ struct EpicLibraryTests {
         let games = EpicLibrary.games(in: wineprefix)
 
         #expect(games.first { $0.appName == "Barbet" }?.isInstalled == true)
+        #expect(games.first { $0.appName == "Barbet" }?.installFolder?.lastPathComponent == "HITMAN")
         #expect(games.first { $0.appName == "Cities" }?.isInstalled == false)
+        #expect(games.first { $0.appName == "Cities" }?.installFolder == nil)
     }
 
     @Test func buildsTheLaunchersAddresses() {

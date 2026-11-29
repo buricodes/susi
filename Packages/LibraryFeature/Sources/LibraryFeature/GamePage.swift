@@ -8,7 +8,11 @@ struct GamePage: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
-                GameBanner(entry: entry)
+                if let store = LibraryStore.allCases.first(where: { $0.launcher == entry.id }) {
+                    StoreBanner(entry: entry, store: store)
+                } else {
+                    GameBanner(entry: entry)
+                }
                 GameStoreDetails(entry: entry)
                 Text("Settings and technical details").font(Glass.heading(20)).padding(.top, 8)
                 MasonryLayout {
@@ -86,9 +90,6 @@ private struct GameBanner: View {
     }
 
     private var subtitle: String {
-        if entry.id == SteamClient.gameID {
-            return "Steam client · its own Windows environment"
-        }
         if let appID = entry.steamAppID {
             return "Steam game · App \(appID)"
         }

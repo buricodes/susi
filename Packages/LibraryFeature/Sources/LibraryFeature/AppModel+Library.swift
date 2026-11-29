@@ -3,6 +3,10 @@ import Foundation
 import LaunchKit
 
 extension AppModel {
+    public func showWelcome() {
+        isShowingWelcome = true
+    }
+
     func artwork(_ kind: SteamArtwork.Kind, for entry: LibraryEntry) async -> URL? {
         guard let appID = entry.steamAppID else {
             return nil

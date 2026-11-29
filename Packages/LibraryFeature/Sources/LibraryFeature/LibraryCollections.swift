@@ -62,18 +62,18 @@ private struct GameCard: View {
         .buttonStyle(.plain)
         .onHover { isHovered = $0 }
         .overlay(alignment: .bottomTrailing) { QuickAction(entry: entry, activity: activity).padding(12) }
-        .accessibilityLabel("\(entry.displayName), \(activity.title)")
+        .accessibilityLabel("\(entry.displayName), \(model.statusTitle(of: entry.id))")
     }
 
     private func caption(_ activity: GameActivity) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(entry.displayName).font(.system(size: 14, weight: .semibold)).lineLimit(2)
             HStack(alignment: .firstTextBaseline, spacing: 6) {
-                StatusDot(kind: activity.kind, size: 6)
-                Text(activity.title).lineLimit(2)
+                StatusDot(kind: model.statusKind(of: entry.id), size: 6)
+                Text(model.statusTitle(of: entry.id)).lineLimit(2)
             }
             .font(.system(size: 11.5, weight: .medium))
-            .foregroundStyle(Glass.colour(of: activity.kind))
+            .foregroundStyle(Glass.colour(of: model.statusKind(of: entry.id)))
             SteamFacts(appID: entry.steamAppID)
         }
         .padding(.trailing, 46)
@@ -93,6 +93,10 @@ private struct QuickAction: View {
             ProgressView().controlSize(.small).frame(width: 38, height: 38)
                 .background(Glass.window.opacity(0.6), in: Circle())
                 .accessibilityLabel("\(entry.displayName) is busy")
+        case .running where model.isNotResponding(entry.id):
+            circle("xmark", fill: Glass.colour(of: .bad), help: "Force quit \(entry.displayName)") {
+                model.stop(entry.id)
+            }
         case .running:
             circle("stop.fill", fill: Glass.colour(of: .running), help: "Stop \(entry.displayName)") {
                 model.stop(entry.id)
@@ -154,7 +158,9 @@ struct LibraryList: View {
                         .help("Install \(game.name) in Steam")
                     case .epic(let game):
                         Button {
-                            if game.isInstalled {
+                            if model.activity(of: game.gameID) == .running {
+                                model.stop(game.gameID)
+                            } else if game.isInstalled {
                                 model.playEpicGame(game)
                             } else {
                                 model.installEpicGame(game)
@@ -181,10 +187,10 @@ struct LibraryList: View {
                 Text(entry.displayName).font(Glass.bold).lineLimit(1)
             },
             HStack(spacing: 6) {
-                StatusDot(kind: activity.kind)
-                Text(activity.title).lineLimit(1)
+                StatusDot(kind: model.statusKind(of: entry.id))
+                Text(model.statusTitle(of: entry.id)).lineLimit(1)
             }
-            .foregroundStyle(Glass.colour(of: activity.kind)),
+            .foregroundStyle(Glass.colour(of: model.statusKind(of: entry.id))),
             Text(LibraryQuery.store(of: entry)?.title ?? "Added by hand"),
             Text(model.graphicsName(for: entry)).lineLimit(1),
             Text(model.runtimeName(for: entry)).lineLimit(1)
@@ -202,9 +208,11 @@ struct LibraryList: View {
     private func row(_ game: EpicGame) -> some View {
         storeRow(
             game.title, cover: StoreCover(name: game.title, remote: game.cover, showsName: false), store: .epic,
-            status: game.isInstalled
-                ? Label("Installed · Play", systemImage: "play.fill")
-                : Label("Not installed · Install", systemImage: GlassIcon.download.symbol))
+            status: model.activity(of: game.gameID).isActive
+                ? Label("\(model.statusTitle(of: game.gameID)) · Stop", systemImage: "stop.fill")
+                : game.isInstalled
+                    ? Label("Installed · Play", systemImage: "play.fill")
+                    : Label("Not installed · Install", systemImage: GlassIcon.download.symbol))
     }
 
     private func storeRow(

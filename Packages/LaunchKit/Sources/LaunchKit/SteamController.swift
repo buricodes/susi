@@ -111,10 +111,8 @@ public struct SteamController: Sendable {
     }
 
     private func signal(_ signal: Int32, toProcessesFrom paths: [String]) async throws {
-        for processID in try await processes.processIDs(runningFrom: paths) {
-            guard kill(processID, signal) == 0 || errno == ESRCH else {
-                throw SteamError.cannotStop(errorNumber: errno)
-            }
+        if let errorNumber = try await processes.signal(signal, toProgramsFrom: paths) {
+            throw SteamError.cannotStop(errorNumber: errorNumber)
         }
     }
 
