@@ -11,7 +11,8 @@ struct SidebarView: View {
             Color.clear.frame(height: 18).contentShape(Rectangle()).gesture(WindowDragGesture())
             header
             VStack(spacing: 2) {
-                row(.library, icon: .library, count: model.entries.count)
+                row(.library, icon: .library, count: gameCount)
+                row(.developer, icon: .program, count: LibraryItem.developer(model.entries).count)
                 row(.runtimes, icon: .chip, count: model.runtimeStatuses.count)
                 row(.diagnostics, icon: .diagnostics, count: model.lastLaunches.count)
                 row(.preferences, icon: .gear, count: nil)
@@ -42,6 +43,10 @@ struct SidebarView: View {
         .padding(.horizontal, 6)
     }
 
+    private var gameCount: Int {
+        LibraryItem.games(model.entries, notInstalled: model.uninstalledSteamGames, epic: model.epicGames).count
+    }
+
     private var active: [LibraryEntry] {
         model.entries.filter { [.running, .busy].contains(model.activity(of: $0.id).kind) }
     }
@@ -51,7 +56,7 @@ struct SidebarView: View {
             summaryRow("Default Wine", model.defaultRuntimeName ?? "None")
             summaryRow("D3DMetal", model.hasD3DMetal ? "Imported" : "Not imported")
             summaryRow(
-                "Games", active.isEmpty ? "\(model.entries.count)" : "\(model.entries.count) · \(active.count) active")
+                "Games", active.isEmpty ? "\(gameCount)" : "\(gameCount) · \(active.count) active")
         }
         .font(.system(size: 12))
         .padding(12)
@@ -108,32 +113,50 @@ private struct StoresSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             SidebarHeading(title: "Stores")
-            store("Steam", letter: "S", tint: 0x1B2838, isSetUp: model.hasSteam, client: .steam)
-            store("Epic Games", letter: "E", tint: 0x2A2A2E, isSetUp: model.hasEpicGamesLauncher, client: .epic)
-            store("Rockstar", letter: "R", tint: 0x3A2A10, isSetUp: model.hasRockstarLauncher, client: .rockstar)
+            store(.steam, isSetUp: model.hasSteam, client: .steam)
+            store(.epic, isSetUp: model.hasEpicGamesLauncher, client: .epic)
+            store(.rockstar, isSetUp: model.hasRockstarLauncher, client: .rockstar)
         }
     }
 
-    private func store(
-        _ name: String, letter: String, tint: UInt32, isSetUp: Bool, client: ClientSetupDialog.Client
-    ) -> some View {
-        HStack(spacing: 12) {
-            Text(letter).font(.system(size: 11, weight: .bold))
-                .frame(width: 22, height: 22)
-                .background(Color(hex: tint), in: RoundedRectangle(cornerRadius: 7, style: .continuous))
-            Text(name).font(.system(size: 14, weight: .medium))
-            Spacer()
-            if isSetUp {
-                Label("Set up", systemImage: "checkmark").font(.system(size: 12))
-                    .foregroundStyle(Glass.colour(of: .running))
-            } else {
+    @ViewBuilder
+    private func store(_ store: LibraryStore, isSetUp: Bool, client: ClientSetupDialog.Client) -> some View {
+        if isSetUp {
+            Button {
+                navigator.show(.library)
+                navigator.open(store.launcher)
+            } label: {
+                row(store) {
+                    let activity = model.activity(of: store.launcher)
+                    HStack(spacing: 6) {
+                        StatusDot(kind: activity.kind)
+                        Text(activity.isActive ? activity.title : "Ready").lineLimit(1)
+                    }
+                    .font(.system(size: 12))
+                    .foregroundStyle(Glass.colour(of: activity.kind))
+                }
+            }
+            .buttonStyle(.plain)
+            .help("Open \(store.title)")
+        } else {
+            row(store) {
                 Button("Set Up") { navigator.dialog = .setUp(client) }
                     .buttonStyle(GlassButtonStyle(height: 24))
                     .font(.system(size: 12))
             }
         }
+    }
+
+    private func row(_ store: LibraryStore, @ViewBuilder trailing: () -> some View) -> some View {
+        HStack(spacing: 12) {
+            StoreMark(store: store)
+            Text(store.title).font(.system(size: 14, weight: .medium))
+            Spacer()
+            trailing()
+        }
         .padding(.horizontal, 12)
         .frame(height: 36)
+        .contentShape(Rectangle())
     }
 }
 

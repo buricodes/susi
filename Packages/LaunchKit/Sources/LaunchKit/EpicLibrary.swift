@@ -1,0 +1,160 @@
+import Foundation
+import ProfileKit
+
+public struct EpicGame: Sendable, Equatable, Identifiable {
+    public let appName: String
+    public let namespace: String
+    public let catalogItemID: String
+    public let title: String
+    public let cover: URL?
+    public let isInstalled: Bool
+
+    public var id: String { appName }
+
+    public init(
+        appName: String, namespace: String, catalogItemID: String, title: String, cover: URL?, isInstalled: Bool
+    ) {
+        self.appName = appName
+        self.namespace = namespace
+        self.catalogItemID = catalogItemID
+        self.title = title
+        self.cover = cover
+        self.isInstalled = isInstalled
+    }
+
+    public var launchAddress: String {
+        address(action: "launch&silent=true")
+    }
+
+    public var installAddress: String {
+        address(action: "install")
+    }
+
+    private func address(action: String) -> String {
+        "\(EpicLibrary.launcherScheme)://apps/\(namespace)%3A\(catalogItemID)%3A\(appName)?action=\(action)"
+    }
+}
+
+public enum EpicLibrary {
+    static let maximumFileBytes = 32 * 1_048_576
+    static let catalogRelativePath = "drive_c/ProgramData/Epic/EpicGamesLauncher/Data/Catalog/catcache.bin"
+    static let installedRelativePath = "drive_c/ProgramData/Epic/UnrealEngineLauncher/LauncherInstalled.dat"
+    static let launcherScheme = "com.epicgames.launcher"
+    static let gamesCategory = "games"
+    static let windowsPlatform = "Windows"
+    static let tallCover = "DieselGameBoxTall"
+    public static let artworkHost = "cdn1.epicgames.com"
+
+    private struct CatalogItem: Decodable {
+        struct Category: Decodable {
+            let path: String?
+        }
+
+        struct Image: Decodable {
+            let type: String?
+            let url: String?
+        }
+
+        struct Release: Decodable {
+            let appId: String?
+            let platform: [String]?
+        }
+
+        struct MainGame: Decodable {
+            let id: String?
+        }
+
+        let id: String?
+        let namespace: String?
+        let title: String?
+        let categories: [Category]?
+        let keyImages: [Image]?
+        let releaseInfo: [Release]?
+        let mainGameItem: MainGame?
+    }
+
+    private struct InstalledApp: Decodable {
+        let appName: String?
+
+        private enum CodingKeys: String, CodingKey {
+            case appName = "AppName"
+        }
+    }
+
+    private struct Installed: Decodable {
+        let installationList: [InstalledApp]?
+
+        private enum CodingKeys: String, CodingKey {
+            case installationList = "InstallationList"
+        }
+    }
+
+    public static func games(in wineprefix: URL) -> [EpicGame] {
+        guard let catalog = read(wineprefix.appending(path: catalogRelativePath)),
+            let decoded = Data(base64Encoded: catalog, options: .ignoreUnknownCharacters),
+            let items = try? JSONDecoder().decode([CatalogItem].self, from: decoded)
+        else {
+            return []
+        }
+        let installed = installedApps(in: wineprefix)
+        var seen: Set<String> = []
+        return items.compactMap { game(from: $0, installed: installed) }
+            .filter { seen.insert($0.appName).inserted }
+            .sorted { ($0.title.localizedLowercase, $0.appName) < ($1.title.localizedLowercase, $1.appName) }
+    }
+
+    private static func game(from item: CatalogItem, installed: Set<String>) -> EpicGame? {
+        guard item.categories?.contains(where: { $0.path == gamesCategory }) == true,
+            item.mainGameItem?.id?.isEmpty ?? true,
+            let release = item.releaseInfo?.first(where: { $0.platform?.contains(windowsPlatform) == true }),
+            let appName = release.appId.flatMap(identifier), let namespace = item.namespace.flatMap(identifier),
+            let itemID = item.id.flatMap(identifier), let title = item.title.flatMap(displayName)
+        else {
+            return nil
+        }
+        return EpicGame(
+            appName: appName, namespace: namespace, catalogItemID: itemID, title: title,
+            cover: item.keyImages?.first { $0.type == tallCover }?.url.flatMap(artworkAddress),
+            isInstalled: installed.contains(appName))
+    }
+
+    private static func installedApps(in wineprefix: URL) -> Set<String> {
+        guard let data = read(wineprefix.appending(path: installedRelativePath)),
+            let list = try? JSONDecoder().decode(Installed.self, from: data)
+        else {
+            return []
+        }
+        return Set(list.installationList?.compactMap { $0.appName.flatMap(identifier) } ?? [])
+    }
+
+    private static func identifier(_ value: String) -> String? {
+        let allowed = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "-_"))
+        guard !value.isEmpty, value.count <= 64, value.unicodeScalars.allSatisfy(allowed.contains) else {
+            return nil
+        }
+        return value
+    }
+
+    private static func displayName(_ name: String) -> String? {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, trimmed.unicodeScalars.allSatisfy({ !CharacterSet.controlCharacters.contains($0) })
+        else {
+            return nil
+        }
+        return String(trimmed.prefix(ProfileRules.displayNameMaximum))
+    }
+
+    private static func artworkAddress(_ address: String) -> URL? {
+        guard let url = URL(string: address), url.scheme == "https", url.host() == artworkHost else {
+            return nil
+        }
+        return url
+    }
+
+    private static func read(_ file: URL) -> Data? {
+        guard let size = (try? file.resourceValues(forKeys: [.fileSizeKey]))?.fileSize, size <= maximumFileBytes else {
+            return nil
+        }
+        return try? Data(contentsOf: file)
+    }
+}

@@ -36,7 +36,7 @@ extension AppModel {
     }
 
     func runtimeName(for entry: LibraryEntry) -> String {
-        guard !LibraryQuery.isSteam(entry) else {
+        guard LibraryQuery.store(of: entry) != .steam else {
             return "Steam environment"
         }
         return entry.runtimeInstallation.map(RuntimeNaming.displayName) ?? defaultRuntimeName ?? "None"

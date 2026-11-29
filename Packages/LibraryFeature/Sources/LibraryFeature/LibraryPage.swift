@@ -5,30 +5,33 @@ import SwiftUI
 struct LibraryPage: View {
     @Environment(AppModel.self) private var model
     @Environment(Navigator.self) private var navigator
-    @State private var picked: GameID?
 
     var body: some View {
-        let items = LibraryItem.all(model.entries, notInstalled: model.uninstalledSteamGames)
+        let items = LibraryItem.games(
+            model.entries, notInstalled: model.uninstalledSteamGames, epic: model.epicGames)
         let shown = navigator.query.apply(to: items) { model.activity(of: $0).kind }
         ScrollView {
             VStack(alignment: .leading, spacing: 26) {
-                LibraryHeader()
+                LibraryHeader(title: "Library") { EmptyView() }
                 if let message = message(showing: shown, of: items) {
                     message
                 } else {
-                    if !navigator.query.isNarrowed, let featured {
-                        LibraryHero(entry: featured, recent: recent, picked: $picked)
+                    if !navigator.query.isNarrowed, !heroSlides.isEmpty {
+                        LibraryHero(slides: heroSlides)
                     }
                     YourGamesSection(items: items, shown: shown)
                 }
-                if !model.settings.hidesPopularGames, !navigator.query.isNarrowed, !popular.isEmpty {
-                    PopularSection(games: popular)
+                let morePopular = Array(popular.dropFirst(HeroSlide.popularLimit))
+                if !model.settings.hidesPopularGames, !navigator.query.isNarrowed, !morePopular.isEmpty {
+                    PopularSection(games: morePopular)
                 }
             }
             .padding(EdgeInsets(top: 22, leading: 14, bottom: 30, trailing: 30))
         }
         .scrollIndicators(.hidden)
-        .task(id: model.activity(of: SteamClient.gameID)) { await model.followSteamLibrary() }
+        .task(id: [model.activity(of: SteamClient.gameID), model.activity(of: EpicGamesLauncher.gameID)]) {
+            await model.followStoreLibraries()
+        }
     }
 
     private var popular: [PopularGame] {
@@ -36,13 +39,14 @@ struct LibraryPage: View {
             excluding: Set(model.ownedSteamGames.map(\.appID) + model.entries.compactMap(\.steamAppID)))
     }
 
-    private var recent: [LibraryEntry] {
-        LibraryHighlights.recent(model.entries) { model.activity(of: $0).kind }
+    private var games: [LibraryEntry] {
+        model.entries.filter { LibraryShelf.of($0) == .games }
     }
 
-    private var featured: LibraryEntry? {
-        model.entries.first { $0.id == picked }
-            ?? LibraryHighlights.featured(model.entries) { model.activity(of: $0).kind }
+    private var heroSlides: [HeroSlide] {
+        HeroSlide.slides(
+            featured: LibraryHighlights.featured(games) { model.activity(of: $0).kind },
+            popular: model.settings.hidesPopularGames ? [] : popular)
     }
 
     private func message(showing shown: [LibraryItem], of items: [LibraryItem]) -> LibraryMessage? {
@@ -55,8 +59,10 @@ struct LibraryPage: View {
         }
         if items.isEmpty {
             return LibraryMessage(
-                title: "No games yet", text: "Add a Windows game you already have installed.", action: "Add Game…"
-            ) { navigator.dialog = .addGame }
+                title: "No games yet",
+                text: "Set up Steam or Epic Games and sign in. The games on your account appear here.",
+                action: model.hasSteam ? "Set Up Epic Games" : "Set Up Steam"
+            ) { navigator.dialog = .setUp(model.hasSteam ? .epic : .steam) }
         }
         guard shown.isEmpty else {
             return nil
@@ -70,14 +76,15 @@ struct LibraryPage: View {
     }
 }
 
-private struct LibraryHeader: View {
-    @Environment(AppModel.self) private var model
+struct LibraryHeader<Accessory: View>: View {
     @Environment(Navigator.self) private var navigator
+    let title: String
+    @ViewBuilder let accessory: Accessory
 
     var body: some View {
         @Bindable var navigator = navigator
         HStack(spacing: 12) {
-            Text("Library").font(Glass.heading(26))
+            Text(title).font(Glass.heading(26))
             Spacer()
             HStack(spacing: 10) {
                 GlassIconView(.search)
@@ -88,21 +95,7 @@ private struct LibraryHeader: View {
             .frame(width: 280, height: 40)
             .background(Glass.panel, in: Capsule())
             .overlay { Capsule().strokeBorder(Glass.rule) }
-            if model.hasSteam {
-                Button {
-                    Task { await model.findSteamGames() }
-                } label: {
-                    Label("Find Steam Games", systemImage: "arrow.triangle.2.circlepath")
-                }
-                .buttonStyle(GlassButtonStyle(height: 40))
-            }
-            Button {
-                navigator.dialog = .addGame
-            } label: {
-                Label("Add Game", systemImage: "plus")
-            }
-            .buttonStyle(GlassButtonStyle(isPrimary: true, height: 40))
-            .keyboardShortcut("n")
+            accessory
         }
         .frame(height: 44)
     }

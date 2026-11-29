@@ -17,7 +17,7 @@ The maintainer replaced the retro design with a dark one: translucent "glass" pa
 * **Library:** a header with search, Find Steam Games and Add Game; a large panel for one game with up to four recently played games beside it (`LibraryHighlights`: running games first, then games that need attention, busy games and the latest good run); then the games with filter, sort and icons or list.
 * **Game page:** a banner with the game's Steam header art, status and Play, Stop or Try Another Setup, then the existing groups as cards in two columns.
 * **Popular games** were left out at first and are now decided in ADR 0028.
-* The interface is dark only.
+* The interface is dark only. The window background is macOS's own translucent material (`NSVisualEffectView`, blending with what is behind the window) instead of painted glows, at the maintainer's request.
 
 ## Consequences
 

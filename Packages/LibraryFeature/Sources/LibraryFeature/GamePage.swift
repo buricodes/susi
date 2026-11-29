@@ -77,7 +77,7 @@ private struct GameBanner: View {
             Button {
                 navigator.openGame = nil
             } label: {
-                Label("Library", systemImage: GlassIcon.back.symbol)
+                Label(navigator.section.title, systemImage: GlassIcon.back.symbol)
             }
             .buttonStyle(GlassButtonStyle(height: 34))
             .padding(20)

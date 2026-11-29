@@ -1,118 +1,5 @@
-import AppKit
 import LaunchKit
 import SwiftUI
-
-enum StoreArtwork {
-    static let session = URLSession(configuration: .ephemeral)
-
-    static func download(_ address: URL) async -> Data? {
-        guard address.scheme == "https", address.host() == SteamArtwork.storeHost,
-            let (data, response) = try? await session.data(from: address),
-            (response as? HTTPURLResponse)?.statusCode == 200
-        else {
-            return nil
-        }
-        return data
-    }
-}
-
-struct SteamCover: View {
-    @Environment(AppModel.self) private var model
-    let appID: Int
-    let name: String
-    @State private var image: NSImage?
-
-    var body: some View {
-        RadialGradient(
-            colors: [Glass.tile(for: name), Glass.window.opacity(0.9)], center: UnitPoint(x: 0.5, y: 0.3),
-            startRadius: 0, endRadius: 220
-        )
-        .background(Glass.window)
-        .overlay {
-            if let image {
-                Image(nsImage: image).resizable().interpolation(.high).scaledToFill()
-            } else {
-                Text(name).font(Glass.heading(16)).multilineTextAlignment(.center).padding(16)
-            }
-        }
-        .clipped()
-        .task(id: appID) {
-            if let file = await model.artwork(.cover, appID: appID) {
-                image = await LoadedImages.image(for: file) { try? Data(contentsOf: file) }
-            } else if let address = SteamArtwork.storeAddress(.cover, appID: appID) {
-                image = await LoadedImages.image(for: address) { await StoreArtwork.download(address) }
-            }
-        }
-    }
-}
-
-struct NotInstalledCard: View {
-    @Environment(AppModel.self) private var model
-    @State private var isHovered = false
-    let game: OwnedSteamGame
-
-    var body: some View {
-        Button {
-            model.installSteamGame(game.appID)
-        } label: {
-            SteamCover(appID: game.appID, name: game.name)
-                .aspectRatio(2 / 3, contentMode: .fit)
-                .overlay {
-                    LinearGradient(
-                        stops: [
-                            .init(color: Glass.window.opacity(0.94), location: 0),
-                            .init(color: Glass.window.opacity(0.55), location: 0.3),
-                            .init(color: .clear, location: 0.6),
-                        ], startPoint: .bottom, endPoint: .top)
-                }
-                .overlay(alignment: .topLeading) { CardBadge(title: "Steam").padding(10) }
-                .overlay(alignment: .bottomLeading) { caption.padding(12) }
-                .overlay(alignment: .bottomTrailing) { installIcon.padding(12) }
-                .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-                .overlay { RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Glass.rule) }
-                .shadow(
-                    color: .black.opacity(isHovered ? 0.55 : 0.4), radius: isHovered ? 24 : 14, y: isHovered ? 18 : 10
-                )
-                .offset(y: isHovered ? -4 : 0)
-                .animation(.easeOut(duration: 0.2), value: isHovered)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .onHover { isHovered = $0 }
-        .help("Install \(game.name) in Steam")
-        .accessibilityLabel("\(game.name), not installed. Install in Steam")
-    }
-
-    private var caption: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(game.name).font(.system(size: 14, weight: .semibold)).lineLimit(2)
-            Text("Not installed").font(.system(size: 11.5, weight: .medium)).foregroundStyle(Glass.muted)
-        }
-        .padding(.trailing, 46)
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private var installIcon: some View {
-        Image(systemName: GlassIcon.download.symbol).font(.system(size: 13, weight: .bold))
-            .foregroundStyle(Glass.primaryText)
-            .frame(width: 38, height: 38)
-            .background(Glass.primaryFill, in: Circle())
-            .shadow(color: .black.opacity(0.4), radius: 8, y: 4)
-    }
-}
-
-struct CardBadge: View {
-    let title: String
-
-    var body: some View {
-        Text(title)
-            .font(.system(size: 11, weight: .semibold))
-            .padding(.horizontal, 9)
-            .frame(height: 24)
-            .background(.ultraThinMaterial, in: Capsule())
-            .overlay { Capsule().strokeBorder(Glass.rule) }
-    }
-}
 
 struct PopularSection: View {
     @Environment(AppModel.self) private var model
@@ -173,7 +60,7 @@ private struct PopularCard: View {
     let game: PopularGame
 
     var body: some View {
-        SteamCover(appID: game.appID, name: game.title)
+        StoreCover(name: game.title, steamAppID: game.appID)
             .frame(height: 344)
             .overlay {
                 LinearGradient(
@@ -225,7 +112,7 @@ private struct PopularCard: View {
             Label("Not tried with Susi yet", systemImage: "exclamationmark.circle")
                 .font(.system(size: 11.5)).foregroundStyle(Glass.muted)
             HStack(spacing: 8) {
-                storeButton("Steam", isPrimary: true) {
+                storeButton(.steam, isPrimary: true) {
                     if model.hasSteam {
                         model.openSteamStore(game.appID)
                     } else if let page = game.steamPage {
@@ -233,18 +120,22 @@ private struct PopularCard: View {
                     }
                 }
                 if let epic = game.epicSearch {
-                    storeButton("Epic", isPrimary: false) { openURL(epic) }
+                    storeButton(.epic, isPrimary: false) { openURL(epic) }
                 }
             }
         }
     }
 
-    private func storeButton(_ store: String, isPrimary: Bool, action: @escaping () -> Void) -> some View {
+    private func storeButton(_ store: LibraryStore, isPrimary: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Label(store, systemImage: "bag").frame(maxWidth: .infinity)
+            HStack(spacing: 6) {
+                StoreMark(store: store, size: 16)
+                Text(store.title)
+            }
+            .frame(maxWidth: .infinity)
         }
         .buttonStyle(GlassButtonStyle(isPrimary: isPrimary, height: 38))
         .font(.system(size: 13, weight: .semibold))
-        .accessibilityLabel("Get \(game.title) on \(store)")
+        .accessibilityLabel("Get \(game.title) on \(store.title)")
     }
 }

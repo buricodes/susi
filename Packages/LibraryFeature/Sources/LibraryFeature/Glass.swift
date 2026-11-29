@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 enum Glass {
@@ -74,42 +75,14 @@ extension View {
     }
 }
 
-struct Wallpaper: View {
-    private struct Glow {
-        let colour: UInt32
-        let centre: UnitPoint
-        let size: CGFloat
-        let strength: Double
+struct Wallpaper: NSViewRepresentable {
+    func makeNSView(context: Context) -> NSVisualEffectView {
+        let view = NSVisualEffectView()
+        view.material = .hudWindow
+        view.blendingMode = .behindWindow
+        view.state = .active
+        return view
     }
 
-    private let glows = [
-        Glow(colour: 0x2B5BFF, centre: UnitPoint(x: 0.1, y: 0.05), size: 0.7, strength: 0.5),
-        Glow(colour: 0x8A3CFF, centre: UnitPoint(x: 0.95, y: 0.1), size: 0.6, strength: 0.45),
-        Glow(colour: 0x00B39A, centre: UnitPoint(x: 0.5, y: 1.05), size: 0.75, strength: 0.4),
-        Glow(colour: 0xFF7A3D, centre: UnitPoint(x: 0.85, y: 0.95), size: 0.4, strength: 0.35),
-    ]
-
-    var body: some View {
-        GeometryReader { geometry in
-            let side = max(geometry.size.width, geometry.size.height)
-            ZStack {
-                Glass.window
-                ForEach(glows.indices, id: \.self) { index in
-                    let glow = glows[index]
-                    Circle()
-                        .fill(
-                            RadialGradient(
-                                colors: [Color(hex: glow.colour).opacity(glow.strength), .clear], center: .center,
-                                startRadius: 0, endRadius: side * glow.size / 2)
-                        )
-                        .frame(width: side * glow.size, height: side * glow.size)
-                        .position(
-                            x: geometry.size.width * glow.centre.x, y: geometry.size.height * glow.centre.y)
-                }
-            }
-            .drawingGroup()
-        }
-        .ignoresSafeArea()
-        .accessibilityHidden(true)
-    }
+    func updateNSView(_ view: NSVisualEffectView, context: Context) {}
 }

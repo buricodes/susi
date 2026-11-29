@@ -3,6 +3,7 @@ import LaunchKit
 import SwiftUI
 
 struct LibraryGrid: View {
+    @Environment(AppModel.self) private var model
     let items: [LibraryItem]
 
     var body: some View {
@@ -10,7 +11,8 @@ struct LibraryGrid: View {
             ForEach(items) { item in
                 switch item {
                 case .game(let entry): GameCard(entry: entry)
-                case .notInstalled(let game): NotInstalledCard(game: game)
+                case .notInstalled(let game): StoreGameCard.notInstalled(game, model: model)
+                case .epic(let game): StoreGameCard.epic(game, model: model)
                 }
             }
         }
@@ -39,7 +41,9 @@ private struct GameCard: View {
                         ], startPoint: .bottom, endPoint: .top)
                 }
                 .overlay(alignment: .topLeading) {
-                    CardBadge(title: LibraryQuery.isSteam(entry) ? "Steam" : "Other").padding(10)
+                    if let store = LibraryQuery.store(of: entry) {
+                        CardBadge(store: store).padding(10)
+                    }
                 }
                 .overlay(alignment: .bottomLeading) { caption(activity).padding(12) }
                 .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
@@ -143,6 +147,17 @@ struct LibraryList: View {
                             row(game)
                         }
                         .help("Install \(game.name) in Steam")
+                    case .epic(let game):
+                        Button {
+                            if game.isInstalled {
+                                model.playEpicGame(game)
+                            } else {
+                                model.installEpicGame(game)
+                            }
+                        } label: {
+                            row(game)
+                        }
+                        .help(game.isInstalled ? "Play \(game.title) in Epic" : "Install \(game.title) in Epic")
                     }
                 }
                 .buttonStyle(.plain)
@@ -165,7 +180,7 @@ struct LibraryList: View {
                 Text(activity.title).lineLimit(1)
             }
             .foregroundStyle(Glass.colour(of: activity.kind)),
-            Text(LibraryQuery.isSteam(entry) ? "Steam" : "Other"),
+            Text(LibraryQuery.store(of: entry)?.title ?? "Added by hand"),
             Text(model.graphicsName(for: entry)).lineLimit(1),
             Text(model.runtimeName(for: entry)).lineLimit(1)
         )
@@ -174,13 +189,29 @@ struct LibraryList: View {
     }
 
     private func row(_ game: OwnedSteamGame) -> some View {
+        storeRow(
+            game.name, cover: StoreCover(name: game.name, steamAppID: game.appID, showsName: false), store: .steam,
+            status: Label("Not installed · Install", systemImage: GlassIcon.download.symbol))
+    }
+
+    private func row(_ game: EpicGame) -> some View {
+        storeRow(
+            game.title, cover: StoreCover(name: game.title, remote: game.cover, showsName: false), store: .epic,
+            status: game.isInstalled
+                ? Label("Installed · Play", systemImage: "play.fill")
+                : Label("Not installed · Install", systemImage: GlassIcon.download.symbol))
+    }
+
+    private func storeRow(
+        _ name: String, cover: StoreCover, store: LibraryStore, status: Label<Text, Image>
+    ) -> some View {
         columns(
             HStack(spacing: 10) {
-                SteamCover(appID: game.appID, name: "").frame(width: 22, height: 30).glassOutline(cornerRadius: 5)
-                Text(game.name).font(Glass.bold).lineLimit(1)
+                cover.frame(width: 22, height: 30).glassOutline(cornerRadius: 5)
+                Text(name).font(Glass.bold).lineLimit(1)
             },
-            Label("Not installed · Install", systemImage: GlassIcon.download.symbol).foregroundStyle(Glass.muted),
-            Text("Steam"), Text("Set in Steam"), Text("Steam environment")
+            status.foregroundStyle(Glass.muted), Text(store.title), Text("Set in the store"),
+            Text("\(store.title) environment")
         )
         .frame(height: 42)
         .contentShape(Rectangle())

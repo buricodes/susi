@@ -2,14 +2,51 @@ import CoreModels
 import Foundation
 import LaunchKit
 
+enum LibraryStore: CaseIterable {
+    case steam
+    case epic
+    case rockstar
+
+    var title: String {
+        switch self {
+        case .steam: "Steam"
+        case .epic: "Epic Games"
+        case .rockstar: "Rockstar"
+        }
+    }
+
+    var launcher: GameID {
+        switch self {
+        case .steam: SteamClient.gameID
+        case .epic: EpicGamesLauncher.gameID
+        case .rockstar: RockstarLauncher.gameID
+        }
+    }
+}
+
+enum LibraryShelf {
+    case games
+    case developer
+    case stores
+
+    static func of(_ entry: LibraryEntry) -> LibraryShelf {
+        if ClientSetup.isClient(entry.id) {
+            return .stores
+        }
+        return entry.steamAppID == nil ? .developer : .games
+    }
+}
+
 enum LibraryItem: Equatable, Identifiable {
     case game(LibraryEntry)
     case notInstalled(OwnedSteamGame)
+    case epic(EpicGame)
 
     var id: String {
         switch self {
         case .game(let entry): entry.id.rawValue
         case .notInstalled(let game): "steam-app-\(game.appID)"
+        case .epic(let game): "epic-app-\(game.appName)"
         }
     }
 
@@ -17,11 +54,17 @@ enum LibraryItem: Equatable, Identifiable {
         switch self {
         case .game(let entry): entry.displayName
         case .notInstalled(let game): game.name
+        case .epic(let game): game.title
         }
     }
 
-    static func all(_ entries: [LibraryEntry], notInstalled: [OwnedSteamGame]) -> [LibraryItem] {
-        entries.map(LibraryItem.game) + notInstalled.map(LibraryItem.notInstalled)
+    static func games(_ entries: [LibraryEntry], notInstalled: [OwnedSteamGame], epic: [EpicGame]) -> [LibraryItem] {
+        entries.filter { LibraryShelf.of($0) == .games }.map(LibraryItem.game)
+            + notInstalled.map(LibraryItem.notInstalled) + epic.map(LibraryItem.epic)
+    }
+
+    static func developer(_ entries: [LibraryEntry]) -> [LibraryItem] {
+        entries.filter { LibraryShelf.of($0) == .developer }.map(LibraryItem.game)
     }
 }
 
@@ -29,14 +72,14 @@ struct LibraryQuery: Equatable {
     enum Filter: CaseIterable {
         case all
         case steam
-        case other
+        case epic
         case needsAttention
 
         var title: String {
             switch self {
             case .all: "All"
             case .steam: "Steam"
-            case .other: "Other"
+            case .epic: "Epic Games"
             case .needsAttention: "Needs attention"
             }
         }
@@ -66,21 +109,23 @@ struct LibraryQuery: Equatable {
         text.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    static func isSteam(_ entry: LibraryEntry) -> Bool {
-        entry.steamAppID != nil || entry.id == SteamClient.gameID
+    static func store(of entry: LibraryEntry) -> LibraryStore? {
+        if entry.steamAppID != nil {
+            return .steam
+        }
+        return LibraryStore.allCases.first { $0.launcher == entry.id }
     }
 
     static func matches(_ filter: Filter, _ item: LibraryItem, kind: (GameID) -> GameActivity.Kind) -> Bool {
-        switch item {
-        case .game(let entry):
-            switch filter {
-            case .all: true
-            case .steam: isSteam(entry)
-            case .other: !isSteam(entry)
-            case .needsAttention: kind(entry.id) == .bad
-            }
-        case .notInstalled:
-            filter == .all || filter == .steam
+        switch (filter, item) {
+        case (.all, _): true
+        case (.steam, .game(let entry)): store(of: entry) == .steam
+        case (.steam, .notInstalled): true
+        case (.epic, .game(let entry)): store(of: entry) == .epic
+        case (.epic, .epic): true
+        case (.needsAttention, .game(let entry)): kind(entry.id) == .bad
+        case (.steam, .epic), (.epic, .notInstalled), (.needsAttention, .notInstalled), (.needsAttention, .epic):
+            false
         }
     }
 

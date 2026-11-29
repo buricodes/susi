@@ -1,100 +1,155 @@
 import CoreModels
 import SwiftUI
 
+enum HeroSlide: Equatable, Identifiable {
+    case game(LibraryEntry)
+    case popular(PopularGame)
+
+    static let popularLimit = 5
+
+    var id: String {
+        switch self {
+        case .game(let entry): "game-\(entry.id.rawValue)"
+        case .popular(let game): "popular-\(game.appID)"
+        }
+    }
+
+    static func slides(featured: LibraryEntry?, popular: [PopularGame]) -> [HeroSlide] {
+        (featured.map { [.game($0)] } ?? []) + popular.prefix(popularLimit).map(HeroSlide.popular)
+    }
+}
+
 struct LibraryHero: View {
-    @Environment(AppModel.self) private var model
-    @Environment(Navigator.self) private var navigator
-    let entry: LibraryEntry
-    let recent: [LibraryEntry]
-    @Binding var picked: GameID?
+    static let interval = Duration.seconds(7)
+
+    let slides: [HeroSlide]
+    @State private var index = 0
+    @State private var isHovered = false
 
     var body: some View {
-        let activity = model.activity(of: entry.id)
+        let current = slides[index % slides.count]
         ZStack(alignment: .bottomLeading) {
-            CoverArt(entry: entry, kind: .hero, showsName: false)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-            LinearGradient(
-                stops: [
-                    .init(color: Glass.window.opacity(0.92), location: 0),
-                    .init(color: Glass.window.opacity(0.6), location: 0.38),
-                    .init(color: Glass.window.opacity(0), location: 0.68),
-                ], startPoint: .leading, endPoint: .trailing)
-            details(activity).padding(36).frame(maxWidth: 560, alignment: .leading)
-        }
-        .overlay(alignment: .trailing) {
-            if recent.count > 1 {
-                recentList.padding(18)
+            switch current {
+            case .game(let entry): GameSlide(entry: entry)
+            case .popular(let game): PopularSlide(game: game)
             }
         }
-        .frame(height: 360)
+        .id(current.id)
+        .transition(.opacity)
+        .overlay(alignment: .bottomTrailing) {
+            if slides.count > 1 {
+                pager.padding(24)
+            }
+        }
+        .frame(height: 380)
         .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
         .overlay { RoundedRectangle(cornerRadius: 26, style: .continuous).strokeBorder(Glass.rule) }
         .shadow(color: .black.opacity(0.45), radius: 30, y: 16)
+        .onHover { isHovered = $0 }
+        .task(id: isHovered) {
+            while !isHovered, slides.count > 1, (try? await Task.sleep(for: Self.interval)) != nil {
+                step(1)
+            }
+        }
     }
 
-    private func details(_ activity: GameActivity) -> some View {
+    private var pager: some View {
+        HStack(spacing: 10) {
+            arrow("chevron.left", label: "Previous", step: -1)
+            HStack(spacing: 6) {
+                ForEach(slides.indices, id: \.self) { position in
+                    Capsule().fill(position == index % slides.count ? Glass.ink : Glass.ink.opacity(0.35))
+                        .frame(width: position == index % slides.count ? 22 : 7, height: 7)
+                        .onTapGesture { withAnimation(.easeInOut(duration: 0.5)) { index = position } }
+                }
+            }
+            arrow("chevron.right", label: "Next", step: 1)
+        }
+        .padding(.horizontal, 8)
+        .frame(height: 40)
+        .background(.ultraThinMaterial, in: Capsule())
+        .overlay { Capsule().strokeBorder(Glass.rule) }
+    }
+
+    private func arrow(_ symbol: String, label: String, step: Int) -> some View {
+        Button {
+            self.step(step)
+        } label: {
+            Image(systemName: symbol).font(.system(size: 12, weight: .semibold)).frame(width: 26, height: 26)
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
+    }
+
+    private func step(_ amount: Int) {
+        withAnimation(.easeInOut(duration: 0.6)) {
+            index = ((index + amount) % slides.count + slides.count) % slides.count
+        }
+    }
+}
+
+private struct HeroBackdrop<Art: View>: View {
+    @ViewBuilder let art: Art
+
+    var body: some View {
+        art.frame(maxWidth: .infinity, maxHeight: .infinity)
+        LinearGradient(
+            stops: [
+                .init(color: Glass.window.opacity(0.92), location: 0),
+                .init(color: Glass.window.opacity(0.6), location: 0.38),
+                .init(color: Glass.window.opacity(0), location: 0.7),
+            ], startPoint: .leading, endPoint: .trailing)
+    }
+}
+
+private struct HeroTags: View {
+    let tags: [String]
+
+    var body: some View {
+        HStack(spacing: 8) {
+            ForEach(tags, id: \.self) { tag in
+                Text(tag).font(.system(size: 12)).padding(.horizontal, 12).frame(height: 28)
+                    .background(.ultraThinMaterial, in: Capsule())
+                    .overlay { Capsule().strokeBorder(Glass.rule) }
+            }
+        }
+    }
+}
+
+private struct HeroEyebrow: View {
+    let text: String
+
+    var body: some View {
+        Text(text.uppercased()).font(.system(size: 12, weight: .semibold)).tracking(1.2)
+            .foregroundStyle(Glass.ink.opacity(0.75))
+    }
+}
+
+private struct GameSlide: View {
+    @Environment(AppModel.self) private var model
+    let entry: LibraryEntry
+
+    var body: some View {
+        let activity = model.activity(of: entry.id)
+        HeroBackdrop { CoverArt(entry: entry, kind: .hero, showsName: false) }
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 10) {
-                Text(eyebrow(activity.kind).uppercased()).font(.system(size: 12, weight: .semibold)).tracking(1.2)
-                    .foregroundStyle(Glass.ink.opacity(0.75))
+                HeroEyebrow(text: eyebrow(activity.kind))
                 StatusPill(kind: activity.kind, title: activity.title)
             }
             Text(entry.displayName).font(.system(size: 50, weight: .bold)).lineLimit(2).minimumScaleFactor(0.6)
-            HStack(spacing: 8) {
-                ForEach(tags, id: \.self) { tag in
-                    Text(tag).font(.system(size: 12)).padding(.horizontal, 12).frame(height: 28)
-                        .background(.ultraThinMaterial, in: Capsule())
-                        .overlay { Capsule().strokeBorder(Glass.rule) }
-                }
-            }
+            HeroTags(tags: [
+                LibraryQuery.store(of: entry)?.title ?? "Added by hand", model.graphicsName(for: entry),
+                model.runtimeName(for: entry),
+            ])
             if let note = note(activity) {
                 Text(note).foregroundStyle(Glass.ink.opacity(0.85)).lineLimit(3)
             }
             HeroActions(entry: entry, activity: activity)
         }
-    }
-
-    private var recentList: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text("Recently played").font(.system(size: 12, weight: .semibold)).foregroundStyle(Glass.muted)
-                .padding(.horizontal, 6)
-            ForEach(recent) { item in
-                let activity = model.activity(of: item.id)
-                Button {
-                    picked = item.id
-                } label: {
-                    HStack(spacing: 12) {
-                        CoverArt(entry: item, showsName: false, iconSize: 24).frame(width: 44, height: 60)
-                            .glassOutline(cornerRadius: 9)
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(item.displayName).font(Glass.bold).lineLimit(1)
-                            Text(activity.title).font(.system(size: 12)).foregroundStyle(
-                                Glass.colour(of: activity.kind)
-                            )
-                            .lineLimit(1)
-                        }
-                        Spacer(minLength: 0)
-                    }
-                    .padding(8)
-                    .background(item.id == entry.id ? Glass.selected : .clear, in: RoundedRectangle(cornerRadius: 14))
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(item.id == entry.id ? .isSelected : [])
-            }
-        }
-        .padding(12)
-        .frame(width: 260)
-        .frame(maxHeight: .infinity, alignment: .top)
-        .background(Glass.window.opacity(0.35), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-        .glassSurface()
-    }
-
-    private var tags: [String] {
-        [
-            LibraryQuery.isSteam(entry) ? "Steam" : "Other", model.graphicsName(for: entry),
-            model.runtimeName(for: entry),
-        ]
+        .padding(36)
+        .frame(maxWidth: 600, alignment: .leading)
     }
 
     private func eyebrow(_ kind: GameActivity.Kind) -> String {
@@ -115,6 +170,57 @@ struct LibraryHero: View {
         }
         let date = run.endedAt.formatted(.dateTime.day().month(.abbreviated))
         return "Last good run: \(run.backend.displayName), \(run.minutes) min on \(date)."
+    }
+}
+
+private struct PopularSlide: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.openURL) private var openURL
+    let game: PopularGame
+
+    var body: some View {
+        HeroBackdrop { StoreCover(name: game.title, steamAppID: game.appID, kind: .hero, showsName: false) }
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 10) {
+                HeroEyebrow(text: "Popular right now")
+                Label("Not tried with Susi yet", systemImage: "exclamationmark.circle")
+                    .font(.system(size: 12, weight: .semibold)).padding(.horizontal, 10).frame(height: 26)
+                    .background(Glass.raised, in: Capsule())
+            }
+            Text(game.title).font(.system(size: 50, weight: .bold)).lineLimit(2).minimumScaleFactor(0.6)
+            HeroTags(
+                tags: [game.genre] + (game.isFree ? ["Free"] : []) + ["Steam"] + (game.isOnEpic ? ["Epic Games"] : []))
+            Text(game.summary).foregroundStyle(Glass.ink.opacity(0.85)).lineLimit(3)
+            HStack(spacing: 10) {
+                Button {
+                    if model.hasSteam {
+                        model.openSteamStore(game.appID)
+                    } else if let page = game.steamPage {
+                        openURL(page)
+                    }
+                } label: {
+                    HStack(spacing: 8) {
+                        StoreMark(store: .steam, size: 18)
+                        Text("Get on Steam")
+                    }
+                }
+                .buttonStyle(GlassButtonStyle(isPrimary: true, height: 46))
+                if let epic = game.epicSearch {
+                    Button {
+                        openURL(epic)
+                    } label: {
+                        HStack(spacing: 8) {
+                            StoreMark(store: .epic, size: 18)
+                            Text("Find on Epic")
+                        }
+                    }
+                    .buttonStyle(GlassButtonStyle(height: 46))
+                }
+            }
+            .padding(.top, 4)
+        }
+        .padding(36)
+        .frame(maxWidth: 600, alignment: .leading)
     }
 }
 

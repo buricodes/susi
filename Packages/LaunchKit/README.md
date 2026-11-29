@@ -18,6 +18,8 @@ Launches a game, supervises it, captures its output and stops it cleanly (roadma
 | `InstallPhase`, `InstallError` | Installer progress and errors |
 | `SteamClient` | Everything the app knows about the Steam client: reserved `steam` identifier, Valve's installer address and host, `/S`, the client's path in the prefix and its graphics (ADR 0011) |
 | `SteamLibrary`, `SteamGame`, `OwnedSteamGame` | Reads the games installed through Steam from its manifests: app id, name, install folder and main program only (ADR 0012); and the games in the signed in account's library that Steam has cached, by app id and name (ADR 0028) |
+| `EpicLibrary`, `EpicGame` | Reads the games in the Epic account's catalogue cache and which are installed, with their cover addresses and launcher addresses for Play and Install (ADR 0028) |
+| `EpicController`, `EpicError` | Hands a `com.epicgames.launcher://` address to the Epic Games Launcher in its prefix (ADR 0028) |
 | `SteamAppInfo` | Reads only each app's name and type from Steam's binary `appcache/appinfo.vdf`, in both formats Steam has used, checking every length (ADR 0028) |
 | `SteamArtwork` | Finds the cover (`library_600x900.jpg`) or page header (`library_hero.jpg`) Steam cached for an app id in its `appcache/librarycache` folder; reads only those two names and nothing outside the cache, even through links (ADR 0023). Also gives the public address of an app's cover on Steam's image server (ADR 0028) |
 | `SteamController` | Asks the running Steam client to start a game (`-applaunch`), open a `steam://` address such as a store page or an install, or quit (`-shutdown`), tells whether Steam or a game is running, and stops a game without stopping Steam |

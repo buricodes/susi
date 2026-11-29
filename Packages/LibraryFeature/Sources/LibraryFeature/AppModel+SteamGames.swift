@@ -4,7 +4,7 @@ import LaunchKit
 
 extension AppModel {
     static let steamClientPollInterval = Duration.milliseconds(200)
-    static let steamLibraryPollInterval = Duration.seconds(30)
+    static let storeLibraryPollInterval = Duration.seconds(30)
 
     public func findSteamGames() async {
         guard hasSteam else {
@@ -32,11 +32,16 @@ extension AppModel {
         }
     }
 
-    public func followSteamLibrary() async {
+    public func followStoreLibraries() async {
         repeat {
             await findSteamGames()
-            try? await Task.sleep(for: Self.steamLibraryPollInterval)
-        } while activity(of: SteamClient.gameID).isActive && !Task.isCancelled
+            await findEpicGames()
+            try? await Task.sleep(for: Self.storeLibraryPollInterval)
+        } while isAnyStoreOpen && !Task.isCancelled
+    }
+
+    private var isAnyStoreOpen: Bool {
+        activity(of: SteamClient.gameID).isActive || activity(of: EpicGamesLauncher.gameID).isActive
     }
 
     public var uninstalledSteamGames: [OwnedSteamGame] {

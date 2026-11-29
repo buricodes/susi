@@ -55,6 +55,7 @@ public final class AppModel {
     public internal(set) var hasCheckedRuntimes = false
     public internal(set) var isShowingWelcome = false
     public internal(set) var ownedSteamGames: [OwnedSteamGame] = []
+    public internal(set) var epicGames: [EpicGame] = []
     public let host = HostInfo.current()
 
     let environment: AppEnvironment
@@ -95,6 +96,7 @@ public final class AppModel {
         await refreshRuntimes()
         isShowingWelcome = !settings.hasSeenWelcome
         await findSteamGames()
+        await findEpicGames()
         followRunningSteam()
     }
 

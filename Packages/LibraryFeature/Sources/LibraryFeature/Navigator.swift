@@ -8,6 +8,7 @@ import PrefixKit
 final class Navigator {
     enum Section {
         case library
+        case developer
         case runtimes
         case diagnostics
         case preferences
@@ -15,6 +16,7 @@ final class Navigator {
         var title: String {
             switch self {
             case .library: "Library"
+            case .developer: "Developer"
             case .runtimes: "Wine Runtimes"
             case .diagnostics: "Diagnostics"
             case .preferences: "Preferences"
@@ -49,7 +51,9 @@ final class Navigator {
     }
 
     func open(_ game: GameID) {
-        section = .library
+        if section != .developer {
+            section = .library
+        }
         openGame = game
     }
 
