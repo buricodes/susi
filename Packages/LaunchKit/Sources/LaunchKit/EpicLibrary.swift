@@ -39,6 +39,8 @@ public enum EpicLibrary {
     static let maximumFileBytes = 32 * 1_048_576
     static let catalogRelativePath = "drive_c/ProgramData/Epic/EpicGamesLauncher/Data/Catalog/catcache.bin"
     static let installedRelativePath = "drive_c/ProgramData/Epic/UnrealEngineLauncher/LauncherInstalled.dat"
+    static let manifestsRelativePath = "drive_c/ProgramData/Epic/EpicGamesLauncher/Data/Manifests"
+    static let manifestExtension = "item"
     static let launcherScheme = "com.epicgames.launcher"
     static let gamesCategory = "games"
     static let windowsPlatform = "Windows"
@@ -81,6 +83,28 @@ public enum EpicLibrary {
         }
     }
 
+    private struct Manifest: Decodable {
+        let appName: String?
+        let installLocation: String?
+        let launchExecutable: String?
+        let isIncomplete: Bool
+
+        private enum CodingKeys: String, CodingKey {
+            case appName = "AppName"
+            case installLocation = "InstallLocation"
+            case launchExecutable = "LaunchExecutable"
+            case isIncomplete = "bIsIncompleteInstall"
+        }
+
+        init(from decoder: any Decoder) throws {
+            let container = try decoder.container(keyedBy: CodingKeys.self)
+            appName = try container.decodeIfPresent(String.self, forKey: .appName)
+            installLocation = try container.decodeIfPresent(String.self, forKey: .installLocation)
+            launchExecutable = try container.decodeIfPresent(String.self, forKey: .launchExecutable)
+            isIncomplete = try container.decodeIfPresent(Bool.self, forKey: .isIncomplete) ?? false
+        }
+    }
+
     private struct Installed: Decodable {
         let installationList: [InstalledApp]?
 
@@ -119,12 +143,27 @@ public enum EpicLibrary {
     }
 
     private static func installedApps(in wineprefix: URL) -> Set<String> {
-        guard let data = read(wineprefix.appending(path: installedRelativePath)),
-            let list = try? JSONDecoder().decode(Installed.self, from: data)
-        else {
-            return []
+        let listed =
+            read(wineprefix.appending(path: installedRelativePath))
+            .flatMap { try? JSONDecoder().decode(Installed.self, from: $0) }?
+            .installationList?.compactMap { $0.appName.flatMap(identifier) } ?? []
+        return Set(listed).union(completeManifests(in: wineprefix))
+    }
+
+    private static func completeManifests(in wineprefix: URL) -> [String] {
+        let folder = wineprefix.appending(path: manifestsRelativePath, directoryHint: .isDirectory)
+        let files = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []
+        return files.filter { $0.pathExtension == manifestExtension }.compactMap { file in
+            guard let data = read(file), let manifest = try? JSONDecoder().decode(Manifest.self, from: data),
+                !manifest.isIncomplete, let appName = manifest.appName.flatMap(identifier),
+                let location = manifest.installLocation.flatMap({ WindowsPath.url(for: $0, in: wineprefix) }),
+                let program = manifest.launchExecutable, !program.isEmpty, !program.contains("..")
+            else {
+                return nil
+            }
+            let executable = location.appending(path: program.replacingOccurrences(of: "\\", with: "/"))
+            return FileManager.default.fileExists(atPath: executable.path) ? appName : nil
         }
-        return Set(list.installationList?.compactMap { $0.appName.flatMap(identifier) } ?? [])
     }
 
     private static func identifier(_ value: String) -> String? {

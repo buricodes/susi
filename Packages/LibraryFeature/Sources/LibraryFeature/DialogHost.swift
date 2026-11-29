@@ -9,10 +9,11 @@ struct DialogHost: View {
     var body: some View {
         ZStack {
             if hasDialog {
-                Color(hex: 0x2E2D28).opacity(0.28).contentShape(Rectangle())
-                dialog
+                Color(hex: 0x2E2D28).opacity(0.28).contentShape(Rectangle()).transition(.opacity)
+                dialog.transition(Glass.appear)
             }
         }
+        .animation(Glass.motion, value: hasDialog)
         .onChange(of: model.installProgress?.gameID) { previous, current in
             if let current {
                 installingGame = current

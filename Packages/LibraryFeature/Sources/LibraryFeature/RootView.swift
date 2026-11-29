@@ -11,6 +11,9 @@ public struct RootView: View {
         HStack(spacing: 0) {
             SidebarView().frame(width: 264).padding(10)
             page.frame(maxWidth: .infinity, maxHeight: .infinity)
+                .id(pageID)
+                .transition(.opacity.combined(with: .offset(y: 10)))
+                .animation(Glass.motion, value: pageID)
         }
         .overlay { DialogHost() }
         .font(Glass.body)
@@ -21,6 +24,10 @@ public struct RootView: View {
         .background(Wallpaper())
         .ignoresSafeArea()
         .task { await model.load() }
+    }
+
+    private var pageID: String {
+        "\(navigator.section)-\(navigator.openGame?.rawValue ?? "")"
     }
 
     private var openEntry: LibraryEntry? {

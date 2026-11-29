@@ -143,6 +143,7 @@ private struct YourGamesSection: View {
     @Environment(AppModel.self) private var model
     @Environment(Navigator.self) private var navigator
     @State private var limit = Self.pageSize
+    @Namespace private var pill
     let items: [LibraryItem]
     let shown: [LibraryItem]
 
@@ -176,7 +177,7 @@ private struct YourGamesSection: View {
                     Text("Showing \(visible.count) of \(shown.count)").font(.system(size: 13))
                         .foregroundStyle(Glass.muted)
                     Button("Load \(min(Self.pageSize, shown.count - visible.count)) More") {
-                        limit += Self.pageSize
+                        withAnimation(Glass.motion) { limit += Self.pageSize }
                     }
                     .buttonStyle(GlassButtonStyle(height: 38))
                     Spacer()
@@ -201,7 +202,7 @@ private struct YourGamesSection: View {
             ForEach(LibraryQuery.Filter.allCases, id: \.self) { filter in
                 let isOn = navigator.query.filter == filter
                 Button {
-                    navigator.query.filter = filter
+                    withAnimation(Glass.motion) { navigator.query.filter = filter }
                 } label: {
                     HStack(spacing: 6) {
                         Text(filter.title)
@@ -211,7 +212,11 @@ private struct YourGamesSection: View {
                     .foregroundStyle(isOn ? Glass.primaryText : Glass.ink)
                     .padding(.horizontal, 14)
                     .frame(height: 32)
-                    .background(isOn ? Glass.primaryFill : .clear, in: Capsule())
+                    .background {
+                        if isOn {
+                            Capsule().fill(Glass.primaryFill).matchedGeometryEffect(id: "filter", in: pill)
+                        }
+                    }
                     .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)

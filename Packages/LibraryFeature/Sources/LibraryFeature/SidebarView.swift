@@ -7,6 +7,7 @@ struct SidebarView: View {
 
     @Environment(AppModel.self) private var model
     @Environment(Navigator.self) private var navigator
+    @Namespace private var selection
 
     var body: some View {
         VStack(alignment: .leading, spacing: 22) {
@@ -80,7 +81,7 @@ struct SidebarView: View {
     private func row(_ section: Navigator.Section, icon: GlassIcon, count: Int?) -> some View {
         let isSelected = navigator.section == section
         return Button {
-            navigator.show(section)
+            withAnimation(Glass.motion) { navigator.show(section) }
         } label: {
             HStack(spacing: 12) {
                 GlassIconView(icon.sized(17))
@@ -93,9 +94,12 @@ struct SidebarView: View {
             .padding(.horizontal, 12)
             .frame(height: 38)
             .foregroundStyle(isSelected ? Glass.ink : Glass.ink.opacity(0.8))
-            .background(
-                isSelected ? Glass.selected : .clear, in: RoundedRectangle(cornerRadius: 12, style: .continuous)
-            )
+            .background {
+                if isSelected {
+                    RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Glass.selected)
+                        .matchedGeometryEffect(id: "selection", in: selection)
+                }
+            }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

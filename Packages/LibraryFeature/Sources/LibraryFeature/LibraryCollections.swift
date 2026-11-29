@@ -9,13 +9,17 @@ struct LibraryGrid: View {
     var body: some View {
         LazyVGrid(columns: [GridItem(.adaptive(minimum: 200), spacing: 20)], spacing: 18) {
             ForEach(items) { item in
-                switch item {
-                case .game(let entry): GameCard(entry: entry)
-                case .notInstalled(let game): StoreGameCard.notInstalled(game, model: model)
-                case .epic(let game): StoreGameCard.epic(game, model: model)
+                Group {
+                    switch item {
+                    case .game(let entry): GameCard(entry: entry)
+                    case .notInstalled(let game): StoreGameCard.notInstalled(game, model: model)
+                    case .epic(let game): StoreGameCard.epic(game, model: model)
+                    }
                 }
+                .transition(Glass.appear)
             }
         }
+        .animation(Glass.motion, value: items.map(\.id))
     }
 }
 

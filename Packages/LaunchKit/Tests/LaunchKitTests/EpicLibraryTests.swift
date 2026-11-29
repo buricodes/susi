@@ -58,6 +58,26 @@ struct EpicLibraryTests {
         #expect(games.first { $0.appName == "Else" }?.cover == nil)
     }
 
+    @Test func countsCompleteInstallRecordsWhoseProgramExists() throws {
+        defer { try? FileManager.default.removeItem(at: root) }
+        try writeCatalog(
+            "[" + [Self.item("HITMAN", app: "Barbet"), Self.item("Cities", app: "Cities")].joined(separator: ",") + "]")
+        let manifests = "drive_c/ProgramData/Epic/EpicGamesLauncher/Data/Manifests"
+        try write(
+            #"{"AppName":"Barbet","InstallLocation":"C:\\Games\\HITMAN","#
+                + #""LaunchExecutable":"Retail/HITMAN.exe","bIsIncompleteInstall":false}"#,
+            to: "\(manifests)/A.item")
+        try write(
+            #"{"AppName":"Cities","InstallLocation":"C:\\Games\\Cities","LaunchExecutable":"Cities.exe"}"#,
+            to: "\(manifests)/B.item")
+        try write("", to: "drive_c/Games/HITMAN/Retail/HITMAN.exe")
+
+        let games = EpicLibrary.games(in: wineprefix)
+
+        #expect(games.first { $0.appName == "Barbet" }?.isInstalled == true)
+        #expect(games.first { $0.appName == "Cities" }?.isInstalled == false)
+    }
+
     @Test func buildsTheLaunchersAddresses() {
         let game = EpicGame(
             appName: "Barbet", namespace: "3c06", catalogItemID: "92cd", title: "HITMAN", cover: nil, isInstalled: true)

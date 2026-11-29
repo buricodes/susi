@@ -47,8 +47,11 @@ struct SearchDropdown: View {
                 .background(Glass.window.opacity(0.55), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
                 .glassSurface(cornerRadius: 18)
                 .shadow(color: .black.opacity(0.5), radius: 24, y: 12)
+                .transition(.opacity.combined(with: .move(edge: .top)))
             }
         }
+        .animation(Glass.motion, value: trimmed.isEmpty)
+        .animation(Glass.motion, value: results.map(\.id))
     }
 
     private var trimmed: String {
