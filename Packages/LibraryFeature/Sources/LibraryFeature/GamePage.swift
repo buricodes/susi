@@ -9,6 +9,8 @@ struct GamePage: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
                 GameBanner(entry: entry)
+                GameStoreDetails(entry: entry)
+                Text("Settings and technical details").font(Glass.heading(20)).padding(.top, 8)
                 HStack(alignment: .top, spacing: 18) {
                     VStack(spacing: 18) {
                         GameGeneralTab(entry: entry)

@@ -5,7 +5,7 @@ import SwiftUI
 
 enum StoreArtwork {
     static let session = URLSession(configuration: .ephemeral)
-    static let hosts: Set = [SteamArtwork.storeHost, EpicLibrary.artworkHost]
+    static let hosts = SteamGameDetails.imageHosts.union([SteamArtwork.storeHost, EpicLibrary.artworkHost])
 
     static func download(_ address: URL) async -> Data? {
         guard address.scheme == "https", let host = address.host(), hosts.contains(host),
