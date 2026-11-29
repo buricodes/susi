@@ -8,20 +8,18 @@ struct LibraryPage: View {
     @State private var picked: GameID?
 
     var body: some View {
-        let shown = navigator.query.apply(to: model.entries) { model.activity(of: $0).kind }
+        let items = LibraryItem.all(model.entries, notInstalled: model.uninstalledSteamGames)
+        let shown = navigator.query.apply(to: items) { model.activity(of: $0).kind }
         ScrollView {
             VStack(alignment: .leading, spacing: 26) {
                 LibraryHeader()
-                if let message = message(showing: shown) {
+                if let message = message(showing: shown, of: items) {
                     message
                 } else {
                     if !navigator.query.isNarrowed, let featured {
                         LibraryHero(entry: featured, recent: recent, picked: $picked)
                     }
-                    YourGamesSection(entries: shown)
-                }
-                if !uninstalled.isEmpty {
-                    SteamLibrarySection(games: uninstalled)
+                    YourGamesSection(items: items, shown: shown)
                 }
                 if !model.settings.hidesPopularGames, !navigator.query.isNarrowed, !popular.isEmpty {
                     PopularSection(games: popular)
@@ -31,11 +29,6 @@ struct LibraryPage: View {
         }
         .scrollIndicators(.hidden)
         .task(id: model.activity(of: SteamClient.gameID)) { await model.followSteamLibrary() }
-    }
-
-    private var uninstalled: [OwnedSteamGame] {
-        let text = navigator.query.text.trimmingCharacters(in: .whitespacesAndNewlines)
-        return model.uninstalledSteamGames.filter { text.isEmpty || $0.name.localizedStandardContains(text) }
     }
 
     private var popular: [PopularGame] {
@@ -52,7 +45,7 @@ struct LibraryPage: View {
             ?? LibraryHighlights.featured(model.entries) { model.activity(of: $0).kind }
     }
 
-    private func message(showing shown: [LibraryEntry]) -> LibraryMessage? {
+    private func message(showing shown: [LibraryItem], of items: [LibraryItem]) -> LibraryMessage? {
         if model.needsRuntime {
             return LibraryMessage(
                 title: "Wine needed", text: "Susi needs a Wine runtime to run games.", action: "Get Wine"
@@ -60,7 +53,7 @@ struct LibraryPage: View {
                 navigator.show(.runtimes)
             }
         }
-        if model.entries.isEmpty {
+        if items.isEmpty {
             return LibraryMessage(
                 title: "No games yet", text: "Add a Windows game you already have installed.", action: "Add Game…"
             ) { navigator.dialog = .addGame }
@@ -142,15 +135,16 @@ struct LibraryMessage: View {
 private struct YourGamesSection: View {
     @Environment(AppModel.self) private var model
     @Environment(Navigator.self) private var navigator
-    let entries: [LibraryEntry]
+    let items: [LibraryItem]
+    let shown: [LibraryItem]
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             HStack(spacing: 14) {
-                (Text("Your games ") + Text("(\(model.entries.count))").foregroundStyle(Glass.muted))
+                (Text("Your games ") + Text("(\(items.count))").foregroundStyle(Glass.muted))
                     .font(Glass.heading(22))
                 filterPills
-                Text("Showing \(entries.count) of \(model.entries.count) games").font(.system(size: 13))
+                Text("Showing \(shown.count) of \(items.count) games").font(.system(size: 13))
                     .foregroundStyle(Glass.muted)
                 Spacer()
                 sortButton
@@ -162,9 +156,9 @@ private struct YourGamesSection: View {
                 }
             }
             if navigator.layout == .icons {
-                LibraryGrid(entries: entries)
+                LibraryGrid(items: shown)
             } else {
-                LibraryList(entries: entries)
+                LibraryList(items: shown)
             }
         }
     }
@@ -208,6 +202,6 @@ private struct YourGamesSection: View {
     }
 
     private func count(_ filter: LibraryQuery.Filter) -> Int {
-        model.entries.filter { LibraryQuery.matches(filter, $0, kind: model.activity(of: $0.id).kind) }.count
+        items.filter { LibraryQuery.matches(filter, $0) { model.activity(of: $0).kind } }.count
     }
 }

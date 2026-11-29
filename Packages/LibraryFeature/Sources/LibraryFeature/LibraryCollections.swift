@@ -1,12 +1,18 @@
 import CoreModels
+import LaunchKit
 import SwiftUI
 
 struct LibraryGrid: View {
-    let entries: [LibraryEntry]
+    let items: [LibraryItem]
 
     var body: some View {
         LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 18)], spacing: 18) {
-            ForEach(entries) { GameCard(entry: $0) }
+            ForEach(items) { item in
+                switch item {
+                case .game(let entry): GameCard(entry: entry)
+                case .notInstalled(let game): NotInstalledCard(game: game)
+                }
+            }
         }
     }
 }
@@ -112,7 +118,7 @@ private struct QuickAction: View {
 struct LibraryList: View {
     @Environment(AppModel.self) private var model
     @Environment(Navigator.self) private var navigator
-    let entries: [LibraryEntry]
+    let items: [LibraryItem]
 
     var body: some View {
         VStack(spacing: 0) {
@@ -121,11 +127,23 @@ struct LibraryList: View {
                 GlassColumnHeader(title: "Graphics"), GlassColumnHeader(title: "Wine"), padding: 0
             )
             .padding(.vertical, 4)
-            ForEach(Array(entries.enumerated()), id: \.element.id) { index, entry in
-                Button {
-                    navigator.open(entry.id)
-                } label: {
-                    row(entry)
+            ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
+                Group {
+                    switch item {
+                    case .game(let entry):
+                        Button {
+                            navigator.open(entry.id)
+                        } label: {
+                            row(entry)
+                        }
+                    case .notInstalled(let game):
+                        Button {
+                            model.installSteamGame(game.appID)
+                        } label: {
+                            row(game)
+                        }
+                        .help("Install \(game.name) in Steam")
+                    }
                 }
                 .buttonStyle(.plain)
                 .background(index.isMultiple(of: 2) ? Glass.stripe : .clear)
@@ -150,6 +168,19 @@ struct LibraryList: View {
             Text(LibraryQuery.isSteam(entry) ? "Steam" : "Other"),
             Text(model.graphicsName(for: entry)).lineLimit(1),
             Text(model.runtimeName(for: entry)).lineLimit(1)
+        )
+        .frame(height: 42)
+        .contentShape(Rectangle())
+    }
+
+    private func row(_ game: OwnedSteamGame) -> some View {
+        columns(
+            HStack(spacing: 10) {
+                SteamCover(appID: game.appID, name: "").frame(width: 22, height: 30).glassOutline(cornerRadius: 5)
+                Text(game.name).font(Glass.bold).lineLimit(1)
+            },
+            Label("Not installed · Install", systemImage: GlassIcon.download.symbol).foregroundStyle(Glass.muted),
+            Text("Steam"), Text("Set in Steam"), Text("Steam environment")
         )
         .frame(height: 42)
         .contentShape(Rectangle())

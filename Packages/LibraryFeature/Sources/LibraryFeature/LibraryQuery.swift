@@ -2,6 +2,29 @@ import CoreModels
 import Foundation
 import LaunchKit
 
+enum LibraryItem: Equatable, Identifiable {
+    case game(LibraryEntry)
+    case notInstalled(OwnedSteamGame)
+
+    var id: String {
+        switch self {
+        case .game(let entry): entry.id.rawValue
+        case .notInstalled(let game): "steam-app-\(game.appID)"
+        }
+    }
+
+    var name: String {
+        switch self {
+        case .game(let entry): entry.displayName
+        case .notInstalled(let game): game.name
+        }
+    }
+
+    static func all(_ entries: [LibraryEntry], notInstalled: [OwnedSteamGame]) -> [LibraryItem] {
+        entries.map(LibraryItem.game) + notInstalled.map(LibraryItem.notInstalled)
+    }
+}
+
 struct LibraryQuery: Equatable {
     enum Filter: CaseIterable {
         case all
@@ -47,26 +70,42 @@ struct LibraryQuery: Equatable {
         entry.steamAppID != nil || entry.id == SteamClient.gameID
     }
 
-    static func matches(_ filter: Filter, _ entry: LibraryEntry, kind: GameActivity.Kind) -> Bool {
-        switch filter {
-        case .all: true
-        case .steam: isSteam(entry)
-        case .other: !isSteam(entry)
-        case .needsAttention: kind == .bad
+    static func matches(_ filter: Filter, _ item: LibraryItem, kind: (GameID) -> GameActivity.Kind) -> Bool {
+        switch item {
+        case .game(let entry):
+            switch filter {
+            case .all: true
+            case .steam: isSteam(entry)
+            case .other: !isSteam(entry)
+            case .needsAttention: kind(entry.id) == .bad
+            }
+        case .notInstalled:
+            filter == .all || filter == .steam
         }
     }
 
-    func apply(to entries: [LibraryEntry], kind: (GameID) -> GameActivity.Kind) -> [LibraryEntry] {
+    func apply(to items: [LibraryItem], kind: (GameID) -> GameActivity.Kind) -> [LibraryItem] {
         let text = trimmedText
-        let shown = entries.filter {
-            Self.matches(filter, $0, kind: kind($0.id))
-                && (text.isEmpty || $0.displayName.localizedCaseInsensitiveContains(text))
+        let shown = items.filter {
+            Self.matches(filter, $0, kind: kind) && (text.isEmpty || $0.name.localizedCaseInsensitiveContains(text))
         }
         return shown.sorted { first, second in
-            if sort == .status, kind(first.id) != kind(second.id) {
-                return kind(first.id) < kind(second.id)
+            let firstStatus = Self.status(of: first, kind: kind)
+            let secondStatus = Self.status(of: second, kind: kind)
+            if sort == .status, firstStatus != secondStatus {
+                guard let firstStatus, let secondStatus else {
+                    return secondStatus == nil
+                }
+                return firstStatus < secondStatus
             }
-            return first.displayName.localizedStandardCompare(second.displayName) == .orderedAscending
+            return first.name.localizedStandardCompare(second.name) == .orderedAscending
         }
+    }
+
+    private static func status(of item: LibraryItem, kind: (GameID) -> GameActivity.Kind) -> GameActivity.Kind? {
+        guard case .game(let entry) = item else {
+            return nil
+        }
+        return kind(entry.id)
     }
 }

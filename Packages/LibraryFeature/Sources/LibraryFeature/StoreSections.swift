@@ -46,26 +46,7 @@ struct SteamCover: View {
     }
 }
 
-struct SteamLibrarySection: View {
-    @Environment(AppModel.self) private var model
-    let games: [OwnedSteamGame]
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            VStack(alignment: .leading, spacing: 4) {
-                (Text("In your Steam library ") + Text("(\(games.count))").foregroundStyle(Glass.muted))
-                    .font(Glass.heading(22))
-                Text("Games you own on Steam that are not installed yet. Install opens Steam’s download window.")
-                    .font(.system(size: 13)).foregroundStyle(Glass.muted)
-            }
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 18)], spacing: 18) {
-                ForEach(games) { OwnedGameCard(game: $0) }
-            }
-        }
-    }
-}
-
-private struct OwnedGameCard: View {
+struct NotInstalledCard: View {
     @Environment(AppModel.self) private var model
     @State private var isHovered = false
     let game: OwnedSteamGame
