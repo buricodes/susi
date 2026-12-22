@@ -12,11 +12,11 @@ bootstrap:
 	command -v swiftlint >/dev/null || brew install swiftlint
 
 build:
-	for package in $(PACKAGES); do swift build --package-path "$$package"; done
+	for package in $(PACKAGES); do swift build --package-path "$$package" || exit 1; done
 	swift build --package-path App
 
 test:
-	for package in $(PACKAGES); do swift test --package-path "$$package"; done
+	for package in $(PACKAGES); do swift test --package-path "$$package" || exit 1; done
 
 real-tests:
 	Scripts/real-tests.sh

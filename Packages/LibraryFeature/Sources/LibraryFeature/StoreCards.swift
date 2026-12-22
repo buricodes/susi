@@ -41,14 +41,18 @@ struct StoreCover: View {
             }
         }
         .clipped()
-        .task(id: "\(steamAppID ?? 0)\(remote?.absoluteString ?? "")") { image = await load() }
+        .task(id: "\(steamAppID ?? 0)\(remote?.absoluteString ?? "")") {
+            image = await model.storeImage(kind, appID: steamAppID, remote: remote)
+        }
     }
+}
 
-    private func load() async -> NSImage? {
-        if let appID = steamAppID, let file = await model.artwork(kind, appID: appID) {
+extension AppModel {
+    func storeImage(_ kind: SteamArtwork.Kind, appID: Int?, remote: URL?) async -> NSImage? {
+        if let appID, let file = await artwork(kind, appID: appID) {
             return await LoadedImages.image(for: file) { try? Data(contentsOf: file) }
         }
-        guard let address = remote ?? steamAppID.flatMap({ SteamArtwork.storeAddress(kind, appID: $0) }) else {
+        guard let address = remote ?? appID.flatMap({ SteamArtwork.storeAddress(kind, appID: $0) }) else {
             return nil
         }
         return await LoadedImages.image(for: address) { await StoreArtwork.download(address) }

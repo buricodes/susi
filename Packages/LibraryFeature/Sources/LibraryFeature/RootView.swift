@@ -9,7 +9,7 @@ public struct RootView: View {
 
     public var body: some View {
         HStack(spacing: 0) {
-            SidebarView().frame(width: 264).padding(10)
+            SidebarView().frame(width: 264).padding(Glass.windowMargin)
             page.frame(maxWidth: .infinity, maxHeight: .infinity)
                 .id(pageID)
                 .transition(.opacity.combined(with: .offset(y: 10)))

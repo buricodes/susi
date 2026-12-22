@@ -24,6 +24,7 @@ enum Glass {
     static let tiles = [Color(hex: 0x4E7A3A), Color(hex: 0xC2571A), Color(hex: 0x2F6FB0), Color(hex: 0x6A3FB5)]
 
     static let cornerRadius: CGFloat = 20
+    static let windowMargin: CGFloat = 10
     static let motion = Animation.smooth(duration: 0.32)
     static var appear: AnyTransition { .opacity.combined(with: .scale(scale: 0.97)) }
     static let body = Font.system(size: 13)

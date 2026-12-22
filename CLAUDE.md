@@ -129,3 +129,6 @@ The environment you run in may not have Apple Silicon hardware, Rosetta 2, Wine 
 * Anything that interacts with Steam, other stores, DRM or anti cheat.
 * Anything that needs elevated privileges or changes macOS security settings.
 * Any design choice not covered by an accepted ADR.
+
+## Project memory
+When you finish a task, update its "Current state", "Next step" (and the `next_step` property) and "Log" sections.

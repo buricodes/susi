@@ -48,14 +48,18 @@ struct InstalledPage: View {
     @Environment(Navigator.self) private var navigator
 
     var body: some View {
-        ShelfPage(
-            title: "Installed", subtitle: "Games on this Mac, ready to play.",
-            items: LibraryItem.installed(model.entries, epic: model.epicGames),
-            empty: LibraryMessage(
-                title: "Nothing installed yet",
-                text: "Install a game from your library and it appears here.", action: "Go to Library"
-            ) { navigator.show(.library) }
-        ) { EmptyView() }
+        let items = LibraryItem.installed(model.entries, epic: model.epicGames)
+        if items.isEmpty {
+            ShelfPage(
+                title: "Installed", subtitle: "Games on this Mac, ready to play.", items: items,
+                empty: LibraryMessage(
+                    title: "Nothing installed yet",
+                    text: "Install a game from your library and it appears here.", action: "Go to Library"
+                ) { navigator.show(.library) }
+            ) { EmptyView() }
+        } else {
+            InstalledShowcase(items: LibraryQuery().apply(to: items) { model.activity(of: $0).kind })
+        }
     }
 }
 
