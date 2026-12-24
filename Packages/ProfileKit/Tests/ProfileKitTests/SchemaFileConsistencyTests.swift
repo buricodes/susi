@@ -65,6 +65,8 @@ struct SchemaFileConsistencyTests {
         let properties = try Self.schema("properties")
         let displayName = properties["displayName"] as? [String: Any]
         let arguments = (try Self.schema("properties", "launch", "properties"))["arguments"] as? [String: Any]
+        let programs = (try Self.schema("properties", "launch", "properties"))["programArguments"] as? [String: Any]
+        #expect(programs?["maxProperties"] as? Int == ProfileRules.programArgumentsMaximum)
         #expect(displayName?["maxLength"] as? Int == ProfileRules.displayNameMaximum)
         #expect(arguments?["maxItems"] as? Int == ProfileRules.argumentCountMaximum)
     }

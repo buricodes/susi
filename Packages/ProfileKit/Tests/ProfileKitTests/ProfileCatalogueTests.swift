@@ -39,6 +39,15 @@ struct ProfileCatalogueTests {
         #expect(catalogue.profile(matchingSteamAppID: 1) == nil)
     }
 
+    @Test func gathersProgramArgumentsFromEveryProfile() throws {
+        for (name, program) in [("first", "First.exe"), ("second", "Second.exe")] {
+            let profile = ProfileSamples.setting([program: ["-windowed"]], at: ["launch", "programArguments"])
+            try JSONSerialization.data(withJSONObject: profile).write(to: folder.appending(path: "\(name).json"))
+        }
+        let catalogue = ProfileCatalogue.load(from: folder, validator: ProfileSamples.validator)
+        #expect(catalogue.programArguments == ["First.exe": ["-windowed"], "Second.exe": ["-windowed"]])
+    }
+
     @Test func skipsAndReportsInvalidProfiles() throws {
         try Data("{ not json".utf8).write(to: folder.appending(path: "broken.json"))
         try Data("ignored".utf8).write(to: folder.appending(path: "notes.txt"))

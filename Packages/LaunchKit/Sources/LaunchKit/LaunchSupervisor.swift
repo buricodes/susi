@@ -69,7 +69,9 @@ public actor LaunchSupervisor {
         try await installMissingComponents(request.profile.components, in: prefix.wineprefix, onPhase: onPhase)
         let graphics = request.profile.document.graphics
         try await runtime.applyLaunchSettings(
-            GraphicsConfiguration(defaultBackend: graphics.backend, programOverrides: graphics.programOverrides ?? [:]),
+            GraphicsConfiguration(
+                defaultBackend: graphics.backend, programOverrides: graphics.programOverrides ?? [:],
+                dlssPrograms: request.dlssPrograms),
             in: prefix.wineprefix)
         await onPhase(.startingGame)
         let command = runtime.makeCommand(running: program, prefix: prefix.wineprefix)
@@ -157,7 +159,7 @@ public actor LaunchSupervisor {
     private func finish(_ game: GameID, logged: LoggedProcess, record: LaunchRecord, store: JSONDocumentStore) async
         -> LaunchOutcome
     {
-        let exit = await logged.waitForExit()
+        let exit = await logged.process.waitForExit()
         let outcome = LaunchOutcome(
             exit, stoppedByUser: stopRequests.remove(game) != nil,
             crashReported: LogClassifier.findings(inLogAt: logged.logs.standardError).contains { $0.category == .crash }

@@ -2,8 +2,9 @@ import CoreModels
 import SwiftUI
 
 struct StoreBanner: View {
+    static let markSpace: CGFloat = 236
+
     @Environment(AppModel.self) private var model
-    @Environment(Navigator.self) private var navigator
     @State private var isConfirmingClose = false
     let entry: LibraryEntry
     let store: LibraryStore
@@ -18,7 +19,6 @@ struct StoreBanner: View {
             StoreMark(store: store, size: 132)
                 .frame(width: 196, height: 196)
                 .background(.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 44, style: .continuous))
-                .overlay { RoundedRectangle(cornerRadius: 44, style: .continuous).strokeBorder(.white.opacity(0.14)) }
                 .shadow(color: .black.opacity(0.45), radius: 30, y: 18)
                 .rotationEffect(.degrees(-6))
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
@@ -65,20 +65,11 @@ struct StoreBanner: View {
             }
             .padding(32)
             .frame(maxWidth: 560, alignment: .leading)
+            .padding(.trailing, Self.markSpace)
         }
-        .overlay(alignment: .topLeading) {
-            Button {
-                navigator.openGame = nil
-            } label: {
-                Label(navigator.section.title, systemImage: GlassIcon.back.symbol)
-            }
-            .buttonStyle(GlassButtonStyle(height: 34))
-            .padding(20)
-            .keyboardShortcut(.cancelAction)
-        }
+        .overlay(alignment: .topLeading) { BackButton().padding(20) }
         .frame(height: 320)
         .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
-        .overlay { RoundedRectangle(cornerRadius: 26, style: .continuous).strokeBorder(Glass.rule) }
         .closeStoreConfirmation(store, isPresented: $isConfirmingClose)
     }
 
@@ -92,7 +83,6 @@ struct StoreBanner: View {
         .padding(.horizontal, 12)
         .frame(height: 30)
         .background(.black.opacity(0.28), in: Capsule())
-        .overlay { Capsule().strokeBorder(.white.opacity(0.12)) }
     }
 }
 

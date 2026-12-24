@@ -6,13 +6,13 @@ import PrefixKit
 import RuntimeKit
 
 extension AppModel {
-    public func installGame(installer: URL, displayName: String) {
+    public func installGame(installer: URL, displayName: String, kind: ProgramKind = .game) {
         guard installProgress == nil else {
             return
         }
         let name = displayName.trimmingCharacters(in: .whitespacesAndNewlines)
         let game = UserProfileBuilder.identifier(for: name, avoiding: takenIdentifiers)
-        installProgress = InstallProgress(gameID: game, displayName: name, stage: .settingUp)
+        installProgress = InstallProgress(gameID: game, displayName: name, stage: .settingUp, kind: kind)
         Task {
             let arguments = await Task.detached { WindowsExecutableInspector.silentInstallArguments(for: installer) }
                 .value
@@ -28,7 +28,7 @@ extension AppModel {
         let entry = await add(
             LibraryEntry(
                 id: progress.gameID, displayName: progress.displayName, gameFolder: program.deletingLastPathComponent(),
-                executableName: program.lastPathComponent, arguments: []))
+                executableName: program.lastPathComponent, arguments: [], programKind: progress.kind))
         if entry != nil {
             installProgress = nil
         }

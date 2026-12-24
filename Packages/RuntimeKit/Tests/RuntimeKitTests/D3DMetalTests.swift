@@ -16,11 +16,11 @@ struct D3DMetalTests {
             at: destination.deletingLastPathComponent(), withIntermediateDirectories: true)
     }
 
-    private func makeToolkitVolume(leavingOut missing: String? = nil) throws {
+    private func makeToolkitVolume(leavingOut missing: String? = nil, adding extra: [String] = []) throws {
         let redist = mountPoint.appending(path: D3DMetalImporter.redistributablesFolder)
         let paths =
             D3DMetalLibraries.requiredRelativePaths + ["wine/x86_64-windows/dxgi.dll", "wine/x86_64-unix/nvapi64.so"]
-        for path in paths where path != missing {
+        for path in Set(paths + extra) where path != missing {
             let file = redist.appending(path: path)
             try FileManager.default.createDirectory(
                 at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
@@ -55,9 +55,40 @@ struct D3DMetalTests {
         #expect(FileManager.default.fileExists(atPath: destination.appending(path: "License.rtf").path))
         #expect(
             FileManager.default.fileExists(atPath: destination.appending(path: "wine/x86_64-windows/dxgi.dll").path))
+        #expect(!libraries.hasDLSS)
         for nvidia in ["wine/x86_64-windows/nvapi64.dll", "wine/x86_64-unix/nvapi64.so"] {
             #expect(!FileManager.default.fileExists(atPath: destination.appending(path: nvidia).path))
         }
+    }
+
+    @Test func givesDLSSItsOwnFolderAndUsesItOnlyForLaunchesThatAskForIt() async throws {
+        try makeToolkitVolume(adding: Array(D3DMetalLibraries.dlssRelativePaths.keys))
+        try markCrossOver()
+        let libraries = try importer().copyLibraries(from: mountPoint, into: destination)
+        #expect(libraries.hasDLSS)
+        let ngx = destination.appending(path: "dlss/x86_64-windows/nvngx.dll")
+        #expect(try String(contentsOf: ngx, encoding: .utf8) == "wine/x86_64-windows/nvngx-on-metalfx.dll")
+
+        let runtime = WineRuntime(
+            installation: fixture.installation, runner: FakeProcessRunner.healthyWine(), d3dmetal: libraries)
+        let registry = fixture.root.appending(path: "drive_c/windows/temp/susi-launch-settings.reg")
+        let game = #"AppDefaults\Game.exe\DllOverrides]"#
+        try await runtime.applyLaunchSettings(
+            GraphicsConfiguration(defaultBackend: .d3dmetal, dlssPrograms: ["Game.exe"]), in: fixture.root)
+        let withDLSS = try String(contentsOf: registry, encoding: .utf8)
+        #expect(withDLSS.contains("\"nvapi64\"=\"\"\r\n\"nvngx\"=\"\"\r\n"))
+        #expect(withDLSS.contains(game))
+        #expect(withDLSS.contains("\"nvapi64\"=\"builtin\"\r\n\"nvngx\"=\"builtin\"\r\n"))
+        let paths = ["wine", "dlss"].map { destination.appending(path: $0).path }
+        #expect(command(runtime).environment["WINEDLLPATH_PREPEND"] == paths.joined(separator: ":"))
+        #expect(command(runtime).environment["D3DM_ENABLE_METALFX"] == "1")
+
+        try await runtime.applyLaunchSettings(GraphicsConfiguration(defaultBackend: .d3dmetal), in: fixture.root)
+        let withoutDLSS = try String(contentsOf: registry, encoding: .utf8)
+        #expect(withoutDLSS.contains("\"nvapi64\"=-\r\n\"nvngx\"=-\r\n"))
+        #expect(withoutDLSS.contains("[-HKEY_CURRENT_USER\\Software\\Wine\\" + game))
+        #expect(command(runtime).environment["WINEDLLPATH_PREPEND"] == paths[0])
+        #expect(command(runtime).environment["D3DM_ENABLE_METALFX"] == nil)
     }
 
     @Test func refusesAFrameworkNotSignedByAppleAndCopiesNothing() throws {
@@ -153,6 +184,7 @@ struct RealD3DMetalImportTests {
         let libraries = try await D3DMetalImporter().importLibraries(
             from: URL(filePath: try #require(Self.diskImage)), into: root.appending(path: "D3DMetal"))
         #expect(libraries.isComplete)
+        #expect(libraries.hasDLSS)
         try D3DMetalImporter.verifyAppleSignature(of: libraries.folder.appending(path: "external/D3DMetal.framework"))
     }
 

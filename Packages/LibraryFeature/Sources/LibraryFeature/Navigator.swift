@@ -9,6 +9,7 @@ final class Navigator {
     enum Section {
         case library
         case installed
+        case apps
         case developer
         case runtimes
         case diagnostics
@@ -18,6 +19,7 @@ final class Navigator {
             switch self {
             case .library: "Library"
             case .installed: "Installed"
+            case .apps: "Apps"
             case .developer: "Developer"
             case .runtimes: "Wine Runtimes"
             case .diagnostics: "Diagnostics"
@@ -32,7 +34,7 @@ final class Navigator {
     }
 
     enum Dialog: Equatable {
-        case addGame
+        case add(ProgramKind)
         case setUp(ClientSetupDialog.Client)
         case remove(AppModel.PendingRemoval)
         case restore(PrefixManager.RestoreRequest)
@@ -44,6 +46,7 @@ final class Navigator {
     var layout = Layout.icons
     var query = LibraryQuery()
     var dialog: Dialog?
+    var isScrolling = false
     var selectedRuntime: URL?
     var selectedLaunch: GameID?
 
@@ -52,11 +55,21 @@ final class Navigator {
         openGame = nil
     }
 
-    func open(_ game: GameID) {
-        if section != .developer, section != .installed {
+    func open(_ game: GameID, kind: ProgramKind = .game) {
+        if kind == .app {
+            section = .apps
+        } else if section != .developer, section != .installed {
             section = .library
         }
         openGame = game
+    }
+
+    func open(_ item: LibraryItem) {
+        if case .game(let entry) = item {
+            open(entry.id, kind: entry.kind)
+        } else {
+            open(item.pageID)
+        }
     }
 
     func showLibrary(as newLayout: Layout) {

@@ -1,4 +1,5 @@
 import AppKit
+import ImageIO
 import LaunchKit
 import SwiftUI
 
@@ -14,12 +15,27 @@ enum LoadedImages {
         guard !missing.contains(key) else {
             return nil
         }
-        guard let bytes = await Task.detached(operation: data).value, let loaded = NSImage(data: bytes) else {
+        guard let loaded = await Task.detached(operation: { await data().flatMap(decoded) }).value else {
             missing.insert(key)
             return nil
         }
-        images[key] = loaded
-        return loaded
+        let image = NSImage(cgImage: loaded, size: CGSize(width: loaded.width, height: loaded.height))
+        images[key] = image
+        return image
+    }
+
+    private nonisolated static func decoded(_ data: Data) -> CGImage? {
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil) else {
+            return nil
+        }
+        let largest = (0..<CGImageSourceGetCount(source)).max { width(of: $0, in: source) < width(of: $1, in: source) }
+        let options = [kCGImageSourceShouldCacheImmediately: true] as CFDictionary
+        return largest.flatMap { CGImageSourceCreateImageAtIndex(source, $0, options) }
+    }
+
+    private nonisolated static func width(of index: Int, in source: CGImageSource) -> Int {
+        let properties = CGImageSourceCopyPropertiesAtIndex(source, index, nil) as? [CFString: Any]
+        return properties?[kCGImagePropertyPixelWidth] as? Int ?? 0
     }
 }
 

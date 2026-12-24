@@ -13,6 +13,8 @@ struct WineLaunchSettings {
     ]
     static let programListFile = ".susi-graphics-programs"
     static let d3dmetalMarker = ".susi-d3dmetal"
+    static let dlssMarker = ".susi-dlss"
+    static let dlssLibraries = D3DMetalLibraries.dlssLibraries.values.sorted()
     static let overrideModes: [GraphicsBackend: String] = [.wined3d: "builtin", .dxmt: "native", .d3dmetal: "builtin"]
     static let direct3D12Libraries = ["d3d12", "d3d12core"]
     static let direct3D12Modes: [GraphicsBackend: String] = [.wined3d: "builtin", .dxmt: "", .d3dmetal: "builtin"]
@@ -45,19 +47,26 @@ struct WineLaunchSettings {
         lines += previousPrograms.flatMap {
             [#"[-HKEY_CURRENT_USER\Software\Wine\AppDefaults\\#($0)\DllOverrides]"#, ""]
         }
-        lines += section(#"HKEY_CURRENT_USER\Software\Wine\DllOverrides"#, backend: configuration.defaultBackend)
-        for (program, backend) in configuration.programOverrides.sorted(by: { $0.key < $1.key }) {
-            lines += section(#"HKEY_CURRENT_USER\Software\Wine\AppDefaults\\#(program)\DllOverrides"#, backend: backend)
+        lines += section(
+            #"HKEY_CURRENT_USER\Software\Wine\DllOverrides"#, backend: configuration.defaultBackend,
+            dlssValue: configuration.dlssPrograms.isEmpty ? "-" : #""""#)
+        let programNames = configuration.dlssPrograms.union(configuration.programOverrides.keys).sorted()
+        for program in programNames {
+            lines += section(
+                #"HKEY_CURRENT_USER\Software\Wine\AppDefaults\\#(program)\DllOverrides"#,
+                backend: configuration.programOverrides[program] ?? configuration.defaultBackend,
+                dlssValue: configuration.dlssPrograms.contains(program) ? #""builtin""# : nil)
         }
         try Self.registry.write(lines, in: prefix)
-        let programs = configuration.programOverrides.keys.sorted().joined(separator: "\n")
-        try Data(programs.utf8).write(to: prefix.appending(path: Self.programListFile), options: .atomic)
+        try Data(programNames.joined(separator: "\n").utf8).write(
+            to: prefix.appending(path: Self.programListFile), options: .atomic)
     }
 
-    private func section(_ key: String, backend: GraphicsBackend) -> [String] {
+    private func section(_ key: String, backend: GraphicsBackend, dlssValue: String?) -> [String] {
         let mode = Self.overrideModes[backend] ?? "builtin"
         let direct3D12Mode = Self.direct3D12Modes[backend] ?? "builtin"
         return ["[\(key)]"] + Self.direct3DLibraries.map { "\"\($0)\"=\"\(mode)\"" }
-            + Self.direct3D12Libraries.map { "\"\($0)\"=\"\(direct3D12Mode)\"" } + [""]
+            + Self.direct3D12Libraries.map { "\"\($0)\"=\"\(direct3D12Mode)\"" }
+            + (dlssValue.map { value in Self.dlssLibraries.map { "\"\($0)\"=\(value)" } } ?? []) + [""]
     }
 }

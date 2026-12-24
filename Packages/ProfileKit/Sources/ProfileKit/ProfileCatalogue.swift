@@ -28,6 +28,12 @@ public struct ProfileCatalogue: Sendable {
         return ProfileCatalogue(profiles: profiles, rejections: rejections)
     }
 
+    public var programArguments: [String: [String]] {
+        profiles.reduce(into: [:]) { merged, profile in
+            merged.merge(profile.document.launch?.programArguments ?? [:]) { first, _ in first }
+        }
+    }
+
     public func profile(matchingSHA256 fingerprint: String) -> ValidatedProfile? {
         let wanted = fingerprint.lowercased()
         return profiles.first { profile in

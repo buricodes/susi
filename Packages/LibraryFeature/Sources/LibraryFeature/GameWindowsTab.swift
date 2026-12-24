@@ -4,8 +4,8 @@ import SwiftUI
 
 struct GameWindowsTab: View {
     static let componentsNote =
-        "Components you turn on are downloaded from Microsoft or WineHQ, checked and installed the next time you play. "
-        + "Only turn one on if the game asks for it."
+        "Components you turn on are downloaded from Microsoft or WineHQ, checked and installed at the next start. "
+        + "Only turn one on if the program asks for it."
 
     @Environment(AppModel.self) private var model
     @Environment(Navigator.self) private var navigator
@@ -32,9 +32,16 @@ struct GameWindowsTab: View {
                 }
                 .buttonStyle(.glass)
                 .disabled(isBusy)
-                GlassHint(text: "A backup keeps the game’s Windows settings, not its files or saves.")
+                GlassHint(text: backupNote)
             }
             .task(id: model.activity(of: entry.id)) { backups = await model.backups(of: entry.id) }
+        }
+    }
+
+    private var backupNote: String {
+        switch entry.kind {
+        case .game: "A backup keeps the game’s Windows settings, not its files or saves."
+        case .app: "A backup keeps the app’s Windows settings, not its files."
         }
     }
 
@@ -64,7 +71,6 @@ struct GameWindowsTab: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
-        .well()
     }
 
     private func binding(for component: WindowsComponentID) -> Binding<Bool> {

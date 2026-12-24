@@ -8,6 +8,9 @@ public struct EpicGame: Sendable, Equatable, Identifiable {
     public let catalogItemID: String
     public let title: String
     public let cover: URL?
+    public let banner: URL?
+    public let summary: String?
+    public let developer: String?
     public let isInstalled: Bool
     public let installFolder: URL?
 
@@ -18,14 +21,17 @@ public struct EpicGame: Sendable, Equatable, Identifiable {
     }
 
     public init(
-        appName: String, namespace: String, catalogItemID: String, title: String, cover: URL?, isInstalled: Bool,
-        installFolder: URL? = nil
+        appName: String, namespace: String, catalogItemID: String, title: String, cover: URL?, banner: URL? = nil,
+        summary: String? = nil, developer: String? = nil, isInstalled: Bool, installFolder: URL? = nil
     ) {
         self.appName = appName
         self.namespace = namespace
         self.catalogItemID = catalogItemID
         self.title = title
         self.cover = cover
+        self.banner = banner
+        self.summary = summary
+        self.developer = developer
         self.isInstalled = isInstalled
         self.installFolder = installFolder
     }
@@ -53,6 +59,7 @@ public enum EpicLibrary {
     static let gamesCategory = "games"
     static let windowsPlatform = "Windows"
     static let tallCover = "DieselGameBoxTall"
+    static let wideBanner = "DieselGameBox"
     public static let artworkHost = "cdn1.epicgames.com"
     static let backgroundRelativePaths = [
         "drive_c/Program Files/Epic Games/Launcher", "drive_c/Program Files (x86)/Epic Games",
@@ -60,6 +67,13 @@ public enum EpicLibrary {
 
     public static func backgroundFolders(in wineprefix: URL) -> [URL] {
         backgroundRelativePaths.map { wineprefix.appending(path: $0, directoryHint: .isDirectory) }
+    }
+
+    public static func resized(_ artwork: URL, width: Int, height: Int) -> URL {
+        artwork.appending(queryItems: [
+            URLQueryItem(name: "w", value: String(width)), URLQueryItem(name: "h", value: String(height)),
+            URLQueryItem(name: "resize", value: "1"),
+        ])
     }
 
     private struct CatalogItem: Decodable {
@@ -84,6 +98,8 @@ public enum EpicLibrary {
         let id: String?
         let namespace: String?
         let title: String?
+        let description: String?
+        let developer: String?
         let categories: [Category]?
         let keyImages: [Image]?
         let releaseInfo: [Release]?
@@ -149,13 +165,17 @@ public enum EpicLibrary {
             item.mainGameItem?.id?.isEmpty ?? true,
             let release = item.releaseInfo?.first(where: { $0.platform?.contains(windowsPlatform) == true }),
             let appName = release.appId.flatMap(identifier), let namespace = item.namespace.flatMap(identifier),
-            let itemID = item.id.flatMap(identifier), let title = item.title.flatMap(displayName)
+            let itemID = item.id.flatMap(identifier), let title = item.title.map(EpicText.title).flatMap(displayName)
         else {
             return nil
         }
         return EpicGame(
             appName: appName, namespace: namespace, catalogItemID: itemID, title: title,
-            cover: item.keyImages?.first { $0.type == tallCover }?.url.flatMap(artworkAddress),
+            cover: artwork(tallCover, of: item), banner: artwork(wideBanner, of: item),
+            summary: item.description.map(EpicText.summary).flatMap(SteamGameDetails.plainText).flatMap {
+                $0 == title ? nil : $0
+            },
+            developer: item.developer.flatMap(displayName),
             isInstalled: installed.keys.contains(appName), installFolder: installed[appName].flatMap { $0 })
     }
 
@@ -207,6 +227,10 @@ public enum EpicLibrary {
             return nil
         }
         return String(trimmed.prefix(ProfileRules.displayNameMaximum))
+    }
+
+    private static func artwork(_ type: String, of item: CatalogItem) -> URL? {
+        item.keyImages?.first { $0.type == type }?.url.flatMap(artworkAddress)
     }
 
     private static func artworkAddress(_ address: String) -> URL? {

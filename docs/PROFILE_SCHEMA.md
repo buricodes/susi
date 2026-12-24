@@ -86,6 +86,7 @@ Values above are illustrative, not tested results.
 | `launch.arguments` | array of string | no | Max 32 entries, max 256 characters each, no NUL characters |
 | `launch.environment` | object | no | Keys from the environment allowlist only |
 | `launch.dllOverrides` | object | no | Keys from the DLL allowlist (`Schemas/allowlists/dlls.json`); values `native`, `builtin`, `native,builtin`, `builtin,native`, `disabled` |
+| `launch.programArguments` | object | no | Program file name (as in `graphics.programOverrides`) to launch options, for programs another program starts, such as a game started by its store; at most 16 programs, 32 options each. An option starts with `-` and holds only letters, digits and `_ . , : = + -` (added 2026-12-24, non breaking, ADR 0029) |
 | `compatibility.status` | enum | yes | `verified`, `partiallyWorking`, `knownIssues`, `untested`, `incompatible` |
 | `compatibility.testedConfigurations` | array | required if status is not `untested` | Each entry links to a test record |
 | `compatibility.knownIssues` | array | no | `summary` (max 200 characters), `severity` (`minor`, `major`, `blocker`) |

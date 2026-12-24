@@ -23,12 +23,7 @@ struct ShelfPage<Accessory: View>: View {
                         Text("Showing \(shown.count) of \(items.count)").font(.system(size: 13))
                             .foregroundStyle(Glass.muted)
                         Spacer()
-                        GlassIconButton(icon: .grid, help: "Icons", isSelected: navigator.layout == .icons) {
-                            navigator.layout = .icons
-                        }
-                        GlassIconButton(icon: .list, help: "Details", isSelected: navigator.layout == .list) {
-                            navigator.layout = .list
-                        }
+                        LayoutButtons()
                     }
                     if navigator.layout == .icons {
                         LibraryGrid(items: shown)
@@ -37,29 +32,40 @@ struct ShelfPage<Accessory: View>: View {
                     }
                 }
             }
-            .padding(EdgeInsets(top: 22, leading: 14, bottom: 30, trailing: 30))
+            .padding(Glass.pageInsets)
         }
         .scrollIndicators(.hidden)
     }
 }
 
-struct InstalledPage: View {
+struct AppsPage: View {
     @Environment(AppModel.self) private var model
     @Environment(Navigator.self) private var navigator
 
     var body: some View {
-        let items = LibraryItem.installed(model.entries, epic: model.epicGames)
-        if items.isEmpty {
-            ShelfPage(
-                title: "Installed", subtitle: "Games on this Mac, ready to play.", items: items,
-                empty: LibraryMessage(
-                    title: "Nothing installed yet",
-                    text: "Install a game from your library and it appears here.", action: "Go to Library"
-                ) { navigator.show(.library) }
-            ) { EmptyView() }
-        } else {
-            InstalledShowcase(items: LibraryQuery().apply(to: items) { model.activity(of: $0).kind })
+        ShelfPage(
+            title: "Apps", subtitle: "Windows apps on this Mac. If an app has a Mac version, use that instead.",
+            items: LibraryItem.apps(model.entries),
+            empty: LibraryMessage(
+                title: "No apps yet", text: "Choose a Windows installer, or an app you already have on this Mac.",
+                action: "Add App…"
+            ) { navigator.dialog = .add(.app) }
+        ) { AddProgramButton(kind: .app) }
+    }
+}
+
+private struct AddProgramButton: View {
+    @Environment(Navigator.self) private var navigator
+    let kind: ProgramKind
+
+    var body: some View {
+        Button {
+            navigator.dialog = .add(kind)
+        } label: {
+            Label(kind.addTitle, systemImage: "plus")
         }
+        .buttonStyle(GlassButtonStyle(isPrimary: true, height: 40))
+        .keyboardShortcut("n")
     }
 }
 
@@ -75,15 +81,7 @@ struct DeveloperPage: View {
             empty: LibraryMessage(
                 title: "Nothing added by hand", text: "Add a Windows program you already have on this Mac.",
                 action: "Add Game…"
-            ) { navigator.dialog = .addGame }
-        ) {
-            Button {
-                navigator.dialog = .addGame
-            } label: {
-                Label("Add Game", systemImage: "plus")
-            }
-            .buttonStyle(GlassButtonStyle(isPrimary: true, height: 40))
-            .keyboardShortcut("n")
-        }
+            ) { navigator.dialog = .add(.game) }
+        ) { AddProgramButton(kind: .game) }
     }
 }

@@ -26,12 +26,16 @@ enum LibraryStore: CaseIterable {
 
 enum LibraryShelf {
     case games
+    case apps
     case developer
     case stores
 
     static func of(_ entry: LibraryEntry) -> LibraryShelf {
         if ClientSetup.isClient(entry.id) {
             return .stores
+        }
+        if entry.kind == .app {
+            return .apps
         }
         return entry.steamAppID == nil ? .developer : .games
     }
@@ -58,6 +62,10 @@ enum LibraryItem: Equatable, Identifiable {
         }
     }
 
+    static func all(_ entries: [LibraryEntry], notInstalled: [OwnedSteamGame], epic: [EpicGame]) -> [LibraryItem] {
+        entries.map(LibraryItem.game) + notInstalled.map(LibraryItem.notInstalled) + epic.map(LibraryItem.epic)
+    }
+
     static func games(_ entries: [LibraryEntry], notInstalled: [OwnedSteamGame], epic: [EpicGame]) -> [LibraryItem] {
         entries.filter { LibraryShelf.of($0) == .games }.map(LibraryItem.game)
             + notInstalled.map(LibraryItem.notInstalled) + epic.map(LibraryItem.epic)
@@ -66,6 +74,10 @@ enum LibraryItem: Equatable, Identifiable {
     static func installed(_ entries: [LibraryEntry], epic: [EpicGame]) -> [LibraryItem] {
         entries.filter { LibraryShelf.of($0) == .games }.map(LibraryItem.game)
             + epic.filter(\.isInstalled).map(LibraryItem.epic)
+    }
+
+    static func apps(_ entries: [LibraryEntry]) -> [LibraryItem] {
+        entries.filter { LibraryShelf.of($0) == .apps }.map(LibraryItem.game)
     }
 
     static func developer(_ entries: [LibraryEntry]) -> [LibraryItem] {
@@ -88,6 +100,14 @@ struct LibraryQuery: Equatable {
             case .needsAttention: "Needs attention"
             }
         }
+
+        var store: LibraryStore? {
+            switch self {
+            case .steam: .steam
+            case .epic: .epic
+            case .all, .needsAttention: nil
+            }
+        }
     }
 
     enum Sort: CaseIterable {
@@ -105,10 +125,6 @@ struct LibraryQuery: Equatable {
     var filter = Filter.all
     var sort = Sort.name
     var text = ""
-
-    var isNarrowed: Bool {
-        filter != .all || !trimmedText.isEmpty
-    }
 
     private var trimmedText: String {
         text.trimmingCharacters(in: .whitespacesAndNewlines)

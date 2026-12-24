@@ -33,6 +33,16 @@ struct LaunchSupervisorTests {
             ])
     }
 
+    @Test func passesTheDLSSProgramsToTheRuntime() async throws {
+        let runtime = FakeRuntime()
+        let request = try fixture.request()
+        _ = try await fixture.supervisor(runtime: runtime, launcher: FakeLauncher(.exits(.exited(code: 0)))).launch(
+            LaunchRequest(
+                gameID: request.gameID, profile: request.profile, gameFolder: request.gameFolder,
+                dlssPrograms: ["Game.exe"]))
+        #expect(runtime.configuredGraphics.map(\.dlssPrograms) == [["Game.exe"]])
+    }
+
     @Test func reportsAGameThatEndsDuringStartup() async throws {
         let start = try await fixture.supervisor(launcher: FakeLauncher(.exits(.exited(code: 3)))).launch(
             try fixture.request())

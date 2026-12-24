@@ -26,9 +26,32 @@ private struct GlassButtonBody: View {
             .frame(width: width)
             .frame(minHeight: height)
             .background(isPrimary ? Glass.primaryFill : Glass.raised, in: Capsule())
-            .overlay { Capsule().strokeBorder(isPrimary ? .clear : Glass.rule) }
-            .opacity(isEnabled ? (configuration.isPressed ? 0.75 : 1) : 0.4)
+            .opacity(isEnabled ? (configuration.isPressed ? 0.8 : 1) : 0.4)
+            .scaleEffect(configuration.isPressed ? 0.97 : 1)
+            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
             .contentShape(Capsule())
+    }
+}
+
+struct QuietButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        QuietButtonBody(configuration: configuration)
+    }
+}
+
+private struct QuietButtonBody: View {
+    @Environment(\.isEnabled) private var isEnabled
+    @State private var isHovered = false
+    let configuration: ButtonStyleConfiguration
+
+    var body: some View {
+        configuration.label
+            .font(Glass.bold)
+            .foregroundStyle(Glass.ink)
+            .frame(minHeight: 34)
+            .opacity(isEnabled ? (configuration.isPressed ? 0.6 : isHovered ? 1 : 0.8) : 0.4)
+            .contentShape(Rectangle())
+            .onHover { isHovered = $0 }
     }
 }
 
@@ -46,10 +69,9 @@ struct GlassIconButton: View {
     var body: some View {
         Button(action: action) {
             GlassIconView(icon)
-                .foregroundStyle(isSelected ? Glass.primaryText : Glass.ink)
+                .foregroundStyle(isSelected ? Glass.ink : Glass.muted)
                 .frame(width: 34, height: 34)
-                .background(isSelected ? Glass.primaryFill : Glass.raised, in: Circle())
-                .overlay { Circle().strokeBorder(isSelected ? .clear : Glass.rule) }
+                .background(isSelected ? Glass.selected : .clear, in: Circle())
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)

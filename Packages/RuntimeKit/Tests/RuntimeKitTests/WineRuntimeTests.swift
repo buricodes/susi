@@ -66,6 +66,25 @@ struct WineRuntimeTests {
         #expect(command.workingDirectory == URL(filePath: "/Games/Example"))
     }
 
+    @Test func opensDesktopProgramsWithoutSusisLogPipes() {
+        let runtime = WineRuntime(installation: fixture.installation, runner: FakeProcessRunner.healthyWine())
+        let program = WindowsProgram(
+            executable: URL(filePath: "/Apps/My Editor/Editor.exe"), arguments: ["a b"], opensFromDesktop: true)
+        let command = runtime.makeCommand(running: program, prefix: URL(filePath: "/Prefixes/editor"))
+        #expect(command.arguments == ["start", "/wait", "/unix", "/Apps/My Editor/Editor.exe", "a b"])
+    }
+
+    @Test func passesArgumentsForNamedProgramsToWine() {
+        let runtime = WineRuntime(installation: fixture.installation, runner: FakeProcessRunner.healthyWine())
+        let program = WindowsProgram(
+            executable: URL(filePath: "/Games/Store/Store.exe"),
+            programArguments: ["Second.exe": ["-d"], "First.exe": ["-a", "-b"]])
+        let command = runtime.makeCommand(running: program, prefix: URL(filePath: "/Prefixes/store"))
+        #expect(
+            command.environment["WINE_PROGRAM_ARGUMENTS"] == "First.exe=-a\nFirst.exe=-b\nSecond.exe=-d")
+        #expect(command.arguments == ["/Games/Store/Store.exe"])
+    }
+
     @Test func pointsLaunchesAtTheRuntimesOwnVideoPlugins() throws {
         let runtime = WineRuntime(installation: fixture.installation, runner: FakeProcessRunner.healthyWine())
         let program = WindowsProgram(

@@ -1,0 +1,61 @@
+import CoreModels
+import LaunchKit
+
+struct ItemAction {
+    let title: String
+    let symbol: String
+    var isEnabled = true
+    let perform: @MainActor () -> Void
+}
+
+extension GameActions {
+    func mainAction(of item: LibraryItem) -> ItemAction {
+        if let game = item.gameID {
+            switch model.activity(of: game).kind {
+            case .busy:
+                return ItemAction(title: model.statusTitle(of: game), symbol: "hourglass", isEnabled: false) {}
+            case .running where model.isNotResponding(game):
+                return ItemAction(title: "Force Quit", symbol: "xmark") { model.stop(game) }
+            case .running:
+                return ItemAction(title: stopTitle(of: item), symbol: "stop.fill") { model.stop(game) }
+            case .bad where model.canTryAnotherSetup(game):
+                return ItemAction(title: "Try Another Setup", symbol: GlassIcon.retry.symbol) {
+                    model.tryAnotherSetup(for: game)
+                }
+            case .bad, .ended, .ready:
+                break
+            }
+        }
+        return startAction(of: item)
+    }
+
+    func startAction(of item: LibraryItem) -> ItemAction {
+        switch item {
+        case .game(let entry):
+            ItemAction(title: entry.kind.startTitle, symbol: entry.kind.startSymbol) { model.play(entry.id) }
+        case .notInstalled(let game):
+            ItemAction(title: "Install", symbol: GlassIcon.download.symbol) { model.installSteamGame(game.appID) }
+        case .epic(let game) where game.isInstalled:
+            ItemAction(title: "Play", symbol: "play.fill") { model.playEpicGame(game) }
+        case .epic(let game):
+            ItemAction(title: "Install", symbol: GlassIcon.download.symbol) { model.installEpicGame(game) }
+        }
+    }
+
+    func status(of item: LibraryItem) -> (title: String, kind: GameActivity.Kind) {
+        if let game = item.gameID {
+            let kind = model.statusKind(of: game)
+            if kind != .ready, kind != .ended {
+                return (model.statusTitle(of: game), kind)
+            }
+        }
+        return (item.isInstalled ? "Installed" : "Not installed", .ready)
+    }
+
+    private func stopTitle(of item: LibraryItem) -> String {
+        if case .game(let entry) = item {
+            return entry.kind.stopTitle
+        }
+        return "Stop"
+    }
+}

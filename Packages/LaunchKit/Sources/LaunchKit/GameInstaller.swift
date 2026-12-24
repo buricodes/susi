@@ -91,17 +91,16 @@ public actor GameInstaller {
         }
         let start = now()
         let existingPrograms = InstalledProgramFinder.programs(in: prefix.wineprefix)
-        let program = WindowsProgram(
-            executable: installer, arguments: arguments, workingDirectory: installer.deletingLastPathComponent())
+        let program = WindowsInstallerPackage.program(running: installer, arguments: arguments, in: prefix.wineprefix)
         let logged = try starter.start(
             runtime.makeCommand(running: program, prefix: prefix.wineprefix), for: game, at: start)
         running[game] = Running(prefix: prefix.wineprefix, process: logged.process)
-        let exit = await logged.waitForExit()
+        let exit = await logged.process.waitForExit()
         running[game] = nil
         if cancelled.remove(game) != nil {
             throw InstallError.cancelled
         }
-        guard exit == .exited(code: 0) else {
+        guard exit == .exited(code: 0) || WindowsInstallerPackage.succeeded(installer, with: exit) else {
             throw InstallError.installerFailed(LaunchOutcome(exit, stoppedByUser: false))
         }
         try await runtime.terminateProcesses(in: prefix.wineprefix)

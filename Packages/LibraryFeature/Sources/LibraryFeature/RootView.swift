@@ -30,21 +30,25 @@ public struct RootView: View {
         "\(navigator.section)-\(navigator.openGame?.rawValue ?? "")"
     }
 
-    private var openEntry: LibraryEntry? {
-        guard [.library, .installed, .developer].contains(navigator.section), let game = navigator.openGame else {
+    private var openItem: LibraryItem? {
+        guard [.library, .installed, .apps, .developer].contains(navigator.section), let page = navigator.openGame
+        else {
             return nil
         }
-        return model.entries.first { $0.id == game }
+        return LibraryItem.all(model.entries, notInstalled: model.uninstalledSteamGames, epic: model.epicGames)
+            .first { $0.pageID == page }
     }
 
     @ViewBuilder
     private var page: some View {
         switch navigator.section {
-        case .library, .installed, .developer:
-            if let entry = openEntry {
-                GamePage(entry: entry)
+        case .library, .installed, .apps, .developer:
+            if let item = openItem {
+                ItemPage(item: item) { BackButton() }
             } else if navigator.section == .installed {
                 InstalledPage()
+            } else if navigator.section == .apps {
+                AppsPage()
             } else if navigator.section == .developer {
                 DeveloperPage()
             } else {
@@ -66,6 +70,9 @@ private struct SectionPage<Content: View>: View {
             Text(title).font(Glass.heading(26)).frame(height: 44)
             content.frame(maxHeight: .infinity, alignment: .top)
         }
-        .padding(EdgeInsets(top: 22, leading: 14, bottom: 24, trailing: 30))
+        .padding(
+            EdgeInsets(
+                top: Glass.pageInsets.top, leading: Glass.pageInsets.leading, bottom: 0,
+                trailing: Glass.pageInsets.trailing))
     }
 }

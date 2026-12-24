@@ -37,6 +37,7 @@ struct GlassIcon {
     static let dropDown = GlassIcon(symbol: "chevron.down", size: 10)
     static let search = GlassIcon(symbol: "magnifyingglass", colour: Glass.muted)
     static let library = GlassIcon(symbol: "square.grid.2x2")
+    static let apps = GlassIcon(symbol: "briefcase")
     static let chip = GlassIcon(symbol: "flask")
     static let diagnostics = GlassIcon(symbol: "waveform.path.ecg")
     static let retry = GlassIcon(symbol: "arrow.triangle.2.circlepath")

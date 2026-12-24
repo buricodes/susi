@@ -7,7 +7,7 @@ struct DiagnosticsPage: View {
     @Environment(Navigator.self) private var navigator
 
     var body: some View {
-        HStack(alignment: .top, spacing: 18) {
+        HStack(alignment: .top, spacing: 28) {
             GlassPanel(title: "Launched this session") {
                 ScrollView {
                     VStack(spacing: 0) {
@@ -19,9 +19,8 @@ struct DiagnosticsPage: View {
                         }
                     }
                 }
-                .well()
             }
-            .frame(width: 300)
+            .frame(width: 230)
             if let entry = selected, let launch = model.lastLaunches[entry.id] {
                 LaunchDetail(entry: entry, launch: launch)
             } else {
@@ -55,10 +54,11 @@ struct DiagnosticsPage: View {
                 }
                 Spacer(minLength: 0)
             }
-            .padding(.horizontal, 6)
-            .frame(height: 40)
-            .foregroundStyle(isSelected ? .white : Glass.ink)
-            .background(isSelected ? Glass.accent : .clear)
+            .padding(.horizontal, 8)
+            .frame(height: 48)
+            .background(
+                isSelected ? Glass.selected : .clear, in: RoundedRectangle(cornerRadius: 10, style: .continuous)
+            )
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -106,8 +106,8 @@ private struct LaunchDetail: View {
                     }
                     .buttonStyle(.glass)
                 }
-                .padding(8)
             }
+            .scrollIndicators(.hidden)
         }
         .task(id: launch) {
             output = await LogTail.lastLines(of: LaunchLogDirectory(url: launch.logs).standardOutput)
@@ -120,10 +120,7 @@ private struct LaunchDetail: View {
             Text(title).font(Glass.small).foregroundStyle(Glass.muted)
             value().font(Glass.bold)
         }
-        .padding(.horizontal, 8)
-        .padding(.vertical, 4)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .glassInset(fill: Glass.field)
     }
 
     private func log(_ title: String, text: String, isConsole: Bool) -> some View {

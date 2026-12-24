@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "profileId": "grand-theft-auto-v",
+  "profileVersion": 1,
+  "displayName": "Grand Theft Auto V",
+  "installation": {
+    "method": "existingFolder",
+    "executableRelativePath": "PlayGTAV.exe"
+  },
+  "runtime": {
+    "runtimeId": "wine",
+    "minimumVersion": "11.0"
+  },
+  "graphics": {
+    "backend": "d3dmetal",
+    "programOverrides": {
+      "Launcher.exe": "wined3d",
+      "PlayGTAV.exe": "wined3d",
+      "RockstarErrorHandler.exe": "wined3d",
+      "SocialClubHelper.exe": "d3dmetal"
+    }
+  },
+  "launch": {
+    "programArguments": {
+      "PlayGTAV.exe": [
+        "-nobattleye"
+      ]
+    }
+  },
+  "compatibility": {
+    "status": "untested",
+    "knownIssues": [
+      {
+        "summary": "Story mode only: BattlEye does not run in Wine, so GTA Online is not available",
+        "severity": "major"
+      },
+      {
+        "summary": "The game can stop at Entering Story Mode when Social Club's hidden browser closes; starting it again usually works",
+        "severity": "major"
+      }
+    ]
+  }
+}

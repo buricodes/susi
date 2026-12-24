@@ -28,8 +28,13 @@
 | 0024 | The Epic Games Launcher as a store client | Accepted, to be reviewed |
 | 0025 | AVX and .NET launch settings for Rosetta | Accepted, to be reviewed |
 | 0026 | Video playback in the Wine runtime with GStreamer | Accepted, to be reviewed |
-| 0027 | A dark glass interface | Accepted, to be reviewed |
-| 0028 | Store libraries, a Developer shelf and popular games to get | Accepted, to be reviewed |
+| 0027 | A dark glass interface | Superseded in part by 0033 |
+| 0028 | Store libraries, a Developer shelf and popular games to get | Accepted, to be reviewed (Library layout superseded by 0033) |
+| 0029 | Launch options for named programs | Accepted, to be reviewed |
+| 0030 | DLSS for one game at a time | Accepted, to be reviewed |
+| 0031 | Ordinary Windows apps beside games | Accepted, to be reviewed |
+| 0032 | Wine without Rosetta before macOS 28 | Proposed |
+| 0033 | An interface without boxes, with characters that step out | Accepted, to be reviewed |
 
 ## Backlog (to be decided in Phase 0)
 

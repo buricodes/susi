@@ -116,9 +116,10 @@ extension ProfileDocument {
         public let arguments: [String]?
         public let environment: [String: String]?
         public let dllOverrides: [String: DLLOverride]?
+        public let programArguments: [String: [String]]?
 
         private enum CodingKeys: String, CodingKey, CaseIterable {
-            case arguments, environment, dllOverrides
+            case arguments, environment, dllOverrides, programArguments
         }
 
         public init(from decoder: any Decoder) throws {
@@ -126,6 +127,7 @@ extension ProfileDocument {
             arguments = try container.decodeIfPresent([String].self, forKey: .arguments)
             environment = try container.decodeIfPresent([String: String].self, forKey: .environment)
             dllOverrides = try container.decodeIfPresent([String: DLLOverride].self, forKey: .dllOverrides)
+            programArguments = try container.decodeIfPresent([String: [String]].self, forKey: .programArguments)
         }
     }
 }

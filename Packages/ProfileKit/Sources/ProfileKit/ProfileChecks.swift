@@ -61,10 +61,7 @@ struct ProfileChecks {
         try require(
             overrides.count <= ProfileRules.programOverrideMaximum, "graphics.programOverrides", "has too many entries")
         for program in overrides.keys {
-            try require(
-                program.wholeMatch(of: #/[A-Za-z0-9 ._()\-]+\.(exe|EXE|Exe)/#) != nil,
-                "graphics.programOverrides.\(program)",
-                "must be a program file name such as launcher.exe")
+            try requireProgramName(program, "graphics.programOverrides.\(program)")
         }
     }
 
@@ -93,6 +90,24 @@ struct ProfileChecks {
         }
         for name in (document.launch?.dllOverrides ?? [:]).keys {
             try require(ProfileRules.dllAllowlist.contains(name), "launch.dllOverrides.\(name)", "is not allowed")
+        }
+        try checkProgramArguments()
+    }
+
+    private func checkProgramArguments() throws {
+        let programs = document.launch?.programArguments ?? [:]
+        try require(
+            programs.count <= ProfileRules.programArgumentsMaximum, "launch.programArguments", "has too many entries")
+        for (program, arguments) in programs {
+            let field = "launch.programArguments.\(program)"
+            try requireProgramName(program, field)
+            try require(arguments.count <= ProfileRules.argumentCountMaximum, field, "has too many arguments")
+            for argument in arguments {
+                try require(
+                    argument.count <= ProfileRules.argumentLengthMaximum
+                        && argument.wholeMatch(of: #/-[A-Za-z0-9_.,:=+\-]+/#) != nil,
+                    field, "must hold options such as -windowed, without spaces, quotes or paths")
+            }
         }
     }
 
@@ -180,6 +195,12 @@ struct ProfileChecks {
 
     private func requireVersion(_ version: String, _ field: String) throws {
         try require(version.wholeMatch(of: #/\d+(\.\d+){0,3}/#) != nil, field, "must be a version such as 11.0")
+    }
+
+    private func requireProgramName(_ program: String, _ field: String) throws {
+        try require(
+            program.wholeMatch(of: #/[A-Za-z0-9 ._()\-]+\.(exe|EXE|Exe)/#) != nil, field,
+            "must be a program file name such as launcher.exe")
     }
 
     private func requireRelativePath(_ path: String, _ field: String) throws {

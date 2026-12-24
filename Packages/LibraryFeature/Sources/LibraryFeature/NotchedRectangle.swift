@@ -1,16 +1,10 @@
 import SwiftUI
 
 struct NotchedRectangle: Shape {
-    enum Corner {
-        case topLeading
-        case topTrailing
-    }
-
-    var corner = Corner.topLeading
     var notch: CGSize
     var cornerRadius: CGFloat = Glass.cornerRadius
-    var innerRadius: CGFloat = 18
-    var outerRadius: CGFloat = 14
+    var innerRadius: CGFloat = 24
+    var outerRadius: CGFloat = 18
 
     func path(in rect: CGRect) -> Path {
         let width = rect.width
@@ -33,16 +27,6 @@ struct NotchedRectangle: Shape {
         path.addArc(
             tangent1End: CGPoint(x: notchWidth, y: 0), tangent2End: CGPoint(x: width, y: 0), radius: outerRadius)
         path.closeSubpath()
-        let mirror =
-            corner == .topTrailing ? CGAffineTransform(a: -1, b: 0, c: 0, d: 1, tx: width, ty: 0) : .identity
-        return path.applying(mirror.concatenating(CGAffineTransform(translationX: rect.minX, y: rect.minY)))
-    }
-}
-
-extension View {
-    func glassSurface(in shape: some Shape) -> some View {
-        background(Glass.panel, in: shape)
-            .background(.ultraThinMaterial, in: shape)
-            .overlay(shape.stroke(Glass.rule, lineWidth: 1))
+        return path.applying(CGAffineTransform(translationX: rect.minX, y: rect.minY))
     }
 }

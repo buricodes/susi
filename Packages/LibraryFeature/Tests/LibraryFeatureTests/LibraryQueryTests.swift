@@ -73,15 +73,5 @@ struct LibraryQueryTests {
     @Test func searchMatchesPartOfTheNameIgnoringCaseAndSpaces() {
         #expect(Self.names(LibraryQuery(text: "  CYBER ")) == ["cyberpunk"])
         #expect(Self.names(LibraryQuery(text: "hit")) == ["HITMAN"])
-        #expect(LibraryQuery(text: "x").isNarrowed)
-        #expect(!LibraryQuery(text: "   ").isNarrowed)
-    }
-
-    @Test func heroLeadsWithTheGameToJumpBackIntoThenPopularGames() {
-        let slides = HeroSlide.slides(featured: Self.elden, popular: PopularGames.all)
-
-        #expect(slides.first == .game(Self.elden))
-        #expect(slides.count == 1 + HeroSlide.popularLimit)
-        #expect(HeroSlide.slides(featured: nil, popular: []).isEmpty)
     }
 }

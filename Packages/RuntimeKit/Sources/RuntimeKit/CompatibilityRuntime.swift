@@ -22,14 +22,19 @@ public struct WindowsProgram: Sendable, Equatable {
     public let arguments: [String]
     public let environment: [String: String]
     public let workingDirectory: URL?
+    public let programArguments: [String: [String]]
+    public let opensFromDesktop: Bool
 
     public init(
-        executable: URL, arguments: [String] = [], environment: [String: String] = [:], workingDirectory: URL? = nil
+        executable: URL, arguments: [String] = [], environment: [String: String] = [:], workingDirectory: URL? = nil,
+        programArguments: [String: [String]] = [:], opensFromDesktop: Bool = false
     ) {
         self.executable = executable
         self.arguments = arguments
         self.environment = environment
         self.workingDirectory = workingDirectory
+        self.programArguments = programArguments
+        self.opensFromDesktop = opensFromDesktop
     }
 }
 

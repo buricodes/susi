@@ -113,7 +113,7 @@ public struct SteamGameDetails: Sendable, Equatable {
         (value as? [[String: Any]])?.compactMap { ($0["strName"] as? String).flatMap(plainText) } ?? []
     }
 
-    private static func imageAddress(_ address: String) -> URL? {
+    static func imageAddress(_ address: String) -> URL? {
         guard let url = URL(string: address), url.scheme == "https", let host = url.host(), imageHosts.contains(host)
         else {
             return nil

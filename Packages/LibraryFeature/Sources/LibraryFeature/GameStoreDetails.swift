@@ -23,30 +23,6 @@ struct RemoteImage: View {
     }
 }
 
-struct SteamFacts: View {
-    @Environment(AppModel.self) private var model
-    let appID: Int?
-    @State private var details: SteamGameDetails?
-
-    var body: some View {
-        Text(details.flatMap(Self.text) ?? " ").font(.system(size: 11, weight: .medium))
-            .foregroundStyle(Glass.ink.opacity(0.7)).lineLimit(1)
-            .task(id: appID) {
-                if let appID {
-                    details = await model.steamDetails(appID: appID)
-                }
-            }
-    }
-
-    static func text(_ details: SteamGameDetails) -> String? {
-        let parts = [
-            details.playtimeMinutes.map { GameStoreDetails.playtime($0) + " played" },
-            details.achievementCount > 0 ? "\(details.achieved)/\(details.achievementCount) achievements" : nil,
-        ].compactMap { $0 }
-        return parts.isEmpty ? nil : parts.joined(separator: " · ")
-    }
-}
-
 struct GameStoreDetails: View {
     @Environment(AppModel.self) private var model
     let entry: LibraryEntry
@@ -54,19 +30,16 @@ struct GameStoreDetails: View {
 
     var body: some View {
         let facts = model.ownedSteamGames.first { $0.appID == entry.steamAppID }?.facts ?? SteamStoreFacts()
-        VStack(alignment: .leading, spacing: 18) {
-            Color.clear.frame(height: 0)
-            let tiles = statTiles(facts)
-            if !tiles.isEmpty {
-                HStack(spacing: 12) {
-                    ForEach(tiles, id: \.title) { $0 }
-                }
-            }
-            if !facts.isEmpty || details?.summary != nil || (details?.achievementCount ?? 0) > 0 {
-                HStack(alignment: .top, spacing: 18) {
-                    AboutCard(facts: facts, summary: details?.summary).frame(maxWidth: .infinity, alignment: .top)
+        VStack(alignment: .leading, spacing: 28) {
+            StatStrip(stats: stats(facts))
+            if !facts.isEmpty || (details?.achievementCount ?? 0) > 0 {
+                HStack(alignment: .top, spacing: 32) {
+                    if !facts.isEmpty {
+                        AboutCard(facts: facts).frame(maxWidth: .infinity, alignment: .top)
+                    }
                     if let details, details.achievementCount > 0 {
-                        AchievementsCard(details: details).frame(width: 420)
+                        AchievementsCard(details: details).frame(
+                            minWidth: 260, maxWidth: facts.isEmpty ? .infinity : 420)
                     }
                 }
             }
@@ -79,21 +52,21 @@ struct GameStoreDetails: View {
         }
     }
 
-    private func statTiles(_ facts: SteamStoreFacts) -> [StatTile] {
+    private func stats(_ facts: SteamStoreFacts) -> [Stat] {
         let day = Date.FormatStyle.dateTime.day().month(.abbreviated).year()
         return [
-            details?.playtimeMinutes.map { StatTile(title: "Played", value: Self.playtime($0)) },
-            details?.lastPlayed.map { StatTile(title: "Last played", value: $0.formatted(day)) },
+            details?.playtimeMinutes.map { Stat(title: "Played", value: Self.playtime($0)) },
+            details?.lastPlayed.map { Stat(title: "Last played", value: $0.formatted(day)) },
             details.flatMap {
                 $0.achievementCount > 0
-                    ? StatTile(title: "Achievements", value: "\($0.achieved) of \($0.achievementCount)") : nil
+                    ? Stat(title: "Achievements", value: "\($0.achieved) of \($0.achievementCount)") : nil
             },
             facts.reviewSummary.map {
-                StatTile(
+                Stat(
                     title: "Steam reviews", value: $0, detail: facts.reviewPercentage.map { "\($0)% positive" })
             },
-            facts.metacriticScore.map { StatTile(title: "Metacritic", value: "\($0)") },
-            facts.releaseDate.map { StatTile(title: "Released", value: $0.formatted(day)) },
+            facts.metacriticScore.map { Stat(title: "Metacritic", value: "\($0)") },
+            facts.releaseDate.map { Stat(title: "Released", value: $0.formatted(day)) },
         ].compactMap { $0 }
     }
 
@@ -102,37 +75,44 @@ struct GameStoreDetails: View {
     }
 }
 
-struct StatTile: View {
+struct Stat: Equatable {
     let title: String
     let value: String
     var detail: String?
+}
+
+struct StatStrip: View {
+    let stats: [Stat]
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(title.uppercased()).font(.system(size: 10.5, weight: .semibold)).tracking(0.8)
-                .foregroundStyle(Glass.muted)
-            Text(value).font(.system(size: 18, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.7)
-            if let detail {
-                Text(detail).font(Glass.small).foregroundStyle(Glass.muted)
+        if !stats.isEmpty {
+            HStack(alignment: .top, spacing: 18) {
+                ForEach(Array(stats.enumerated()), id: \.element.title) { index, stat in
+                    if index > 0 {
+                        Rectangle().fill(Glass.rule).frame(width: 1, height: 44)
+                    }
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(stat.title).font(.system(size: 12)).foregroundStyle(Glass.muted).lineLimit(1)
+                        Text(stat.value).font(.system(size: 18, weight: .semibold)).lineLimit(1)
+                            .minimumScaleFactor(0.65)
+                        if let detail = stat.detail {
+                            Text(detail).font(Glass.small).foregroundStyle(Glass.muted).lineLimit(1)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityElement(children: .combine)
+                }
             }
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
-        .frame(maxWidth: .infinity, minHeight: 74, alignment: .leading)
-        .glassSurface(cornerRadius: 16)
     }
 }
 
 private struct AboutCard: View {
     let facts: SteamStoreFacts
-    let summary: String?
 
     var body: some View {
         GlassGroup(title: "About this game") {
             VStack(alignment: .leading, spacing: 14) {
-                if let summary {
-                    Text(summary).foregroundStyle(Glass.ink.opacity(0.85)).fixedSize(horizontal: false, vertical: true)
-                }
                 VStack(alignment: .leading, spacing: 8) {
                     line("Genre", facts.genres)
                     line("Developer", facts.developers)
@@ -173,7 +153,6 @@ private struct FlowChips: View {
                 Text(item).font(.system(size: 12, weight: .medium)).lineLimit(1)
                     .padding(.horizontal, 12).frame(height: 28)
                     .background(Glass.raised, in: Capsule())
-                    .overlay { Capsule().strokeBorder(Glass.rule) }
             }
         }
     }
@@ -209,7 +188,7 @@ private struct AchievementsCard: View {
 
     private func list(_ title: String, _ achievements: [SteamAchievement], isLocked: Bool) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(title.uppercased()).font(.system(size: 10.5, weight: .semibold)).tracking(0.8)
+            Text(title).font(.system(size: 12))
                 .foregroundStyle(Glass.muted)
             ForEach(achievements.prefix(4)) { achievement in
                 HStack(spacing: 12) {

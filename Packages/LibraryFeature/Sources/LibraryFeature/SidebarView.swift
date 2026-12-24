@@ -4,18 +4,19 @@ import LaunchKit
 import SwiftUI
 
 struct SidebarView: View {
-    static let windowButtonsNotch = CGSize(width: 84, height: 40)
+    static let windowButtonsHeight: CGFloat = 36
 
     @Environment(AppModel.self) private var model
     @Environment(Navigator.self) private var navigator
     @Namespace private var selection
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 22) {
-            header
+        VStack(alignment: .leading, spacing: 18) {
+            windowDragArea
             VStack(spacing: 2) {
                 row(.library, icon: .library, count: gameCount)
                 row(.installed, icon: .play, count: LibraryItem.installed(model.entries, epic: model.epicGames).count)
+                row(.apps, icon: .apps, count: LibraryItem.apps(model.entries).count)
                 row(.developer, icon: .program, count: LibraryItem.developer(model.entries).count)
                 row(.runtimes, icon: .chip, count: model.runtimeStatuses.count)
                 row(.diagnostics, icon: .diagnostics, count: model.lastLaunches.count)
@@ -26,7 +27,9 @@ struct SidebarView: View {
                 VStack(alignment: .leading, spacing: 8) {
                     SidebarHeading(title: "Active now")
                     ForEach(active) { entry in
-                        ActiveGameRow(game: entry.id, name: entry.displayName, opensPage: true) {
+                        ActiveGameRow(
+                            game: entry.id, name: entry.displayName, opensPage: true, kind: entry.kind
+                        ) {
                             CoverArt(entry: entry, showsName: false)
                         }
                     }
@@ -38,26 +41,16 @@ struct SidebarView: View {
                 }
             }
             Spacer(minLength: 0)
-            summary
         }
         .padding(EdgeInsets(top: 0, leading: 12, bottom: 12, trailing: 12))
         .frame(maxHeight: .infinity, alignment: .top)
-        .glassSurface(in: NotchedRectangle(notch: Self.windowButtonsNotch))
     }
 
-    private var header: some View {
-        HStack(spacing: 8) {
-            Image(nsImage: NSApplication.shared.applicationIconImage).resizable().frame(width: 26, height: 26)
-            VStack(alignment: .leading, spacing: 0) {
-                Text("Susi").font(Glass.heading(15))
-                Text("Windows games on your Mac").font(.system(size: 9.5)).foregroundStyle(Glass.muted).lineLimit(1)
-            }
-            Spacer(minLength: 0)
-        }
-        .padding(.leading, Self.windowButtonsNotch.width - 4)
-        .frame(height: Self.windowButtonsNotch.height + 6)
-        .contentShape(Rectangle())
-        .gesture(WindowDragGesture())
+    private var windowDragArea: some View {
+        Color.clear
+            .frame(height: Self.windowButtonsHeight)
+            .contentShape(Rectangle())
+            .gesture(WindowDragGesture())
     }
 
     private var gameCount: Int {
@@ -67,30 +60,6 @@ struct SidebarView: View {
     private var active: [LibraryEntry] {
         model.entries.filter {
             !ClientSetup.isClient($0.id) && [.running, .busy].contains(model.activity(of: $0.id).kind)
-        }
-    }
-
-    private var activeCount: Int {
-        active.count + model.activeEpicGames.count
-    }
-
-    private var summary: some View {
-        VStack(spacing: 8) {
-            summaryRow("Default Wine", model.defaultRuntimeName ?? "None")
-            summaryRow("D3DMetal", model.hasD3DMetal ? "Imported" : "Not imported")
-            summaryRow(
-                "Games", activeCount == 0 ? "\(gameCount)" : "\(gameCount) · \(activeCount) active")
-        }
-        .font(.system(size: 12))
-        .padding(12)
-        .background(Color.black.opacity(0.22), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-    }
-
-    private func summaryRow(_ name: String, _ value: String) -> some View {
-        HStack {
-            Text(name).foregroundStyle(Glass.muted)
-            Spacer()
-            Text(value).lineLimit(1)
         }
     }
 
@@ -112,7 +81,10 @@ struct SidebarView: View {
             .foregroundStyle(isSelected ? Glass.ink : Glass.ink.opacity(0.8))
             .background {
                 if isSelected {
-                    RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Glass.selected)
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .fill(
+                            LinearGradient(colors: [Glass.selected, .clear], startPoint: .leading, endPoint: .trailing)
+                        )
                         .matchedGeometryEffect(id: "selection", in: selection)
                 }
             }
@@ -127,7 +99,7 @@ private struct SidebarHeading: View {
     let title: String
 
     var body: some View {
-        Text(title.uppercased()).font(.system(size: 11, weight: .semibold)).tracking(0.8)
+        Text(title).font(.system(size: 12))
             .foregroundStyle(Glass.muted).padding(.horizontal, 12)
     }
 }
@@ -144,8 +116,6 @@ private struct StoresSection: View {
                 store(.epic, isSetUp: model.hasEpicGamesLauncher, client: .epic)
                 store(.rockstar, isSetUp: model.hasRockstarLauncher, client: .rockstar)
             }
-            .padding(4)
-            .glassInset(fill: Color.black.opacity(0.18), cornerRadius: 16)
         }
     }
 
@@ -193,9 +163,7 @@ private struct StoreTile: View {
         HStack(spacing: 8) {
             Button(action: action) {
                 HStack(spacing: 11) {
-                    StoreMark(store: store, size: 22)
-                        .frame(width: 34, height: 34)
-                        .background(Glass.raised, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    StoreMark(store: store, size: 24)
                         .overlay(alignment: .bottomTrailing) {
                             if activity.isActive {
                                 StatusDot(kind: isBusy ? .busy : activity.kind).padding(2)
@@ -242,7 +210,7 @@ private struct StoreTile: View {
                 .help("Close \(store.title) and everything running in it")
             }
         }
-        .padding(.horizontal, 8)
+        .padding(.horizontal, 10)
         .padding(.vertical, 7)
         .background(isHovered ? Glass.selected : .clear, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         .onHover { isHovered = $0 }
@@ -257,6 +225,7 @@ private struct ActiveGameRow<Cover: View>: View {
     let game: GameID
     let name: String
     let opensPage: Bool
+    var kind = ProgramKind.game
     @ViewBuilder let cover: Cover
 
     var body: some View {
@@ -264,7 +233,7 @@ private struct ActiveGameRow<Cover: View>: View {
         let isNotResponding = model.isNotResponding(game)
         HStack(spacing: 11) {
             Button {
-                navigator.open(game)
+                navigator.open(game, kind: kind)
             } label: {
                 HStack(spacing: 11) {
                     cover.frame(width: 34, height: 34)
@@ -307,8 +276,7 @@ private struct ActiveGameRow<Cover: View>: View {
         .padding(.vertical, 7)
         .frame(maxWidth: .infinity)
         .background(
-            isHovered ? Glass.selected : Glass.colour(of: model.statusKind(of: game)).opacity(0.07),
-            in: RoundedRectangle(cornerRadius: 12, style: .continuous)
+            isHovered ? Glass.selected : .clear, in: RoundedRectangle(cornerRadius: 12, style: .continuous)
         )
         .onHover { isHovered = $0 }
         .animation(Glass.motion, value: model.statusKind(of: game))

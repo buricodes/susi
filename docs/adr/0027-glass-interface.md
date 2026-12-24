@@ -1,6 +1,6 @@
 # ADR 0027: A dark glass interface
 
-* **Status:** Accepted, to be reviewed by the maintainer
+* **Status:** Accepted, superseded in part by ADR 0033
 * **Date:** 2026 11 29
 * **Deciders:** maintainer (buricodes), who designed the look in Claude Design and asked for it to be built
 * **Related requirements:** FR-APP-02 to FR-APP-06, NFR-ACC-01, NFR-ACC-02, `docs/UI_CONTENT.md`, ADR 0023

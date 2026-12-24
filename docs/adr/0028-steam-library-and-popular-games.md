@@ -1,6 +1,6 @@
 # ADR 0028: Store libraries, a Developer shelf and popular games to get
 
-* **Status:** Accepted, to be reviewed by the maintainer
+* **Status:** Accepted, superseded in part by ADR 0033
 * **Date:** 2026 11 29
 * **Deciders:** maintainer (buricodes), who approved touching Steam for both on 2026 11 29
 * **Related requirements:** FR-APP-02, ADR 0012, ADR 0023, ADR 0027, `SECURITY.md`

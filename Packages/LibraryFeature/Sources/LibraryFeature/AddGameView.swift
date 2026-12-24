@@ -17,21 +17,28 @@ struct AddGameDialog: View {
     }
 
     static let windowsProgram = UTType(filenameExtension: "exe") ?? .data
+    static let installerPackage = UTType(filenameExtension: WindowsInstallerPackage.fileExtension) ?? .data
     static let installedGameNote = "This is an installed game, not an installer. Susi adds it directly instead."
     static let thirtyTwoBitWarning = "This is a 32 bit program. 32 bit programs often crash or hang in Wine on macOS."
 
     @Environment(AppModel.self) private var model
     @Environment(Navigator.self) private var navigator
-    @State private var source = Source.installed
+    let kind: ProgramKind
+    @State private var source: Source
     @State private var program: URL?
     @State private var name = ""
     @State private var isChoosingFile = false
     @State private var programInfo: WindowsExecutableInfo?
     @State private var switchedToInstalled = false
 
+    init(kind: ProgramKind) {
+        self.kind = kind
+        _source = State(initialValue: kind == .app ? .installer : .installed)
+    }
+
     var body: some View {
         GlassDialog(
-            title: "Add Game", width: 520,
+            title: kind.addTitle, width: 520,
             buttons: [
                 GlassDialogButton(label: "Cancel") { navigator.dialog = nil },
                 GlassDialogButton(
@@ -45,8 +52,8 @@ struct AddGameDialog: View {
             VStack(alignment: .leading, spacing: 12) {
                 GlassGroup(title: "Kind") {
                     HStack(spacing: 24) {
-                        ForEach(Source.allCases, id: \.self) { kind in
-                            GlassChoice(label: kind.title, isSelected: source == kind) { pick(kind) }
+                        ForEach(Source.allCases, id: \.self) { choice in
+                            GlassChoice(label: choice.title, isSelected: source == choice) { pick(choice) }
                         }
                     }
                 }
@@ -62,7 +69,8 @@ struct AddGameDialog: View {
                     }
                     GridRow {
                         Text("Name")
-                        TextField("Name", text: $name, prompt: Text("Game name")).glassField().gridCellColumns(2)
+                        TextField("Name", text: $name, prompt: Text(kind == .app ? "App name" : "Game name"))
+                            .glassField().gridCellColumns(2)
                     }
                 }
                 if switchedToInstalled, source == .installed {
@@ -74,19 +82,27 @@ struct AddGameDialog: View {
             }
             .padding(12)
         }
-        .fileImporter(isPresented: $isChoosingFile, allowedContentTypes: [Self.windowsProgram]) {
+        .fileImporter(isPresented: $isChoosingFile, allowedContentTypes: allowedFiles) {
             if case .success(let url) = $0 {
                 choose(url)
             }
         }
     }
 
+    private var allowedFiles: [UTType] {
+        source == .installer ? [Self.windowsProgram, Self.installerPackage] : [Self.windowsProgram]
+    }
+
     private var canSubmit: Bool {
         program != nil && !name.trimmingCharacters(in: .whitespaces).isEmpty
     }
 
-    private func pick(_ kind: Source) {
-        source = kind
+    private func pick(_ choice: Source) {
+        source = choice
+        if let program, !allowedFiles.contains(UTType(filenameExtension: program.pathExtension) ?? .data) {
+            self.program = nil
+            programInfo = nil
+        }
         switchedToInstalled = false
     }
 
@@ -108,14 +124,14 @@ struct AddGameDialog: View {
         switch source {
         case .installed:
             Task {
-                if let entry = await model.addGame(executable: program, displayName: name) {
+                if let entry = await model.addGame(executable: program, displayName: name, kind: kind) {
                     navigator.dialog = nil
-                    navigator.open(entry.id)
+                    navigator.open(entry.id, kind: kind)
                 }
             }
         case .installer:
             navigator.dialog = nil
-            model.installGame(installer: program, displayName: name)
+            model.installGame(installer: program, displayName: name, kind: kind)
         }
     }
 }

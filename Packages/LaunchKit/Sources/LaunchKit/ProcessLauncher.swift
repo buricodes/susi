@@ -75,6 +75,7 @@ public struct FoundationProcessLauncher: ProcessLauncher {
             for await chunk in chunks {
                 try? await writer.append(chunk)
             }
+            try? await writer.finish()
             withExtendedLifetime(handle) {
                 finished.flag.withLock { $0 = true }
             }

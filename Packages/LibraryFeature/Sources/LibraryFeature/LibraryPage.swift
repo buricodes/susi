@@ -3,51 +3,62 @@ import LaunchKit
 import SwiftUI
 
 struct LibraryPage: View {
+    static let glowHeight: CGFloat = 640
+
     @Environment(AppModel.self) private var model
     @Environment(Navigator.self) private var navigator
+    @State private var heroArt: HeroArt?
 
     var body: some View {
         let items = LibraryItem.games(
             model.entries, notInstalled: model.uninstalledSteamGames, epic: model.epicGames)
-        let shown = navigator.query.apply(to: items) { model.activity(of: $0).kind }
+        let query = LibraryQuery(filter: navigator.query.filter, sort: navigator.query.sort)
+        let shown = query.apply(to: items) { model.activity(of: $0).kind }
+        let hero = LibraryHighlights.hero(items) { model.activity(of: $0).kind }
+        let waiting = LibraryHighlights.readyToInstall(items)
+        let popular = model.settings.hidesPopularGames ? [] : popular
         ScrollView {
-            VStack(alignment: .leading, spacing: 26) {
-                if heroSlides.isEmpty {
-                    LibraryHeader(title: "Library") { EmptyView() }
-                } else {
-                    LibraryHero(slides: heroSlides)
-                }
+            VStack(alignment: .leading, spacing: 18) {
+                LibraryHero(items: hero, art: $heroArt).zIndex(1)
                 if let message = message(for: items) {
                     message
                 } else {
-                    YourGamesSection(items: items, shown: shown)
+                    if !waiting.isEmpty {
+                        ReadyToInstallSection(items: waiting)
+                    }
+                    AllGamesSection(items: items, shown: shown)
                 }
-                let morePopular = Array(popular.dropFirst(HeroSlide.popularLimit))
-                if !model.settings.hidesPopularGames, !navigator.query.isNarrowed, !morePopular.isEmpty {
-                    PopularSection(games: morePopular)
+                if !popular.isEmpty {
+                    PopularSection(games: popular)
                 }
             }
-            .padding(EdgeInsets(top: 22, leading: 14, bottom: 30, trailing: 30))
+            .padding(Glass.pageInsets)
+            .background(alignment: .top) { glow(isShown: !hero.isEmpty) }
         }
         .scrollIndicators(.hidden)
+        .onScrollPhaseChange { _, phase in navigator.isScrolling = phase.isScrolling }
+        .onDisappear { navigator.isScrolling = false }
         .task(id: [model.activity(of: SteamClient.gameID), model.activity(of: EpicGamesLauncher.gameID)]) {
             await model.followStoreLibraries()
         }
     }
 
+    private func glow(isShown: Bool) -> some View {
+        HeroGlow(art: isShown ? heroArt : nil)
+            .frame(height: Self.glowHeight)
+            .opacity(0.6)
+            .mask { LinearGradient(colors: [.black, .black, .clear], startPoint: .top, endPoint: .bottom) }
+            .mask {
+                LinearGradient(
+                    stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.3)],
+                    startPoint: .leading, endPoint: .trailing)
+            }
+            .drawingGroup()
+    }
+
     private var popular: [PopularGame] {
         PopularGames.suggestions(
             excluding: Set(model.ownedSteamGames.map(\.appID) + model.entries.compactMap(\.steamAppID)))
-    }
-
-    private var games: [LibraryEntry] {
-        model.entries.filter { LibraryShelf.of($0) == .games }
-    }
-
-    private var heroSlides: [HeroSlide] {
-        HeroSlide.slides(
-            featured: LibraryHighlights.featured(games) { model.activity(of: $0).kind },
-            popular: model.settings.hidesPopularGames ? [] : popular)
     }
 
     private func message(for items: [LibraryItem]) -> LibraryMessage? {
@@ -78,7 +89,7 @@ struct LibraryHeader<Accessory: View>: View {
         HStack(spacing: 12) {
             Text(title).font(Glass.heading(26))
             Spacer()
-            SearchField().frame(width: 280)
+            SearchField().frame(width: LibraryHero.panelWidth)
             accessory
         }
         .frame(height: 44)
@@ -88,13 +99,17 @@ struct LibraryHeader<Accessory: View>: View {
 struct SearchField: View {
     @Environment(Navigator.self) private var navigator
 
+    private var prompt: String {
+        navigator.section == .apps ? "Search apps" : "Search games"
+    }
+
     var body: some View {
         @Bindable var navigator = navigator
         HStack(spacing: 10) {
             GlassIconView(.search)
-            TextField("Search games", text: $navigator.query.text).textFieldStyle(.plain)
+            TextField(prompt, text: $navigator.query.text).textFieldStyle(.plain)
                 .onExitCommand { navigator.query.text = "" }
-                .accessibilityLabel("Search games by name")
+                .accessibilityLabel("\(prompt) by name")
             if !navigator.query.text.isEmpty {
                 Button {
                     navigator.query.text = ""
@@ -107,9 +122,7 @@ struct SearchField: View {
         }
         .padding(.horizontal, 16)
         .frame(height: 40)
-        .background(Glass.panel, in: Capsule())
-        .background(.ultraThinMaterial, in: Capsule())
-        .overlay { Capsule().strokeBorder(Glass.rule) }
+        .background(Glass.raised, in: Capsule())
     }
 }
 
@@ -123,8 +136,6 @@ struct LibraryMessage: View {
     var body: some View {
         HStack(spacing: 24) {
             GlassIconView(.information)
-                .frame(width: 64, height: 64)
-                .background(Glass.raised, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
             VStack(alignment: .leading, spacing: 6) {
                 Text(title).font(Glass.heading(20))
                 Text(text).foregroundStyle(Glass.muted).fixedSize(horizontal: false, vertical: true)
@@ -132,12 +143,11 @@ struct LibraryMessage: View {
             Spacer(minLength: 0)
             Button(action, action: perform).buttonStyle(GlassButtonStyle(isPrimary: isPrimary, height: 40))
         }
-        .padding(28)
-        .glassSurface(cornerRadius: 24)
+        .padding(.vertical, 28)
     }
 }
 
-private struct YourGamesSection: View {
+private struct AllGamesSection: View {
     static let pageSize = 24
 
     @Environment(AppModel.self) private var model
@@ -149,19 +159,21 @@ private struct YourGamesSection: View {
 
     var body: some View {
         let visible = Array(shown.prefix(limit))
-        VStack(alignment: .leading, spacing: 16) {
-            HStack(spacing: 14) {
-                (Text("Your games ") + Text("(\(items.count))").foregroundStyle(Glass.muted))
-                    .font(Glass.heading(22))
-                filterPills
-                Spacer()
-                SearchField().frame(width: 240)
-                sortButton
-                GlassIconButton(icon: .grid, help: "Icons", isSelected: navigator.layout == .icons) {
-                    navigator.layout = .icons
+        VStack(alignment: .leading, spacing: 10) {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 14) {
+                    title
+                    Spacer(minLength: 14)
+                    filterPills
+                    viewButtons
                 }
-                GlassIconButton(icon: .list, help: "Details", isSelected: navigator.layout == .list) {
-                    navigator.layout = .list
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack(spacing: 14) {
+                        title
+                        Spacer()
+                        viewButtons
+                    }
+                    filterPills
                 }
             }
             if shown.isEmpty {
@@ -172,49 +184,54 @@ private struct YourGamesSection: View {
                 LibraryList(items: visible)
             }
             if shown.count > visible.count {
-                HStack(spacing: 12) {
-                    Spacer()
-                    Text("Showing \(visible.count) of \(shown.count)").font(.system(size: 13))
-                        .foregroundStyle(Glass.muted)
-                    Button("Load \(min(Self.pageSize, shown.count - visible.count)) More") {
-                        withAnimation(Glass.motion) { limit += Self.pageSize }
-                    }
-                    .buttonStyle(GlassButtonStyle(height: 38))
-                    Spacer()
+                Button("Show \(min(Self.pageSize, shown.count - visible.count)) more of \(shown.count)") {
+                    withAnimation(Glass.motion) { limit += Self.pageSize }
                 }
+                .buttonStyle(GlassButtonStyle(height: 36))
+                .frame(maxWidth: .infinity)
                 .padding(.top, 6)
             }
         }
         .onChange(of: navigator.query) { limit = Self.pageSize }
     }
 
+    private var title: some View {
+        CountedTitle(title: "All games", count: shown.count)
+    }
+
+    private var viewButtons: some View {
+        HStack(spacing: 8) {
+            sortButton
+            LayoutButtons()
+        }
+    }
+
     private var noMatches: some View {
-        let text = navigator.query.text.trimmingCharacters(in: .whitespacesAndNewlines)
-        return LibraryMessage(
-            title: "No matches",
-            text: text.isEmpty ? "No games match this filter." : "No games match “\(text)” with this filter.",
-            action: "Clear Filters", isPrimary: false
+        LibraryMessage(
+            title: "No matches", text: "No games match this filter.", action: "Clear Filters", isPrimary: false
         ) { navigator.query = LibraryQuery(sort: navigator.query.sort) }
     }
 
     private var filterPills: some View {
-        HStack(spacing: 4) {
-            ForEach(LibraryQuery.Filter.allCases, id: \.self) { filter in
+        HStack(spacing: 0) {
+            ForEach(availableFilters, id: \.self) { filter in
                 let isOn = navigator.query.filter == filter
                 Button {
                     withAnimation(Glass.motion) { navigator.query.filter = filter }
                 } label: {
-                    HStack(spacing: 6) {
+                    HStack(spacing: 8) {
+                        if let store = filter.store {
+                            StoreMark(store: store, size: 16)
+                        }
                         Text(filter.title)
-                        Text("\(count(filter))").fontWeight(.medium).opacity(0.7)
                     }
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(isOn ? Glass.primaryText : Glass.ink)
+                    .font(Glass.bold)
+                    .foregroundStyle(isOn ? Glass.ink : Glass.muted)
                     .padding(.horizontal, 14)
-                    .frame(height: 32)
+                    .frame(height: 34)
                     .background {
                         if isOn {
-                            Capsule().fill(Glass.primaryFill).matchedGeometryEffect(id: "filter", in: pill)
+                            Capsule().fill(Glass.selected).matchedGeometryEffect(id: "filter", in: pill)
                         }
                     }
                     .contentShape(Capsule())
@@ -223,23 +240,38 @@ private struct YourGamesSection: View {
                 .accessibilityAddTraits(isOn ? .isSelected : [])
             }
         }
-        .padding(4)
-        .background(Glass.panel, in: Capsule())
-        .overlay { Capsule().strokeBorder(Glass.rule) }
+        .fixedSize()
+    }
+
+    private var availableFilters: [LibraryQuery.Filter] {
+        LibraryQuery.Filter.allCases.filter { filter in
+            filter != .needsAttention || navigator.query.filter == filter
+                || items.contains { LibraryQuery.matches(filter, $0) { model.activity(of: $0).kind } }
+        }
     }
 
     private var sortButton: some View {
         let byStatus = navigator.query.sort == .status
-        return Button {
+        return Button(byStatus ? "Problems first" : "A to Z") {
             navigator.query.sort = byStatus ? .name : .status
-        } label: {
-            Label(byStatus ? "Problems first" : "By name", systemImage: "arrow.up.arrow.down")
         }
-        .buttonStyle(GlassButtonStyle(height: 34))
-        .font(.system(size: 13))
+        .buttonStyle(QuietButtonStyle())
+        .help("Change the order")
+        .fixedSize()
     }
+}
 
-    private func count(_ filter: LibraryQuery.Filter) -> Int {
-        items.filter { LibraryQuery.matches(filter, $0) { model.activity(of: $0).kind } }.count
+struct LayoutButtons: View {
+    @Environment(Navigator.self) private var navigator
+
+    var body: some View {
+        HStack(spacing: 2) {
+            GlassIconButton(icon: .grid, help: "Pictures", isSelected: navigator.layout == .icons) {
+                navigator.layout = .icons
+            }
+            GlassIconButton(icon: .list, help: "List", isSelected: navigator.layout == .list) {
+                navigator.layout = .list
+            }
+        }
     }
 }

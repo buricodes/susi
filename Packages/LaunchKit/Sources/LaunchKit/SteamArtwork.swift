@@ -4,6 +4,8 @@ public enum SteamArtwork {
     public enum Kind: String, Sendable {
         case cover = "library_600x900.jpg"
         case hero = "library_hero.jpg"
+        case wide = "header.jpg"
+        case logo = "logo.png"
     }
 
     static let cacheRelativePath = "appcache/librarycache"

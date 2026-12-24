@@ -48,7 +48,7 @@ final class LaunchFixture {
         return LaunchRequest(gameID: game, profile: profile, gameFolder: gameFolder)
     }
 
-    func supervisor(runtime: FakeRuntime = FakeRuntime(), launcher: FakeLauncher) -> LaunchSupervisor {
+    func supervisor(runtime: FakeRuntime = FakeRuntime(), launcher: any ProcessLauncher) -> LaunchSupervisor {
         LaunchSupervisor(
             runtime: runtime, prefixes: prefixes, components: FakeComponentSource(), logsRoot: logsRoot,
             redactor: SecretRedactor(), launcher: launcher, startupPeriod: .milliseconds(100))

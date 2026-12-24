@@ -40,10 +40,10 @@ struct RemoveDialog: View {
 
     private var message: String {
         guard deletesEnvironment, let deletion = removal.prefixDeletion else {
-            return "The game’s files are not touched."
+            return "The \(removal.entry.kind.noun)’s files are not touched."
         }
-        return "This deletes \(deletion.folder.path) and everything in it, including games installed there, their "
-            + "saves and the environment’s backups. This cannot be undone."
+        return "This deletes \(deletion.folder.path) and everything in it, including programs installed there, "
+            + "their files and saves, and the environment’s backups. This cannot be undone."
     }
 
     private func confirm() {

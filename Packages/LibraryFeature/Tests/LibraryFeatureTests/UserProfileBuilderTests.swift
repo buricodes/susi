@@ -23,6 +23,16 @@ struct UserProfileBuilderTests {
         #expect((3...64).contains(identifier.rawValue.count))
     }
 
+    @Test func passesReviewedProgramArgumentsIntoTheProfile() throws {
+        let store = LibraryEntry(
+            id: GameID("store"), displayName: "Store", gameFolder: URL(filePath: "/Store"), executableName: "Store.exe",
+            arguments: [])
+        let rules = ["PlayGame.exe": ["-windowed"]]
+        let profile = try UserProfileBuilder.validatedProfile(
+            for: store, runtimeID: RuntimeID("wine"), programArguments: rules)
+        #expect(profile.document.launch?.programArguments == rules)
+    }
+
     @Test func buildsAProfileThatPassesValidation() throws {
         let entry = LibraryEntry(
             id: GameID("example-game"), displayName: "Example Game", gameFolder: URL(filePath: "/Games/Example"),

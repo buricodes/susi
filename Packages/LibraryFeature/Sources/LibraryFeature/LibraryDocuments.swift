@@ -16,6 +16,11 @@ public struct LibraryEntry: Codable, Sendable, Equatable, Identifiable {
     public var steamAppID: Int?
     public var failedBackends: [GraphicsBackend]?
     public var goodRun: GoodRun?
+    var programKind: ProgramKind?
+
+    public var kind: ProgramKind {
+        programKind ?? .game
+    }
 
     public var effectiveGraphicsBackend: GraphicsBackend {
         graphicsBackend ?? .dxmt
@@ -48,9 +53,11 @@ public struct AppSettings: VersionedDocument, Equatable {
     public var hasSeenWelcome: Bool
     public var performanceOverlayGames: [GameID]
     public var hidesPopularGames: Bool
+    public var dlssGames: [GameID]
 
     private enum CodingKeys: String, CodingKey {
         case runtimeSearchFolders, preferredRuntime, hasSeenWelcome, performanceOverlayGames, hidesPopularGames
+        case dlssGames
     }
 
     init(runtimeSearchFolders: [URL], preferredRuntime: URL?, hasSeenWelcome: Bool = false) {
@@ -59,6 +66,7 @@ public struct AppSettings: VersionedDocument, Equatable {
         self.hasSeenWelcome = hasSeenWelcome
         performanceOverlayGames = []
         hidesPopularGames = false
+        dlssGames = []
     }
 
     public init(from decoder: any Decoder) throws {
@@ -68,6 +76,7 @@ public struct AppSettings: VersionedDocument, Equatable {
         hasSeenWelcome = try container.decodeIfPresent(Bool.self, forKey: .hasSeenWelcome) ?? false
         performanceOverlayGames = try container.decodeIfPresent([GameID].self, forKey: .performanceOverlayGames) ?? []
         hidesPopularGames = try container.decodeIfPresent(Bool.self, forKey: .hidesPopularGames) ?? false
+        dlssGames = try container.decodeIfPresent([GameID].self, forKey: .dlssGames) ?? []
     }
 
     static func defaults(for environment: AppEnvironment) -> AppSettings {

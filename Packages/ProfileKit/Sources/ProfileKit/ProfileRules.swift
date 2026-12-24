@@ -13,6 +13,7 @@ public enum ProfileRules {
     public static let shortTextMaximum = 64
     public static let testRecordFolder = "test-records/"
     public static let programOverrideMaximum = 16
+    public static let programArgumentsMaximum = 16
 
     public static let environmentAllowlist: Set<String> = ["WINEESYNC", "WINEMSYNC"]
     public static let dependencyAllowlist = Set(WindowsComponentID.allCases.map(\.rawValue))

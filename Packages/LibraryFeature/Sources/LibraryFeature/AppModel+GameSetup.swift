@@ -20,7 +20,22 @@ extension AppModel {
         }.value
     }
 
+    func chromiumBackend(for entry: LibraryEntry) async -> GraphicsBackend? {
+        await isChromiumApp(entry) && availableBackends(for: entry).contains(.dxmt) ? .dxmt : nil
+    }
+
+    private func isChromiumApp(_ entry: LibraryEntry) async -> Bool {
+        guard entry.kind == .app else {
+            return false
+        }
+        let executable = entry.executable
+        return await Task.detached { ChromiumApp.isChromiumApp(executable) }.value
+    }
+
     func launchArguments(for entry: LibraryEntry) async -> [String] {
+        if await isChromiumApp(entry) {
+            return ChromiumApp.launchArguments(entry.arguments, backend: backendInUse(by: entry))
+        }
         let executable = entry.executable
         let engine = await Task.detached { GameInspector.engine(of: executable) }.value
         return GameSetupAdvisor.launchArguments(entry.arguments, engine: engine, backend: backendInUse(by: entry))

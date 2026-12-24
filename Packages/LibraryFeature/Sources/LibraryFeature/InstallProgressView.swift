@@ -33,13 +33,14 @@ struct InstallDialog: View {
         case .settingUp:
             busy("Setting up a new Windows environment…")
         case .unpacking:
-            busy("Unpacking the installer’s files. Large games can take a minute or two.")
+            busy("Unpacking the installer’s files. Large ones can take a minute or two.")
         case .installing:
             busy("The installer is running. Follow its steps in its own window.")
         case .choosingProgram(let candidates, _):
             Text(
                 candidates.isEmpty
-                    ? "No new program was found. Choose the game’s program." : "Which program starts the game?"
+                    ? "No new program was found. Choose the \(progress.kind.noun)’s program."
+                    : "Which program starts the \(progress.kind.noun)?"
             )
             .font(Glass.bold)
             if !candidates.isEmpty {
@@ -54,7 +55,6 @@ struct InstallDialog: View {
                 }
                 .padding(.horizontal, 8)
                 .padding(.vertical, 4)
-                .well()
             }
         case .failed(let message):
             GlassNotice(tone: .error) { Text(message) }
@@ -75,7 +75,9 @@ struct InstallDialog: View {
             return [
                 GlassDialogButton(label: "Cancel and Remove", role: .destructive) { _ = cancel() },
                 GlassDialogButton(label: "Choose Another File…") { isChoosingFile = true },
-                GlassDialogButton(label: "Add Game", isPrimary: true, isEnabled: chosen != nil) { add(chosen) },
+                GlassDialogButton(label: progress.kind.addTitle, isPrimary: true, isEnabled: chosen != nil) {
+                    add(chosen)
+                },
             ]
         case .failed:
             return [GlassDialogButton(label: "Close", isPrimary: true) { _ = cancel() }]

@@ -5,7 +5,9 @@ import SwiftUI
 
 enum StoreArtwork {
     static let session = URLSession(configuration: .ephemeral)
-    static let hosts = SteamGameDetails.imageHosts.union([SteamArtwork.storeHost, EpicLibrary.artworkHost])
+    static let hosts = SteamGameDetails.imageHosts.union([
+        SteamArtwork.storeHost, SteamStorePage.host, EpicLibrary.artworkHost,
+    ])
 
     static func download(_ address: URL) async -> Data? {
         guard address.scheme == "https", let host = address.host(), hosts.contains(host),
@@ -41,7 +43,7 @@ struct StoreCover: View {
             }
         }
         .clipped()
-        .task(id: "\(steamAppID ?? 0)\(remote?.absoluteString ?? "")") {
+        .task(id: "\(kind.rawValue)\(steamAppID ?? 0)\(remote?.absoluteString ?? "")") {
             image = await model.storeImage(kind, appID: steamAppID, remote: remote)
         }
     }
@@ -59,138 +61,20 @@ extension AppModel {
     }
 }
 
-struct StoreGameCard: View {
-    @State private var isHovered = false
-    let name: String
-    let store: LibraryStore
-    let cover: StoreCover
-    let status: String
-    var statusKind: GameActivity.Kind?
-    var steamAppID: Int?
-    let symbol: String
-    let help: String
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            cover
-                .aspectRatio(2 / 3, contentMode: .fit)
-                .overlay {
-                    LinearGradient(
-                        stops: [
-                            .init(color: Glass.window.opacity(0.94), location: 0),
-                            .init(color: Glass.window.opacity(0.55), location: 0.3),
-                            .init(color: .clear, location: 0.6),
-                        ], startPoint: .bottom, endPoint: .top)
-                }
-                .overlay(alignment: .topLeading) { CardBadge(store: store).padding(10) }
-                .overlay(alignment: .bottomLeading) { caption.padding(12) }
-                .overlay(alignment: .bottomTrailing) { actionIcon.padding(12) }
-                .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-                .overlay { RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Glass.rule) }
-                .shadow(
-                    color: .black.opacity(isHovered ? 0.55 : 0.4), radius: isHovered ? 24 : 14, y: isHovered ? 18 : 10
-                )
-                .offset(y: isHovered ? -4 : 0)
-                .animation(.easeOut(duration: 0.2), value: isHovered)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .onHover { isHovered = $0 }
-        .help(help)
-        .accessibilityLabel("\(name), \(status). \(help)")
-    }
-
-    private var caption: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(name).font(.system(size: 14, weight: .semibold)).lineLimit(2)
-            HStack(spacing: 6) {
-                if let statusKind {
-                    StatusDot(kind: statusKind, size: 6)
-                }
-                Text(status).lineLimit(1)
-            }
-            .font(.system(size: 11.5, weight: .medium))
-            .foregroundStyle(statusKind.map(Glass.colour) ?? Glass.muted)
-            SteamFacts(appID: steamAppID)
-        }
-        .padding(.trailing, 46)
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private var actionIcon: some View {
-        Image(systemName: symbol).font(.system(size: 13, weight: .bold))
-            .foregroundStyle(Glass.primaryText)
-            .frame(width: 38, height: 38)
-            .background(statusKind.map(Glass.colour) ?? Glass.primaryFill, in: Circle())
-            .shadow(color: .black.opacity(0.4), radius: 8, y: 4)
-    }
-}
-
-extension StoreGameCard {
-    @MainActor
-    static func notInstalled(_ game: OwnedSteamGame, model: AppModel) -> StoreGameCard {
-        StoreGameCard(
-            name: game.name, store: .steam, cover: StoreCover(name: game.name, steamAppID: game.appID),
-            status: "Not installed", steamAppID: game.appID, symbol: GlassIcon.download.symbol,
-            help: "Install \(game.name) in Steam"
-        ) { model.installSteamGame(game.appID) }
-    }
-
-    @MainActor
-    static func epic(_ game: EpicGame, model: AppModel) -> StoreGameCard {
-        let activity = model.activity(of: game.gameID)
-        if activity.isActive {
-            let isNotResponding = model.isNotResponding(game.gameID)
-            return StoreGameCard(
-                name: game.title, store: .epic, cover: StoreCover(name: game.title, remote: game.cover),
-                status: model.statusTitle(of: game.gameID), statusKind: model.statusKind(of: game.gameID),
-                symbol: isNotResponding ? "xmark" : "stop.fill",
-                help: isNotResponding ? "Force quit \(game.title)" : "Stop \(game.title)"
-            ) { model.stop(game.gameID) }
-        }
-        return StoreGameCard(
-            name: game.title, store: .epic, cover: StoreCover(name: game.title, remote: game.cover),
-            status: game.isInstalled ? "Installed" : "Not installed",
-            symbol: game.isInstalled ? "play.fill" : GlassIcon.download.symbol,
-            help: game.isInstalled
-                ? "Play \(game.title) in the Epic Games Launcher" : "Install \(game.title) in the Epic Games Launcher"
-        ) {
-            if game.isInstalled {
-                model.playEpicGame(game)
-            } else {
-                model.installEpicGame(game)
-            }
-        }
-    }
-
-}
-
-struct CardBadge: View {
+struct StatusPill: View {
+    let kind: GameActivity.Kind
     let title: String
-    var store: LibraryStore?
-
-    init(title: String) {
-        self.title = title
-    }
-
-    init(store: LibraryStore) {
-        title = store.title
-        self.store = store
-    }
 
     var body: some View {
-        HStack(spacing: 5) {
-            if let store {
-                StoreMark(store: store, size: 14)
-            }
-            Text(title)
+        HStack(spacing: 6) {
+            StatusDot(kind: kind)
+            Text(title).lineLimit(1)
         }
-        .font(.system(size: 11, weight: .semibold))
-        .padding(.horizontal, 8)
-        .frame(height: 24)
-        .background(.ultraThinMaterial, in: Capsule())
-        .overlay { Capsule().strokeBorder(Glass.rule) }
+        .font(.system(size: 12, weight: .semibold))
+        .foregroundStyle(Glass.colour(of: kind))
+        .padding(.horizontal, 10)
+        .frame(height: 26)
+        .background(Glass.colour(of: kind).opacity(0.18), in: Capsule())
     }
 }
 

@@ -65,20 +65,23 @@ struct GameFilesTab: View {
                     note(hasLogs ? "Opens the logs from the last launch." : "Available after a launch.")
                 }
                 GridRow {
-                    Button("Show Saves") { actions.showSaves(entry.id) }
-                    note("Opens the game’s save folder in Finder.")
+                    Button(entry.kind == .app ? "Show App Files" : "Show Saves") { actions.showSaves(entry.id) }
+                    note(
+                        entry.kind == .app
+                            ? "Opens the app’s own Windows folders in Finder."
+                            : "Opens the game’s save folder in Finder.")
                 }
                 GridRow {
                     Button("Export Diagnostics…") { Task { await actions.exportDiagnostics(of: entry) } }
                     note("A zip of redacted logs.")
                 }
             }
-            .buttonStyle(GlassButtonStyle(width: 160))
+            .buttonStyle(GlassButtonStyle(width: 184))
             Divider().overlay(Glass.rule)
             HStack(spacing: 12) {
                 if entry.steamAppID == nil {
                     Button("Remove from Library…") { actions.askToRemove(entry.id) }
-                        .buttonStyle(GlassButtonStyle(width: 160)).disabled(!actions.canRemove(entry))
+                        .buttonStyle(GlassButtonStyle(width: 184)).disabled(!actions.canRemove(entry))
                 } else {
                     note("Steam games are removed by uninstalling them in Steam.")
                 }

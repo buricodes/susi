@@ -43,6 +43,10 @@ public struct D3DMetalImporter: Sendable {
             for path in D3DMetalLibraries.requiredRelativePaths {
                 try copy(source.appending(path: path), to: staging.appending(path: path))
             }
+            for (path, name) in D3DMetalLibraries.dlssRelativePaths
+            where FileManager.default.fileExists(atPath: source.appending(path: path).path) {
+                try copy(source.appending(path: path), to: staging.appending(path: name))
+            }
             try copy(
                 mountPoint.appending(path: D3DMetalLibraries.licenceName),
                 to: staging.appending(path: D3DMetalLibraries.licenceName))

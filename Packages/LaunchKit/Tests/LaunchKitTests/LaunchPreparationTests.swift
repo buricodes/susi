@@ -14,7 +14,7 @@ struct LaunchPreparationTests {
         try Data().write(to: folder.appending(path: "Game.exe"))
     }
 
-    private func request(overlay: Bool) throws -> LaunchRequest {
+    private func request(overlay: Bool = false, opensFromDesktop: Bool = false) throws -> LaunchRequest {
         let json = """
             {"schemaVersion": 1, "profileId": "some-game", "profileVersion": 1, "displayName": "Some Game",
              "installation": {"method": "existingFolder", "executableRelativePath": "Game.exe"},
@@ -22,7 +22,13 @@ struct LaunchPreparationTests {
             """
         let profile = try ProfileValidator(supportedRuntimes: [RuntimeID("wine")]).validate(Data(json.utf8))
         return LaunchRequest(
-            gameID: GameID("some-game"), profile: profile, gameFolder: folder, showsPerformanceOverlay: overlay)
+            gameID: GameID("some-game"), profile: profile, gameFolder: folder, showsPerformanceOverlay: overlay,
+            opensFromDesktop: opensFromDesktop)
+    }
+
+    @Test func opensFromTheDesktopOnlyWhenAsked() throws {
+        #expect(try LaunchPreparation.program(for: request(opensFromDesktop: true)).opensFromDesktop)
+        #expect(try !LaunchPreparation.program(for: request()).opensFromDesktop)
     }
 
     @Test func turnsOnApplesOverlayOnlyWhenAsked() throws {

@@ -235,7 +235,7 @@ struct AppModelTests {
              "installation": {"method": "existingFolder", "executableRelativePath": "Game.exe"},
              "runtime": {"runtimeId": "wine"},
              "graphics": {"backend": "dxmt", "programOverrides": {"launcher.exe": "wined3d"}},
-             "launch": {"arguments": ["-video_app", "direct3d11"]},
+             "launch": {"arguments": ["-video_app", "direct3d11"], "programArguments": {"Game.exe": ["-windowed"]}},
              "compatibility": {"status": "untested"}}
             """
         try Data(profile.utf8).write(to: catalogueFolder.appending(path: "catalogued-game.json"))
@@ -248,6 +248,15 @@ struct AppModelTests {
         #expect(entry.catalogueProfileID == ProfileID("catalogued-game"))
         #expect(entry.programBackends == ["launcher.exe": .wined3d])
         #expect(entry.arguments == ["-video_app", "direct3d11"])
+        #expect(model.programArguments(for: entry) == ["Game.exe": ["-windowed"]])
+        let store = LibraryEntry(
+            id: EpicGamesLauncher.gameID, displayName: "Store", gameFolder: gameFolder, executableName: "Store.exe",
+            arguments: [])
+        #expect(model.programArguments(for: store) == ["Game.exe": ["-windowed"]])
+        let other = LibraryEntry(
+            id: GameID("other"), displayName: "Other", gameFolder: gameFolder, executableName: "Other.exe",
+            arguments: [])
+        #expect(model.programArguments(for: other) == [:])
     }
 
     @Test func remembersEachGamesRuntimeChoice() async throws {

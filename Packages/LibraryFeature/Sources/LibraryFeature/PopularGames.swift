@@ -23,7 +23,6 @@ struct PopularGame: Equatable, Identifiable {
 
 enum PopularGames {
     static let pageSize = 4
-    static let storeFront = URL(string: "https://store.steampowered.com/")
     static let all = [
         PopularGame(
             appID: 1_145_360, title: "Hades", genre: "Roguelike",
@@ -81,16 +80,4 @@ enum PopularGames {
         all.filter { !owned.contains($0.appID) }
     }
 
-    static func page(_ index: Int, of games: [PopularGame]) -> [PopularGame] {
-        guard !games.isEmpty else {
-            return []
-        }
-        let pages = pageCount(of: games)
-        let start = ((index % pages) + pages) % pages * pageSize
-        return Array(games[start..<min(start + pageSize, games.count)])
-    }
-
-    static func pageCount(of games: [PopularGame]) -> Int {
-        max(1, (games.count + pageSize - 1) / pageSize)
-    }
 }

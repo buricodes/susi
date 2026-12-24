@@ -2,106 +2,61 @@ import CoreModels
 import LaunchKit
 import SwiftUI
 
-struct GamePage: View {
-    let entry: LibraryEntry
+struct ItemPage<Top: View>: View {
+    let item: LibraryItem
+    var heroHeight = GamePageHeroSize.height
+    @ViewBuilder let top: Top
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 22) {
-                if let store = LibraryStore.allCases.first(where: { $0.launcher == entry.id }) {
-                    StoreBanner(entry: entry, store: store)
+            VStack(alignment: .leading, spacing: 0) {
+                if let launcher {
+                    StoreBanner(entry: launcher.entry, store: launcher.store)
+                        .padding([.top, .horizontal], Glass.pageInsets.leading)
                 } else {
-                    GameBanner(entry: entry)
+                    GamePageHero(item: item, height: heroHeight) { top }
                 }
-                GameStoreDetails(entry: entry)
-                Text("Settings and technical details").font(Glass.heading(20)).padding(.top, 8)
-                MasonryLayout {
-                    GameGeneralTab(entry: entry)
-                    if entry.id != SteamClient.gameID {
-                        GameWorkedTab(entry: entry)
-                    }
-                    GameFilesTab(entry: entry)
-                    if isWindowsGame {
-                        GameGraphicsTab(entry: entry)
-                        GameWindowsTab(entry: entry)
-                    }
-                }
+                details.id(item.id).padding(Glass.pageInsets)
             }
-            .padding(EdgeInsets(top: 22, leading: 14, bottom: 30, trailing: 30))
         }
         .scrollIndicators(.hidden)
     }
 
-    private var isWindowsGame: Bool {
-        entry.steamAppID == nil
+    private var launcher: (entry: LibraryEntry, store: LibraryStore)? {
+        guard case .game(let entry) = item, let store = LibraryStore.allCases.first(where: { $0.launcher == entry.id })
+        else {
+            return nil
+        }
+        return (entry, store)
+    }
+
+    @ViewBuilder
+    private var details: some View {
+        if case .game(let entry) = item {
+            GameDetails(entry: entry)
+        } else if let store = item.store {
+            StoreItemDetails(item: item, store: store)
+        }
     }
 }
 
-private struct GameBanner: View {
-    @Environment(AppModel.self) private var model
-    @Environment(Navigator.self) private var navigator
+private struct GameDetails: View {
     let entry: LibraryEntry
 
     var body: some View {
-        let activity = model.activity(of: entry.id)
-        let isBusy = activity.kind == .busy
-        ZStack(alignment: .bottomLeading) {
-            CoverArt(entry: entry, kind: .hero, showsName: false).frame(maxWidth: .infinity, maxHeight: .infinity)
-            LinearGradient(
-                stops: [
-                    .init(color: Glass.window.opacity(0.92), location: 0),
-                    .init(color: Glass.window.opacity(0.55), location: 0.45),
-                    .init(color: Glass.window.opacity(0.1), location: 0.8),
-                ], startPoint: .leading, endPoint: .trailing)
-            VStack(alignment: .leading, spacing: 14) {
-                StatusPill(kind: activity.kind, title: activity.title)
-                Text(entry.displayName).font(.system(size: 44, weight: .bold)).lineLimit(2).minimumScaleFactor(0.6)
-                Text(subtitle).foregroundStyle(Glass.ink.opacity(0.8))
-                HStack(spacing: 10) {
-                    if model.canTryAnotherSetup(entry.id) {
-                        Button {
-                            model.tryAnotherSetup(for: entry.id)
-                        } label: {
-                            Label("Try Another Setup", systemImage: GlassIcon.retry.symbol)
-                        }
-                        .buttonStyle(GlassButtonStyle(isPrimary: true, height: 44)).disabled(isBusy)
-                    }
-                    playButton(activity == .running)
-                        .buttonStyle(GlassButtonStyle(isPrimary: !model.canTryAnotherSetup(entry.id), height: 44))
-                        .disabled(isBusy)
+        VStack(alignment: .leading, spacing: 30) {
+            GameStoreDetails(entry: entry)
+            MasonryLayout {
+                GameGeneralTab(entry: entry)
+                if entry.id != SteamClient.gameID, entry.kind == .game {
+                    GameWorkedTab(entry: entry)
+                }
+                GameFilesTab(entry: entry)
+                if entry.steamAppID == nil {
+                    GameGraphicsTab(entry: entry)
+                    GameWindowsTab(entry: entry)
                 }
             }
-            .padding(32)
-            .frame(maxWidth: 620, alignment: .leading)
         }
-        .overlay(alignment: .topLeading) {
-            Button {
-                navigator.openGame = nil
-            } label: {
-                Label(navigator.section.title, systemImage: GlassIcon.back.symbol)
-            }
-            .buttonStyle(GlassButtonStyle(height: 34))
-            .padding(20)
-            .keyboardShortcut(.cancelAction)
-        }
-        .frame(height: 320)
-        .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
-        .overlay { RoundedRectangle(cornerRadius: 26, style: .continuous).strokeBorder(Glass.rule) }
-    }
-
-    private var subtitle: String {
-        if let appID = entry.steamAppID {
-            return "Steam game · App \(appID)"
-        }
-        return "Windows game · \(model.runtimeName(for: entry))"
-    }
-
-    private func playButton(_ isRunning: Bool) -> some View {
-        Button {
-            GameActions(model: model, navigator: navigator).playOrStop(entry.id)
-        } label: {
-            Label(isRunning ? "Stop" : "Play", systemImage: isRunning ? "stop.fill" : "play.fill")
-        }
-        .keyboardShortcut("r")
     }
 }

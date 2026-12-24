@@ -28,13 +28,15 @@ public struct PreferencesPage: View {
     public init() {}
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            HStack(alignment: .top, spacing: 18) {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 32) {
                 GlassPanel(title: "Where Susi looks for Wine") { foldersContent }
                 GlassPanel(title: "D3DMetal") { d3dmetalContent }
+                GlassPanel(title: "Library") { libraryContent }
             }
-            GlassPanel(title: "Library") { libraryContent }
+            .padding(.bottom, Glass.pageInsets.bottom)
         }
+        .scrollIndicators(.hidden)
         .fileImporter(isPresented: $isChoosing, allowedContentTypes: choice.contentTypes) { result in
             guard case .success(let url) = result else {
                 return
@@ -49,13 +51,13 @@ public struct PreferencesPage: View {
     }
 
     private var foldersContent: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: 12) {
             VStack(spacing: 0) {
                 ForEach(model.settings.runtimeSearchFolders, id: \.self) { folder in
+                    GlassDivider()
                     folderRow(folder)
                 }
             }
-            .well()
             HStack(spacing: 6) {
                 Button("Add Folder…") { choose(.runtimeFolder) }
                 Button("Remove") {
@@ -65,9 +67,7 @@ public struct PreferencesPage: View {
                 .disabled(selectedFolder == nil)
             }
             .buttonStyle(.glass)
-            .padding([.horizontal, .bottom], 6)
             Text("Subfolders and Wine app bundles are searched too.").foregroundStyle(Glass.muted)
-                .padding([.horizontal, .bottom], 8)
         }
     }
 
@@ -81,10 +81,11 @@ public struct PreferencesPage: View {
                 Text(folder.path).font(Glass.mono).lineLimit(1).truncationMode(.middle)
                 Spacer(minLength: 0)
             }
-            .padding(.horizontal, 6)
-            .frame(height: 26)
-            .foregroundStyle(isSelected ? .white : Glass.ink)
-            .background(isSelected ? Glass.accent : .clear)
+            .padding(.horizontal, 10)
+            .frame(height: 40)
+            .background(
+                isSelected ? Glass.selected : .clear, in: RoundedRectangle(cornerRadius: 10, style: .continuous)
+            )
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -100,20 +101,16 @@ public struct PreferencesPage: View {
                     .font(Glass.small).foregroundStyle(Glass.muted)
             }
         }
-        .padding(8)
     }
 
     private var d3dmetalContent: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 8) {
                 GlassIconView(model.hasD3DMetal ? .done : .pending)
                 Text(model.isImportingD3DMetal ? "Importing…" : model.hasD3DMetal ? "Imported" : "Not imported")
                     .font(Glass.bold)
                 Spacer()
             }
-            .padding(.horizontal, 8)
-            .padding(.vertical, 6)
-            .glassInset(fill: Glass.field)
             if model.isImportingD3DMetal {
                 Text("Importing from the Game Porting Toolkit…")
                 StripedProgress()
@@ -128,7 +125,6 @@ public struct PreferencesPage: View {
             }
             GlassHint(text: Self.d3dmetalExplanation)
         }
-        .padding(8)
     }
 
     private func choose(_ newChoice: Choice) {
@@ -146,7 +142,7 @@ public struct PreferencesWindow: View {
 
     public var body: some View {
         PreferencesPage()
-            .padding(8)
+            .padding(24)
             .frame(minWidth: 760, minHeight: 320)
             .font(Glass.body)
             .foregroundStyle(Glass.ink)

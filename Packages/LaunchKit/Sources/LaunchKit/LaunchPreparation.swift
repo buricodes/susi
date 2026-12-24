@@ -24,7 +24,8 @@ enum LaunchPreparation {
         let workingDirectory = try request.profile.workingDirectoryURL(inGameFolder: request.gameFolder)
         return WindowsProgram(
             executable: executable, arguments: launch?.arguments ?? [], environment: environment,
-            workingDirectory: workingDirectory ?? executable.deletingLastPathComponent())
+            workingDirectory: workingDirectory ?? executable.deletingLastPathComponent(),
+            programArguments: launch?.programArguments ?? [:], opensFromDesktop: request.opensFromDesktop)
     }
 
     static func winedllOverrides(_ overrides: [String: ProfileDocument.DLLOverride]) -> String {

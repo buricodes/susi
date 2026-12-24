@@ -2,7 +2,7 @@
 
 **Project:** Open Source Windows Gaming Compatibility Platform for macOS
 **Working title:** TBD
-**Version:** 1.1 (structured for implementation)
+**Version:** 1.2 (structured for implementation)
 **Status:** Approved for Phase 0
 **Target platform:** Apple Silicon Macs
 **Business model:** Open source; future monetisation undecided
@@ -15,7 +15,7 @@ Requirement IDs (for example `FR-LCH-03`) are stable. Reference them in issues, 
 
 ### 1.1 Product
 
-An open source, native macOS application that makes it easier to install, configure, launch and manage Windows games on Apple Silicon Macs. It combines existing compatibility technology with a purpose built interface and game management system, inspired by products such as CodeWeavers CrossOver.
+An open source, native macOS application that makes it easier to install, configure, launch and manage Windows games, and since version 1.2 ordinary Windows apps, on Apple Silicon Macs. It combines existing compatibility technology with a purpose built interface and game management system, inspired by products such as CodeWeavers CrossOver.
 
 The product prioritises accessibility, ease of use, reproducibility and transparency. Users should not need to understand Wine configuration, graphics translation, Windows prefixes or runtime dependencies to attempt to play a supported game.
 
@@ -165,6 +165,18 @@ Priority: **M** = MVP must have, **P2** = first gaming MVP, **P3** = Steam phase
 | FR-INS-04 | Lets the user add an already installed game without running an installer. | M |
 | FR-INS-05 | Cleans up after a cancelled or failed installation. | M |
 
+### 5.6a Windows apps (FR-APPS)
+
+Added on 2026-12-24 at the maintainer's request (ADR 0031). Games remain the priority.
+
+| ID | Requirement | Priority |
+|---|---|---|
+| FR-APPS-01 | Lists ordinary Windows apps on their own page, apart from games. | P2 |
+| FR-APPS-02 | Installs an app from an `.exe` or `.msi` installer, or adds one already on the Mac. | P2 |
+| FR-APPS-03 | Applies the launch settings an app needs to draw its window, without the user choosing them. | P2 |
+| FR-APPS-04 | Never reports an idle app as frozen, and warns that force quitting does not save. | P2 |
+| FR-APPS-05 | Makes no claim that a named app works without a recorded test. | P2 |
+
 ### 5.7 Diagnostics (FR-DIAG)
 
 | ID | Requirement | Priority |
@@ -256,7 +268,8 @@ Validated only when a user can sign in through the official client, install a ga
 ### 8.1 Screens
 
 * **Library:** installed games, status, actions.
-* **Add Game:** existing installation or guided installer.
+* **Apps:** ordinary Windows apps, status, actions.
+* **Add Game or Add App:** existing installation or guided installer.
 * **Game Details:** information, executable, runtime, known issues, launch options.
 * **Runtime Manager:** installed runtimes, versions, health, updates.
 * **Diagnostics:** logs, detected problems, suggestions, export.

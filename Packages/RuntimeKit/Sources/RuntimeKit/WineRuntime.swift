@@ -72,9 +72,12 @@ public struct WineRuntime: CompatibilityRuntime {
         }
         environment.merge(videoEnvironment(in: prefix)) { _, video in video }
         environment.merge(d3dmetalEnvironment(in: prefix)) { _, d3dmetal in d3dmetal }
+        environment.merge(Self.programArgumentsEnvironment(program.programArguments)) { _, rules in rules }
         return ProcessCommand(
-            executable: wine, arguments: [program.executable.path] + program.arguments, environment: environment,
-            workingDirectory: program.workingDirectory)
+            executable: wine,
+            arguments: (program.opensFromDesktop ? Self.desktopOpener : []) + [program.executable.path]
+                + program.arguments,
+            environment: environment, workingDirectory: program.workingDirectory)
     }
 
     public func initialisePrefix(at prefix: URL) async throws {
@@ -136,7 +139,7 @@ public struct WineRuntime: CompatibilityRuntime {
         if let unsupported = configuration.backends.subtracting(supportedGraphicsBackends).first {
             throw RuntimeError.unsupportedGraphicsBackend(unsupported)
         }
-        if let unsafe = configuration.programOverrides.keys.first(where: {
+        if let unsafe = configuration.dlssPrograms.union(configuration.programOverrides.keys).first(where: {
             !GraphicsConfiguration.isSafeProgramName($0)
         }) {
             throw RuntimeError.unsafeProgramName(unsafe)
@@ -152,11 +155,10 @@ public struct WineRuntime: CompatibilityRuntime {
                 try setup.copyDXMT()
             }
             try setup.writeRegistryFile(for: effective)
-            if let d3dmetalPrograms {
-                try Data(d3dmetalPrograms.joined(separator: "\n").utf8).write(to: marker)
-            } else if FileManager.default.fileExists(atPath: marker.path) {
-                try FileManager.default.removeItem(at: marker)
-            }
+            try Self.write(d3dmetalPrograms, toMarker: marker)
+            try Self.write(
+                effective.dlssPrograms.isEmpty ? nil : effective.dlssPrograms.sorted(),
+                toMarker: prefix.appending(path: WineLaunchSettings.dlssMarker))
         } catch {
             throw RuntimeError.graphicsSetupFailed(reason: "\(error)")
         }
@@ -204,7 +206,7 @@ public struct WineRuntime: CompatibilityRuntime {
         }
     }
 
-    static func hostDrivePath(of file: URL) -> String {
+    public static func hostDrivePath(of file: URL) -> String {
         "Z:" + file.standardizedFileURL.path.replacingOccurrences(of: "/", with: "\\")
     }
 

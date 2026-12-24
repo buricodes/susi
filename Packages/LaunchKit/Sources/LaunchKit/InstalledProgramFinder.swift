@@ -2,9 +2,12 @@ import Foundation
 
 public enum InstalledProgramFinder {
     static let searchFolders = ["drive_c/Program Files", "drive_c/Program Files (x86)"]
+    static let usersFolder = "drive_c/users"
+    static let personalProgramsFolder = "AppData/Local"
+    static let temporaryFolder = "Temp"
     static let helperPrefixes = [
         "unins", "uninst", "setup", "install", "vcredist", "vc_redist", "dxsetup", "dotnet", "unitycrashhandler",
-        "crashreport", "crashpad",
+        "crashreport", "crashpad", "update.exe", "squirrel.exe", "elevate.exe",
     ]
 
     public static func executables(under folder: URL) -> [URL] {
@@ -13,7 +16,19 @@ public enum InstalledProgramFinder {
     }
 
     static func programs(in wineprefix: URL) -> Set<URL> {
-        Set(searchFolders.flatMap { executables(under: wineprefix.appending(path: $0)) }.map(\.standardizedFileURL))
+        let shared = searchFolders.map { wineprefix.appending(path: $0) }
+        return Set((shared + personalFolders(in: wineprefix)).flatMap(executables).map(\.standardizedFileURL))
+    }
+
+    private static func personalFolders(in wineprefix: URL) -> [URL] {
+        subfolders(of: wineprefix.appending(path: usersFolder))
+            .flatMap { subfolders(of: $0.appending(path: personalProgramsFolder)) }
+            .filter { $0.lastPathComponent.caseInsensitiveCompare(temporaryFolder) != .orderedSame }
+    }
+
+    private static func subfolders(of folder: URL) -> [URL] {
+        ((try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? [])
+            .filter(\.hasDirectoryPath)
     }
 
     static func candidates(in wineprefix: URL, excluding existing: Set<URL>) -> [URL] {

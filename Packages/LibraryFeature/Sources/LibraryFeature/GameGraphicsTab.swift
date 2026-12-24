@@ -54,17 +54,17 @@ struct GameGraphicsTab: View {
         VStack(spacing: 0) {
             HStack(spacing: 0) {
                 GlassColumnHeader(title: "Program")
-                GlassColumnHeader(title: "Graphics").frame(width: 200)
-                GlassColumnHeader(title: "").frame(width: 80)
+                GlassColumnHeader(title: "Graphics").frame(width: 130)
+                GlassColumnHeader(title: "").frame(width: 92)
             }
             ForEach(programs, id: \.self) { program in
                 HStack(spacing: 0) {
                     Text(program).font(Glass.mono).padding(.horizontal, 6).frame(
                         maxWidth: .infinity, alignment: .leading)
                     Text((entry.programBackends?[program] ?? entry.effectiveGraphicsBackend).displayName)
-                        .padding(.horizontal, 6).frame(width: 200, alignment: .leading)
+                        .padding(.horizontal, 6).frame(width: 130, alignment: .leading)
                     Button("Remove") { save(removing: program) }.buttonStyle(GlassButtonStyle(height: 20))
-                        .padding(.horizontal, 4).frame(width: 80, alignment: .leading)
+                        .padding(.horizontal, 4).frame(width: 92, alignment: .leading)
                 }
                 .frame(height: 28)
             }
@@ -73,7 +73,6 @@ struct GameGraphicsTab: View {
                     .padding(.vertical, 8).frame(maxWidth: .infinity, alignment: .leading)
             }
         }
-        .well()
     }
 
     private var addRow: some View {
@@ -84,7 +83,7 @@ struct GameGraphicsTab: View {
                 title: "Graphics for this program", selection: $newBackend,
                 options: choices.map { .init(value: $0, label: $0.displayName) }
             )
-            .frame(width: 200)
+            .frame(width: 130)
             Button("Add") { save(adding: typedProgram) }.buttonStyle(GlassButtonStyle(height: 22))
                 .disabled(typedProgram.isEmpty)
         }

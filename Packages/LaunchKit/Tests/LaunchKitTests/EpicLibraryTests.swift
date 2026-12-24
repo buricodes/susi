@@ -23,13 +23,15 @@ struct EpicLibraryTests {
 
     private static func item(
         _ title: String, app: String, categories: [String] = ["games"], mainGame: String? = nil,
-        platform: String = "Windows", cover: String = "https://cdn1.epicgames.com/ns/item/tall.jpg"
+        platform: String = "Windows", cover: String = "https://cdn1.epicgames.com/ns/item/tall.jpg",
+        description: String? = nil
     ) -> String {
         let main = mainGame.map { #","mainGameItem":{"id":"\#($0)"}"# } ?? ""
         let paths = categories.map { #"{"path":"\#($0)"}"# }.joined(separator: ",")
         return #"""
             {"id":"item\#(app)","namespace":"ns\#(app)","title":"\#(title)","categories":[\#(paths)],
-            "keyImages":[{"type":"DieselGameBoxTall","url":"\#(cover)"}],
+            "description":"\#(description ?? title)","developer":"Studio",
+            "keyImages":[{"type":"DieselGameBoxTall","url":"\#(cover)"},{"type":"DieselGameBox","url":"\#(cover)"}],
             "releaseInfo":[{"appId":"\#(app)","platform":["\#(platform)"]}]\#(main)}
             """#
     }
@@ -58,6 +60,25 @@ struct EpicLibraryTests {
         #expect(games.first { $0.appName == "Else" }?.cover == nil)
     }
 
+    @Test func readsTheBannerDeveloperAndADescriptionThatSaysMoreThanTheTitle() throws {
+        defer { try? FileManager.default.removeItem(at: root) }
+        try writeCatalog(
+            "["
+                + [
+                    Self.item("PAYDAY 2", app: "Payday", description: "A co-op <i>shooter</i>."),
+                    Self.item("HITMAN", app: "Barbet"),
+                    Self.item("Elsewhere", app: "Else", cover: "https://example.com/wide.jpg"),
+                ].joined(separator: ",") + "]")
+
+        let games = Dictionary(uniqueKeysWithValues: EpicLibrary.games(in: wineprefix).map { ($0.appName, $0) })
+
+        #expect(games["Payday"]?.summary == "A co-op shooter .")
+        #expect(games["Payday"]?.developer == "Studio")
+        #expect(games["Payday"]?.banner?.host() == "cdn1.epicgames.com")
+        #expect(games["Barbet"]?.summary == nil)
+        #expect(games["Else"]?.banner == nil)
+    }
+
     @Test func countsCompleteInstallRecordsWhoseProgramExists() throws {
         defer { try? FileManager.default.removeItem(at: root) }
         try writeCatalog(
@@ -78,6 +99,14 @@ struct EpicLibraryTests {
         #expect(games.first { $0.appName == "Barbet" }?.installFolder?.lastPathComponent == "HITMAN")
         #expect(games.first { $0.appName == "Cities" }?.isInstalled == false)
         #expect(games.first { $0.appName == "Cities" }?.installFolder == nil)
+    }
+
+    @Test func asksForSmallerArtwork() throws {
+        let artwork = try #require(URL(string: "https://cdn1.epicgames.com/ns/item/wide.jpg"))
+
+        #expect(
+            EpicLibrary.resized(artwork, width: 640, height: 360).absoluteString
+                == "https://cdn1.epicgames.com/ns/item/wide.jpg?w=640&h=360&resize=1")
     }
 
     @Test func buildsTheLaunchersAddresses() {

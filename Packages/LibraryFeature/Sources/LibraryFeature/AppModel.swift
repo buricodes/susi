@@ -39,6 +39,7 @@ public final class AppModel {
         public let gameID: GameID
         public let displayName: String
         public var stage: Stage
+        public var kind = ProgramKind.game
     }
 
     public internal(set) var entries: [LibraryEntry] = []
@@ -150,13 +151,13 @@ public final class AppModel {
     }
 
     @discardableResult
-    public func addGame(executable: URL, displayName: String) async -> LibraryEntry? {
+    public func addGame(executable: URL, displayName: String, kind: ProgramKind = .game) async -> LibraryEntry? {
         await add(
             LibraryEntry(
                 id: UserProfileBuilder.identifier(for: displayName, avoiding: takenIdentifiers),
                 displayName: displayName.trimmingCharacters(in: .whitespacesAndNewlines),
                 gameFolder: executable.deletingLastPathComponent(), executableName: executable.lastPathComponent,
-                arguments: []))
+                arguments: [], programKind: kind))
     }
 
     var takenIdentifiers: Set<GameID> {
@@ -173,7 +174,7 @@ public final class AppModel {
             entry.arguments = profile.document.launch?.arguments ?? entry.arguments
         } else {
             let advice = await advice(for: entry.executable, runningIn: entry)
-            entry.graphicsBackend = advice.backend ?? entry.graphicsBackend
+            entry.graphicsBackend = await chromiumBackend(for: entry) ?? advice.backend ?? entry.graphicsBackend
             entry.components = advice.components.isEmpty ? entry.components : advice.components
         }
         do {

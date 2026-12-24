@@ -6,77 +6,72 @@ struct RuntimesPage: View {
     @Environment(Navigator.self) private var navigator
 
     var body: some View {
-        HStack(alignment: .top, spacing: 18) {
-            VStack(spacing: 18) {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 32) {
                 GlassPanel(title: "Wine on this Mac", accessory: refreshButton) {
                     VStack(spacing: 0) {
-                        ForEach(model.runtimeStatuses, id: \.installation) { row($0) }
+                        ForEach(model.runtimeStatuses, id: \.installation) { status in
+                            GlassDivider()
+                            row(status)
+                            if status.installation == selected?.installation {
+                                RuntimeDetail(status: status).padding(.bottom, 18)
+                            }
+                        }
                         if model.runtimeStatuses.isEmpty {
                             Text("No Wine found yet. Get one below, or add a folder that contains Wine in Preferences.")
-                                .padding(.horizontal, 8).padding(.vertical, 12).frame(
-                                    maxWidth: .infinity, alignment: .leading)
+                                .foregroundStyle(Glass.muted).frame(maxWidth: .infinity, alignment: .leading)
                         }
                     }
-                    .well()
                 }
                 GlassPanel(title: "Runtimes Susi offers") { OfferedRuntimes() }
-                Spacer(minLength: 0)
-            }
-            VStack(spacing: 18) {
-                if let status = selected {
-                    RuntimeDetail(status: status)
-                }
                 GlassPanel(title: "This Mac") {
-                    VStack(spacing: 0) {
-                        DetailRow("Chip", model.host.chip, isFirst: true)
-                        DetailRow("macOS", model.host.macOSVersion)
-                        DetailRow("Architecture", model.host.architecture.rawValue)
-                    }
-                    .padding(.horizontal, 8).padding(.vertical, 4).well()
+                    StatStrip(stats: [
+                        Stat(title: "Chip", value: model.host.chip),
+                        Stat(title: "macOS", value: model.host.macOSVersion),
+                        Stat(title: "Architecture", value: model.host.architecture.rawValue),
+                    ])
                 }
-                Spacer(minLength: 0)
             }
-            .frame(width: 340)
+            .padding(.bottom, Glass.pageInsets.bottom)
         }
+        .scrollIndicators(.hidden)
     }
 
     private var selected: RuntimeManager.Status? {
-        model.runtimeStatuses.first { $0.installation == navigator.selectedRuntime } ?? model.runtimeStatuses.first
+        model.runtimeStatuses.first { $0.installation == navigator.selectedRuntime }
+            ?? model.runtimeStatuses.first { $0.installation == model.settings.preferredRuntime }
+            ?? model.runtimeStatuses.first
     }
 
     private var refreshButton: some View {
         Button {
             Task { await model.refreshRuntimes() }
         } label: {
-            HStack(spacing: 4) {
-                GlassIconView(.refresh)
-                Text("REFRESH")
-            }
+            Label("Refresh", systemImage: GlassIcon.refresh.symbol)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(QuietButtonStyle())
         .keyboardShortcut("r", modifiers: [.command, .shift])
     }
 
     private func row(_ status: RuntimeManager.Status) -> some View {
         let isSelected = status.installation == selected?.installation
         return Button {
-            navigator.selectedRuntime = status.installation
+            withAnimation(Glass.motion) { navigator.selectedRuntime = status.installation }
         } label: {
-            HStack(spacing: 8) {
-                GlassIconView(.chip)
-                Text(RuntimeNaming.displayName(for: status.installation)).font(Glass.bold)
-                Spacer()
-                Rectangle().fill(Self.isHealthy(status) ? Glass.colour(of: .running) : Glass.colour(of: .bad))
-                    .frame(width: 7, height: 7)
-                Text(state(of: status))
+            HStack(spacing: 12) {
+                Text(RuntimeNaming.displayName(for: status.installation)).font(.system(size: 14, weight: .semibold))
+                    .lineLimit(1)
+                Spacer(minLength: 12)
+                StatusDot(kind: Self.isHealthy(status) ? .running : .bad)
+                Text(state(of: status)).foregroundStyle(Glass.muted)
+                Image(systemName: "chevron.down").font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(Glass.muted).rotationEffect(.degrees(isSelected ? 180 : 0))
             }
-            .padding(.horizontal, 8)
-            .frame(height: 30)
-            .foregroundStyle(isSelected ? .white : Glass.ink)
-            .background(isSelected ? Glass.accent : .clear)
+            .frame(height: 46)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
     private func state(of status: RuntimeManager.Status) -> String {
@@ -126,32 +121,25 @@ private struct RuntimeDetail: View {
     let status: RuntimeManager.Status
 
     var body: some View {
-        GlassPanel(title: RuntimeNaming.displayName(for: status.installation)) {
-            VStack(alignment: .leading, spacing: 8) {
-                VStack(spacing: 0) {
-                    DetailRow("Location", status.installation.path, isFirst: true, monospaced: true)
-                    facts
-                }
-                .padding(.horizontal, 8).padding(.vertical, 4).well()
-                problems
+        VStack(alignment: .leading, spacing: 14) {
+            Text(status.installation.path).font(Glass.mono).foregroundStyle(Glass.muted).textSelection(.enabled)
+                .lineLimit(2).truncationMode(.middle)
+            if case .healthy(let info) = status.health {
+                StatStrip(stats: facts(info))
             }
-            .padding(8)
+            problems
         }
     }
 
-    @ViewBuilder
-    private var facts: some View {
-        switch status.health {
-        case .healthy(let info):
-            DetailRow("Wine version", info.version)
-            DetailRow("Architecture", info.architectures.map(\.rawValue).sorted().joined(separator: ", "))
-            if model.makeRuntime(status.installation).isCrossOverBased {
-                DetailRow("DirectX 12", model.hasD3DMetal ? "D3DMetal" : "Not imported")
-            }
-            DetailRow("Used for games", model.settings.preferredRuntime == status.installation ? "Yes" : "No")
-        case .unhealthy:
-            DetailRow("Status", "Not working")
+    private func facts(_ info: RuntimeInfo) -> [Stat] {
+        var facts = [
+            Stat(title: "Wine version", value: info.version),
+            Stat(title: "Architecture", value: info.architectures.map(\.rawValue).sorted().joined(separator: ", ")),
+        ]
+        if model.makeRuntime(status.installation).isCrossOverBased {
+            facts.append(Stat(title: "DirectX 12", value: model.hasD3DMetal ? "D3DMetal" : "Not imported"))
         }
+        return facts
     }
 
     @ViewBuilder
@@ -168,8 +156,8 @@ private struct RuntimeDetail: View {
                 }
             }
             if model.settings.preferredRuntime != status.installation {
-                Button("Use This Runtime for Games") { model.preferRuntime(status.installation) }
-                    .buttonStyle(GlassButtonStyle(isPrimary: true, height: 28))
+                Button("Use for Games") { model.preferRuntime(status.installation) }
+                    .buttonStyle(GlassButtonStyle(isPrimary: true, height: 34))
             }
         case .unhealthy(let error):
             GlassNotice(tone: .error) {

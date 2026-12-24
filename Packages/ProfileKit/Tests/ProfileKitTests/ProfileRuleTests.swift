@@ -110,6 +110,30 @@ struct ProfileRuleTests {
             [program: "wined3d"], at: ["graphics", "programOverrides"], field: "graphics.programOverrides.\(program)")
     }
 
+    @Test func acceptsArgumentsForNamedPrograms() throws {
+        let programs = ["PlayGame.exe": ["-windowed", "--width=1280"]]
+        let profile = ProfileSamples.setting(programs, at: ["launch", "programArguments"])
+        #expect(try ProfileSamples.validate(profile).document.launch?.programArguments == programs)
+    }
+
+    @Test(arguments: ["windowed", "-a b", "-a\nother.exe=-b", "-a\"", "-path=C:\\file", "-", ""])
+    func rejectsUnsafeArgumentsForNamedPrograms(argument: String) {
+        expectInvalid(
+            ["PlayGame.exe": [argument]], at: ["launch", "programArguments"],
+            field: "launch.programArguments.PlayGame.exe")
+    }
+
+    @Test(arguments: ["../game.exe", "game=.exe", "game.dll", "a\nb.exe"])
+    func rejectsUnsafeProgramNamesForArguments(program: String) {
+        expectInvalid(
+            [program: ["-windowed"]], at: ["launch", "programArguments"], field: "launch.programArguments.\(program)")
+    }
+
+    @Test func rejectsArgumentsForTooManyPrograms() {
+        let programs = Dictionary(uniqueKeysWithValues: (0..<17).map { ("program\($0).exe", ["-windowed"]) })
+        expectInvalid(programs, at: ["launch", "programArguments"])
+    }
+
     @Test func rejectsTooManyGraphicsOverrides() {
         let overrides = Dictionary(uniqueKeysWithValues: (0..<17).map { ("program\($0).exe", "wined3d") })
         expectInvalid(overrides, at: ["graphics", "programOverrides"])

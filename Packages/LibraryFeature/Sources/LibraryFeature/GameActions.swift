@@ -56,14 +56,6 @@ struct GameActions {
         }
     }
 
-    func playOrStop(_ game: GameID) {
-        if model.activity(of: game) == .running {
-            model.stop(game)
-        } else {
-            model.play(game)
-        }
-    }
-
     private func chooseZip(named name: String) -> URL? {
         let panel = NSSavePanel()
         panel.nameFieldStringValue = name

@@ -194,6 +194,22 @@
               "disabled"
             ]
           }
+        },
+        "programArguments": {
+          "type": "object",
+          "maxProperties": 16,
+          "propertyNames": {
+            "pattern": "^[A-Za-z0-9 ._()\\-]+\\.(exe|EXE|Exe)$"
+          },
+          "additionalProperties": {
+            "type": "array",
+            "maxItems": 32,
+            "items": {
+              "type": "string",
+              "maxLength": 256,
+              "pattern": "^-[A-Za-z0-9_.,:=+\\-]+$"
+            }
+          }
         }
       }
     },

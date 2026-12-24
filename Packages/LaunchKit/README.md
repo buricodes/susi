@@ -19,10 +19,12 @@ Launches a game, supervises it, captures its output and stops it cleanly (roadma
 | `SteamClient` | Everything the app knows about the Steam client: reserved `steam` identifier, Valve's installer address and host, `/S`, the client's path in the prefix and its graphics (ADR 0011) |
 | `SteamLibrary`, `SteamGame`, `OwnedSteamGame` | Reads the games installed through Steam from its manifests: app id, name, install folder and main program only (ADR 0012); and the games in the signed in account's library that Steam has cached, by app id and name (ADR 0028) |
 | `EpicLibrary`, `EpicGame` | Reads the games in the Epic account's catalogue cache and which are installed, with their cover addresses and launcher addresses for Play and Install (ADR 0028) |
+| `EpicText` | Repairs titles and descriptions in which Epic's launcher replaced signs such as ™ and ’ with a question mark |
 | `EpicController`, `EpicError` | Hands a `com.epicgames.launcher://` address to the Epic Games Launcher in its prefix (ADR 0028) |
 | `SteamGameDetails`, `SteamAchievement` | Reads what Steam saved about one game for the most recently used account: achievements (count, recently unlocked, still to get, with picture addresses on Steam's image server), developers, publishers, a plain text description and play time (ADR 0028) |
 | `SteamAppInfo`, `SteamStoreFacts` | Reads each app's name, type and store facts (developers, publishers, series, release date, Metacritic score, Steam review summary, controller support, genres, features, language count) from Steam's binary `appcache/appinfo.vdf`, in both formats Steam has used, checking every length (ADR 0028) |
 | `SteamArtwork` | Finds the cover (`library_600x900.jpg`) or page header (`library_hero.jpg`) Steam cached for an app id in its `appcache/librarycache` folder; reads only those two names and nothing outside the cache, even through links (ADR 0023). Also gives the public address of an app's cover on Steam's image server (ADR 0028) |
+| `SteamStorePage` | Builds the address of a game's public Steam store data and reads its short description, genres and screenshots, accepting pictures only from Steam's image hosts (ADR 0033) |
 | `SteamController` | Asks the running Steam client to start a game (`-applaunch`), open a `steam://` address such as a store page or an install, or quit (`-shutdown`), tells whether Steam or a game is running, and stops a game without stopping Steam |
 | `SteamError` | Steam problems with plain English messages and suggestions |
 | `WindowsProcessList` | Finds the user's own processes whose command line starts with given paths (`/bin/ps -x`), which is how Wine shows Windows programs, with each one's total processor time |
@@ -37,7 +39,7 @@ Launches a game, supervises it, captures its output and stops it cleanly (roadma
 | `PEIcon` | Reads a program's first icon group from its resources and returns it as `.ico` data for macOS: at most 512 entries per resource table, 16 images and 1 MB per image; anything damaged gives no icon |
 | `PEImports` | Reads the names of the libraries a Windows program imports (import and delayed import tables) by seeking through the file: at most 1024 entries, names of at most 256 printable characters, and every offset checked, so a damaged or hostile file gives an empty list |
 | `GameSetupAdvisor`, `SetupAdvice` | Turns an inspection into starting settings: DXMT when the game can use DirectX 11, D3DMetal for DirectX 12 only games when it is imported (otherwise Wine's own), Wine's own for older or other interfaces, nothing when nothing was found; plus Visual C++ 2015 to 2022 and Wine Mono when needed. `backends` gives every useful choice in order and `nextBackend` the first one not yet tried. `launchArguments` adds `-dx12` for Unreal Engine games on D3DMetal unless a graphics option (`-dx11`, `-dx12`, `-d3d11`, `-d3d12`, `-vulkan`, `-opengl`) is already there: Unreal games often keep Direct3D 12 off in their own settings and then used D3DMetal's Direct3D 11 |
-| `LoggedProcess`, `ProcessStarter` | Shared by launches and installs: create the log folder, start the process with redacted logging, flush the logs when it ends |
+| `LoggedProcess`, `ProcessStarter` | Shared by launches and installs: create the log folder and start the process with redacted logging |
 
 ## Pipeline
 
@@ -60,9 +62,9 @@ Launches a game, supervises it, captures its output and stops it cleanly (roadma
 
 * `stop(_:)` asks the runtime to end every Wine process in the game's prefix (`wineserver -k`), then terminates the launched process. That covers stuck games and child processes the game started (FR-LCH-02, FR-LCH-05).
 * When the process ends, the supervisor asks `DiagnosticsKit.LogClassifier` whether the error log reports a crash (Wine's `wine: Unhandled` line); if a crash is reported (for example in a launcher the game's starter ran), the outcome is `programCrashed` even when the main program exited normally. Superposition's starter once exited with 0 while the launcher it started crashed.
-* When the process ends, Susi waits at most 2 more seconds for its output before reporting the launch as stopped: a program it started (for example a Steam web helper left behind) can keep the output pipes open for ever, and waiting for them kept a launch at "Stopping…". The pipes stay open and are still read in the background until every program holding them has closed them, and that late output is discarded once the log files are finished. A pipe nobody reads fills up and freezes the next program that writes to it, and a pipe whose reading end was closed fails every write. This matters for launchers that restart themselves, such as the Epic Games Launcher a few seconds after Susi starts it: every program they start afterwards still writes to Susi's pipes.
-* When the process ends for any reason, the supervisor flushes the logs, updates `launch.json` with the end time and outcome, and removes the session, so nothing is left behind (FR-LCH-06).
-* Finishing must always complete, even if the disk is full, so failures to flush logs or update `launch.json` at that point are ignored rather than leaving a session stuck. Failures earlier in the pipeline are reported.
+* When the process ends, Susi waits at most 2 more seconds for its output before reporting the launch as stopped: a program it started (for example a Steam web helper left behind) can keep the output pipes open for ever, and waiting for them kept a launch at "Stopping…". The pipes stay open and are still read in the background until every program holding them has closed them, and that late output still goes into the same redacted logs, up to their size limit. Each log file is closed when its pipe ends, not when the first program exits. A pipe nobody reads fills up and freezes the next program that writes to it, and a pipe whose reading end was closed fails every write. This matters for launchers that restart themselves, such as the Epic Games Launcher a few seconds after Susi starts it: every program they start afterwards still writes to Susi's pipes.
+* When the process ends for any reason, the supervisor updates `launch.json` with the end time and outcome, and removes the session, so nothing is left behind (FR-LCH-06).
+* Finishing must always complete, even if the disk is full, so failures to write logs or update `launch.json` at that point are ignored rather than leaving a session stuck. Failures earlier in the pipeline are reported.
 
 ## Installing
 
@@ -79,6 +81,10 @@ Launches a game, supervises it, captures its output and stops it cleanly (roadma
 `cancel(_:)` works at any point: before the installer starts it stops it from starting; while it runs it ends every process in the prefix.
 
 **Why compare before and after rather than file dates.** Wine's `CopyFile`, like many installers, keeps the source file's dates, including its creation date, so a freshly installed game can look years old. The first real install test found this.
+
+**Installer packages.** `.msi` files are opened with Wine's `msiexec` (`WindowsInstallerPackage`, ADR 0031). Programs installed into the Windows user's `AppData/Local`, except `Temp`, are found too.
+
+**Apps.** `LaunchRequest.opensFromDesktop` starts a program with Wine's `start /wait /unix`, and `ChromiumApp` recognises apps that need `--in-process-gpu`. ADR 0031 explains both.
 
 **Installer options.** `install(_:for:arguments:)` passes options to installers that are run (not unpacked), for example `/S` for Steam's silent install.
 

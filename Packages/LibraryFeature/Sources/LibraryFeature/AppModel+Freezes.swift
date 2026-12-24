@@ -43,7 +43,7 @@ extension AppModel {
     }
 
     func watchForFreezes(of entry: LibraryEntry) {
-        guard !ClientSetup.isClient(entry.id) else {
+        guard !ClientSetup.isClient(entry.id), entry.kind == .game else {
             return
         }
         Task {

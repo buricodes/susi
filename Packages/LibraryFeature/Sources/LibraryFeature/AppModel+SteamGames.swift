@@ -173,7 +173,13 @@ extension AppModel {
             return false
         }
         let runtime = try await healthyRuntime(for: SteamClient.gameID)
-        return runtime.usesD3DMetal && runtime.usesD3DMetal(in: prefix.wineprefix) != wanted
+        guard runtime.usesD3DMetal, runtime.usesD3DMetal(in: prefix.wineprefix) == wanted else {
+            return runtime.usesD3DMetal
+        }
+        guard wanted, let client = entries.first(where: { $0.id == SteamClient.gameID }) else {
+            return false
+        }
+        return await runtime.dlssPrograms(in: prefix.wineprefix) != dlssPrograms(startedBy: client)
     }
 
     private func startSteamClient(adding arguments: [String], d3dmetal: Bool, overlay: Bool) async throws {

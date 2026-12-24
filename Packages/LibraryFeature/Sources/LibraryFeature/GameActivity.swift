@@ -45,7 +45,7 @@ public enum GameActivity: Sendable, Equatable {
         case .finished(.crashed):
             "Crashed"
         case .finished(.programCrashed):
-            "A program inside the game crashed"
+            "A Windows program crashed"
         case .finished(.stoppedByUser):
             "Stopped"
         case .closed:

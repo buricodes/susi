@@ -17,9 +17,11 @@ struct DialogHost: View {
         .onChange(of: model.installProgress?.gameID) { previous, current in
             if let current {
                 installingGame = current
-            } else if let finished = previous ?? installingGame, model.entries.contains(where: { $0.id == finished }) {
+            } else if let finished = previous ?? installingGame,
+                let entry = model.entries.first(where: { $0.id == finished })
+            {
                 installingGame = nil
-                navigator.open(finished)
+                navigator.open(finished, kind: entry.kind)
             }
         }
     }
@@ -47,7 +49,7 @@ struct DialogHost: View {
     @ViewBuilder
     private func navigatorDialog(_ current: Navigator.Dialog) -> some View {
         switch current {
-        case .addGame: AddGameDialog()
+        case .add(let kind): AddGameDialog(kind: kind)
         case .setUp(let client): ClientSetupDialog(client: client)
         case .remove(let removal): RemoveDialog(removal: removal)
         case .restore(let request): RestoreDialog(request: request)

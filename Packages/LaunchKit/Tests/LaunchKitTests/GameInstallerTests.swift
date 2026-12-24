@@ -155,6 +155,48 @@ struct GameInstallerTests {
         #expect(launcher.commands.first?.arguments == [installer.path, "/S"])
     }
 
+    private func package() throws -> URL {
+        let package = installer.deletingLastPathComponent().appending(path: "My App.MSI")
+        try Data().write(to: package)
+        return package
+    }
+
+    @Test func opensInstallerPackagesWithWindowsInstaller() async throws {
+        let launcher = FakeLauncher(.exits(.exited(code: 0)), onLaunch: Self.installs(["Program Files/App/App.exe"]))
+        let package = try package()
+        let installation = try await gameInstaller(launcher).install(package, for: game)
+        let arguments = try #require(launcher.commands.first?.arguments)
+        let windowsPath = "Z:" + package.standardizedFileURL.path.replacingOccurrences(of: "/", with: "\\")
+        #expect(arguments.first?.hasSuffix("drive_c/windows/system32/msiexec.exe") == true)
+        #expect(Array(arguments.dropFirst()) == ["/i", windowsPath])
+        #expect(installation.candidates.map(\.lastPathComponent) == ["App.exe"])
+    }
+
+    @Test func acceptsThatAnInstallerPackageWantsARestart() async throws {
+        let launcher = FakeLauncher(.exits(.exited(code: 194)), onLaunch: Self.installs(["Program Files/App/App.exe"]))
+        let installation = try await gameInstaller(launcher).install(try package(), for: game)
+        #expect(installation.candidates.count == 1)
+    }
+
+    @Test func treatsTheRestartCodeAsAFailureForOtherInstallers() async throws {
+        await #expect(throws: InstallError.installerFailed(.exited(code: 194))) {
+            try await gameInstaller(FakeLauncher(.exits(.exited(code: 194)))).install(installer, for: game)
+        }
+    }
+
+    @Test func findsAppsInstalledForOneUserButNotTemporaryOrUpdaterPrograms() async throws {
+        let local = "users/someone/AppData/Local"
+        let launcher = FakeLauncher(
+            .exits(.exited(code: 0)),
+            onLaunch: Self.installs([
+                "\(local)/chat/chat.exe", "\(local)/chat/Update.exe", "\(local)/chat/app-1.0/chat.exe",
+                "\(local)/chat/app-1.0/squirrel.exe", "\(local)/Temp/unpacked/helper.exe",
+            ]))
+        let candidates = try await gameInstaller(launcher).install(installer, for: game).candidates
+        #expect(candidates.map(\.lastPathComponent) == ["chat.exe", "chat.exe"])
+        #expect(candidates.first?.path.hasSuffix("Local/chat/chat.exe") == true)
+    }
+
     @Test func refusesAMissingInstaller() async throws {
         await #expect(throws: InstallError.installerMissing(path: "/nonexistent/setup.exe")) {
             try await gameInstaller(FakeLauncher(.exits(.exited(code: 0)))).install(

@@ -24,12 +24,12 @@ public enum LaunchOutcome: Sendable, Equatable, Codable {
     public var explanation: String? {
         switch self {
         case .exited(code: 3):
-            "A part of the game or of Wine stopped itself on purpose (exit code 3). This often means the runtime "
-                + "cannot provide something the game needs, such as its graphics."
+            "A part of the program or of Wine stopped itself on purpose (exit code 3). This often means the runtime "
+                + "cannot provide something the program needs, such as its graphics."
         case .crashed(let signal):
-            "The game crashed (signal \(signal))."
+            "The program crashed (signal \(signal))."
         case .programCrashed:
-            "A program in the game crashed. Wine wrote the details to the error log."
+            "A Windows program crashed. Wine wrote the details to the error log."
         default:
             nil
         }
@@ -64,11 +64,18 @@ public struct LaunchRequest: Sendable {
     public let profile: ValidatedProfile
     public let gameFolder: URL
     public let showsPerformanceOverlay: Bool
+    public let dlssPrograms: Set<String>
+    public let opensFromDesktop: Bool
 
-    public init(gameID: GameID, profile: ValidatedProfile, gameFolder: URL, showsPerformanceOverlay: Bool = false) {
+    public init(
+        gameID: GameID, profile: ValidatedProfile, gameFolder: URL, showsPerformanceOverlay: Bool = false,
+        dlssPrograms: Set<String> = [], opensFromDesktop: Bool = false
+    ) {
         self.gameID = gameID
         self.profile = profile
         self.gameFolder = gameFolder
         self.showsPerformanceOverlay = showsPerformanceOverlay
+        self.dlssPrograms = dlssPrograms
+        self.opensFromDesktop = opensFromDesktop
     }
 }

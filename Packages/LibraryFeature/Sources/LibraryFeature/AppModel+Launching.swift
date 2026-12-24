@@ -69,11 +69,13 @@ extension AppModel {
             await applyWorkarounds(for: entry)
             var launched = entry
             launched.arguments = await launchArguments(for: entry)
-            let profile = try UserProfileBuilder.validatedProfile(for: launched, runtimeID: runtime.id)
+            let profile = try UserProfileBuilder.validatedProfile(
+                for: launched, runtimeID: runtime.id, programArguments: programArguments(for: entry))
             let supervisor = try supervisor(for: runtime)
             let request = LaunchRequest(
                 gameID: entry.id, profile: profile, gameFolder: entry.gameFolder,
-                showsPerformanceOverlay: performanceOverlay)
+                showsPerformanceOverlay: performanceOverlay, dlssPrograms: await dlssPrograms(startedBy: entry),
+                opensFromDesktop: entry.kind == .app)
             let game = entry.id
             let start = try await supervisor.launch(request) { [weak self] phase in await self?.show(phase, for: game) }
             switch start {

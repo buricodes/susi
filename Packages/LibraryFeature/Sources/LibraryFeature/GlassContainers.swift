@@ -20,9 +20,7 @@ struct GlassPanel<Content: View, Accessory: View>: View {
             }
             content
         }
-        .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .glassSurface()
     }
 }
 
@@ -41,9 +39,9 @@ struct GlassGroup<Content: View>: View {
             Text(title).font(Glass.heading(16))
             content
         }
-        .padding(18)
+        .padding(.top, 18)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .glassSurface(cornerRadius: 18)
+        .overlay(alignment: .top) { GlassDivider() }
     }
 }
 
@@ -99,17 +97,11 @@ struct GlassHint: View {
     }
 }
 
-struct GlassWell: ViewModifier {
-    func body(content: Content) -> some View {
-        content.padding(4).frame(maxWidth: .infinity, alignment: .leading).glassInset()
-    }
-}
-
 struct GlassColumnHeader: View {
     let title: String
 
     var body: some View {
-        Text(title.uppercased()).font(.system(size: 10.5, weight: .semibold)).tracking(0.6)
+        Text(title).font(.system(size: 12))
             .foregroundStyle(Glass.muted)
             .padding(.horizontal, 8).frame(maxWidth: .infinity, minHeight: 24, alignment: .leading)
     }
@@ -118,11 +110,5 @@ struct GlassColumnHeader: View {
 struct GlassDivider: View {
     var body: some View {
         Rectangle().fill(Glass.rule).frame(height: 1)
-    }
-}
-
-extension View {
-    func well() -> some View {
-        modifier(GlassWell())
     }
 }

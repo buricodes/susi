@@ -4,6 +4,14 @@ import LaunchKit
 import PrefixKit
 
 extension AppModel {
+    func programArguments(for entry: LibraryEntry) -> [String: [String]] {
+        if ClientSetup.isClient(entry.id) {
+            return catalogue.programArguments
+        }
+        let profile = catalogue.profiles.first { $0.profileID == entry.catalogueProfileID }
+        return profile?.document.launch?.programArguments ?? [:]
+    }
+
     func applyWorkarounds(for entry: LibraryEntry) async {
         guard let profileID = entry.catalogueProfileID,
             let workarounds = catalogue.profiles.first(where: { $0.profileID == profileID })?.workarounds,

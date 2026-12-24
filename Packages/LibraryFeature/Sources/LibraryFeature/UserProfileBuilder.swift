@@ -18,7 +18,9 @@ enum UserProfileBuilder {
         return GameID(candidate)
     }
 
-    static func validatedProfile(for entry: LibraryEntry, runtimeID: RuntimeID) throws -> ValidatedProfile {
+    static func validatedProfile(
+        for entry: LibraryEntry, runtimeID: RuntimeID, programArguments: [String: [String]] = [:]
+    ) throws -> ValidatedProfile {
         let profile: [String: Any] = [
             "schemaVersion": ProfileRules.supportedSchemaVersion,
             "profileId": entry.id.rawValue,
@@ -28,7 +30,7 @@ enum UserProfileBuilder {
             "runtime": ["runtimeId": runtimeID.rawValue],
             "graphics": graphics(for: entry),
             "dependencies": (entry.components ?? []).map(\.rawValue),
-            "launch": ["arguments": entry.arguments],
+            "launch": ["arguments": entry.arguments, "programArguments": programArguments],
             "compatibility": ["status": CompatibilityStatus.untested.rawValue],
         ]
         let data = try JSONSerialization.data(withJSONObject: profile)

@@ -2,32 +2,40 @@ import CoreModels
 import Foundation
 
 enum LibraryHighlights {
-    static let recentLimit = 4
+    static let heroLimit = 6
 
-    static func recent(_ entries: [LibraryEntry], kind: (GameID) -> GameActivity.Kind) -> [LibraryEntry] {
-        let played = entries.filter { kind($0.id) != .ready || $0.goodRun != nil }
-        let sorted = played.sorted { first, second in
-            let firstRank = rank(kind(first.id))
-            let secondRank = rank(kind(second.id))
+    static func hero(_ items: [LibraryItem], kind: (GameID) -> GameActivity.Kind) -> [LibraryItem] {
+        let sorted = items.filter(\.isInstalled).sorted { first, second in
+            let firstRank = rank(first, kind: kind)
+            let secondRank = rank(second, kind: kind)
             if firstRank != secondRank {
                 return firstRank < secondRank
             }
-            return (first.goodRun?.endedAt ?? .distantPast) > (second.goodRun?.endedAt ?? .distantPast)
+            if lastPlayed(first) != lastPlayed(second) {
+                return lastPlayed(first) > lastPlayed(second)
+            }
+            return first.name.localizedStandardCompare(second.name) == .orderedAscending
         }
-        return Array(sorted.prefix(recentLimit))
+        return Array(sorted.prefix(heroLimit))
     }
 
-    static func featured(_ entries: [LibraryEntry], kind: (GameID) -> GameActivity.Kind) -> LibraryEntry? {
-        recent(entries, kind: kind).first
-            ?? entries.min { $0.displayName.localizedStandardCompare($1.displayName) == .orderedAscending }
+    static func readyToInstall(_ items: [LibraryItem]) -> [LibraryItem] {
+        items.filter { !$0.isInstalled }.sorted { ($0.id.hashValue, $0.id) < ($1.id.hashValue, $1.id) }
     }
 
-    private static func rank(_ kind: GameActivity.Kind) -> Int {
-        switch kind {
+    private static func lastPlayed(_ item: LibraryItem) -> Date {
+        if case .game(let entry) = item, let run = entry.goodRun {
+            return run.endedAt
+        }
+        return .distantPast
+    }
+
+    private static func rank(_ item: LibraryItem, kind: (GameID) -> GameActivity.Kind) -> Int {
+        switch item.gameID.map(kind) {
         case .running: 0
         case .bad: 1
         case .busy: 2
-        case .ended, .ready: 3
+        case .ended, .ready, nil: 3
         }
     }
 }

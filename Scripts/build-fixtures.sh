@@ -52,6 +52,8 @@ compile d3d11-triangle -mwindows \
 compile d3d12-clear -mconsole \
   "$programs_dir/d3d12-clear/main.c" "$common_dir/fixture.c" \
   -ld3d12 -ldxgi -ldxguid
+compile dlss-check -mconsole \
+  "$programs_dir/dlss-check/main.c"
 compile vulkan-clear -mconsole \
   "$programs_dir/vulkan-clear/main.c" "$common_dir/fixture.c" \
   -isystem "$vulkan_headers"
