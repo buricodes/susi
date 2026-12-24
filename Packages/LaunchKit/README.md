@@ -20,6 +20,7 @@ Launches a game, supervises it, captures its output and stops it cleanly (roadma
 | `SteamLibrary`, `SteamGame`, `OwnedSteamGame` | Reads the games installed through Steam from its manifests: app id, name, install folder and main program only (ADR 0012); and the games in the signed in account's library that Steam has cached, by app id and name (ADR 0028) |
 | `EpicLibrary`, `EpicGame` | Reads the games in the Epic account's catalogue cache and which are installed, with their cover addresses and launcher addresses for Play and Install (ADR 0028) |
 | `EpicText` | Repairs titles and descriptions in which Epic's launcher replaced signs such as ™ and ’ with a question mark |
+| `WindowsTool` | Opens Task Manager, Wine Settings, Uninstall Programs or Game Controllers in one Windows environment (ADR 0034) |
 | `EpicController`, `EpicError` | Hands a `com.epicgames.launcher://` address to the Epic Games Launcher in its prefix (ADR 0028) |
 | `SteamGameDetails`, `SteamAchievement` | Reads what Steam saved about one game for the most recently used account: achievements (count, recently unlocked, still to get, with picture addresses on Steam's image server), developers, publishers, a plain text description and play time (ADR 0028) |
 | `SteamAppInfo`, `SteamStoreFacts` | Reads each app's name, type and store facts (developers, publishers, series, release date, Metacritic score, Steam review summary, controller support, genres, features, language count) from Steam's binary `appcache/appinfo.vdf`, in both formats Steam has used, checking every length (ADR 0028) |

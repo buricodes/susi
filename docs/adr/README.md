@@ -35,6 +35,7 @@
 | 0031 | Ordinary Windows apps beside games | Accepted, to be reviewed |
 | 0032 | Wine without Rosetta before macOS 28 | Proposed |
 | 0033 | An interface without boxes, with characters that step out | Accepted, to be reviewed |
+| 0034 | Windows tools for each environment | Accepted, to be reviewed |
 
 ## Backlog (to be decided in Phase 0)
 

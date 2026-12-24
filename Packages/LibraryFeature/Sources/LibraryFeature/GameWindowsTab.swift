@@ -1,4 +1,5 @@
 import CoreModels
+import LaunchKit
 import PrefixKit
 import SwiftUI
 
@@ -24,6 +25,7 @@ struct GameWindowsTab: View {
                 .disabled(isBusy)
                 GlassHint(text: Self.componentsNote)
             }
+            WindowsToolsGroup(game: entry.id)
             GlassGroup(title: "Windows environment") {
                 backupList(isBusy: isBusy)
                 HStack(spacing: 6) {
@@ -80,5 +82,39 @@ struct GameWindowsTab: View {
                 let others = (entry.components ?? []).filter { $0 != component }
                 model.updateComponents(of: entry.id, to: isOn ? others + [component] : others)
             })
+    }
+}
+
+private struct WindowsToolsGroup: View {
+    @Environment(AppModel.self) private var model
+    @State private var opening: WindowsTool?
+    let game: GameID
+
+    var body: some View {
+        GlassGroup(title: "Windows tools") {
+            VStack(alignment: .leading, spacing: 10) {
+                ForEach(WindowsTool.allCases) { tool in
+                    HStack(spacing: 12) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(tool.title)
+                            Text(tool.explanation).font(Glass.small).foregroundStyle(Glass.muted)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        Spacer(minLength: 0)
+                        Button(opening == tool ? "Opening…" : "Open") {
+                            opening = tool
+                            Task {
+                                await model.open(tool, for: game)
+                                opening = nil
+                            }
+                        }
+                        .buttonStyle(.glass)
+                        .disabled(opening != nil)
+                        .accessibilityLabel("Open \(tool.title)")
+                        .fixedSize()
+                    }
+                }
+            }
+        }
     }
 }
