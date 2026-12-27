@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "profileId": "unigine-heaven",
+  "profileVersion": 1,
+  "testedOn": "2026-10-14",
+  "tester": "buricodes (maintainer)",
+  "configuration": {
+    "macModel": "Mac17,2",
+    "chip": "M5",
+    "macOSVersion": "26.5.1",
+    "runtimeId": "wine",
+    "runtimeVersion": "11.0",
+    "runtimeBuild": "wine-11.0-dxmt-exports: Wine 11.0 with patches 0001 and 0002, DXMT 0.80 beside Wine's own Direct3D",
+    "graphicsBackend": "dxmt",
+    "titleVersion": "4.0 (free Basic edition)",
+    "source": "Unigine official site, Unigine_Heaven-4.0.exe",
+    "executableSHA256": "20b0a083a72444ac3d5b55216b21ac83ea4e3837860b87d988859dc4a3d224aa"
+  },
+  "steps": [
+    { "step": "configuration", "result": "pass", "notes": "Recorded above. 32 bit program; DirectX 11 at 1280 x 720, medium quality, tessellation off, windowed (catalogue profile launch options)." },
+    { "step": "freshPrefix", "result": "pass", "notes": "The app created a new Windows environment for the game." },
+    { "step": "install", "result": "pass", "notes": "Run an installer: the app unpacked the Inno Setup installer with innoextract, Heaven.exe was chosen and matched to the unigine-heaven catalogue profile, which set DXMT and the launch options." },
+    { "step": "launch", "result": "pass", "notes": "Launched from the app; DXMT feature level 11_0 on the Apple M5, OpenAL sound device opened, world loaded in about 12 seconds." },
+    { "step": "play", "result": "pass", "notes": "Full timed benchmark (F9) through all 26 scenes, 261 seconds, ended with the results screen and a clean exit (code 0)." },
+    { "step": "relaunch", "result": "pass", "notes": "Launched three times through the app on 2026-10-14; each loaded the world again." },
+    { "step": "inputAudioDisplay", "result": "notRun", "notes": "Keyboard works (F9 started the benchmark). Sound was not confirmed by ear. Only windowed mode was used; full screen and switching apps were not checked." },
+    { "step": "performance", "result": "pass", "notes": "Score 1044, average 41.4 FPS, minimum 2.2, maximum 125.2. Short dips at scene changes, first run, while DXMT translates new shaders; smooth otherwise according to the maintainer." },
+    { "step": "diagnostics", "result": "pass", "notes": "Redacted launch logs kept in the app's Logs folder (launch 20261014-133705-174); results also in Heaven's own log.html." }
+  ],
+  "performance": "Score 1044, average 41.4 FPS (minimum 2.2, maximum 125.2), 1280 x 720 medium, DirectX 11"
+}

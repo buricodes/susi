@@ -1,0 +1,332 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "profile.v1.schema.json",
+  "title": "Game profile, schema version 1",
+  "description": "Machine readable form of docs/PROFILE_SCHEMA.md. The Swift validator in Packages/ProfileKit is authoritative and also checks rules JSON Schema cannot express (symlinks, allowlist semantics, verified status). ProfileKit tests keep this file in step.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "profileId",
+    "profileVersion",
+    "displayName",
+    "installation",
+    "runtime",
+    "graphics",
+    "compatibility"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "profileId": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]{3,64}$"
+    },
+    "profileVersion": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "displayName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f]*$"
+    },
+    "identifiers": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "steamAppId": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "executableSHA256": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{64}$"
+          }
+        }
+      }
+    },
+    "installation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "method",
+        "executableRelativePath"
+      ],
+      "properties": {
+        "method": {
+          "enum": [
+            "localInstaller",
+            "existingFolder",
+            "steam"
+          ]
+        },
+        "executableRelativePath": {
+          "type": "string",
+          "maxLength": 512,
+          "allOf": [
+            {
+              "pattern": "^(?!.*(^|/)\\.{1,2}(/|$))[^/\\\\:\\u0000-\\u001f]+(/[^/\\\\:\\u0000-\\u001f]+)*$"
+            },
+            {
+              "pattern": "\\.[eE][xX][eE]$"
+            }
+          ]
+        },
+        "workingDirectoryRelativePath": {
+          "type": "string",
+          "maxLength": 512,
+          "pattern": "^(?!.*(^|/)\\.{1,2}(/|$))[^/\\\\:\\u0000-\\u001f]+(/[^/\\\\:\\u0000-\\u001f]+)*$"
+        }
+      }
+    },
+    "runtime": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "runtimeId"
+      ],
+      "properties": {
+        "runtimeId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minimumVersion": {
+          "type": "string",
+          "pattern": "^\\d+(\\.\\d+){0,3}$"
+        },
+        "testedVersions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d+){0,3}$"
+          }
+        }
+      }
+    },
+    "graphics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "backend"
+      ],
+      "properties": {
+        "backend": {
+          "enum": [
+            "wined3d",
+            "dxmt",
+            "d3dmetal",
+            "dxvk"
+          ]
+        },
+        "programOverrides": {
+          "type": "object",
+          "maxProperties": 16,
+          "propertyNames": {
+            "pattern": "^[A-Za-z0-9 ._()\\-]+\\.(exe|EXE|Exe)$"
+          },
+          "additionalProperties": {
+            "enum": [
+              "wined3d",
+              "dxmt",
+              "d3dmetal",
+              "dxvk"
+            ]
+          }
+        }
+      }
+    },
+    "dependencies": {
+      "type": "array",
+      "items": {
+        "enum": ["vcrun2022", "winemono"]
+      }
+    },
+    "launch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "arguments": {
+          "type": "array",
+          "maxItems": 32,
+          "items": {
+            "type": "string",
+            "maxLength": 256,
+            "pattern": "^[^\\u0000]*$"
+          }
+        },
+        "environment": {
+          "type": "object",
+          "propertyNames": {
+            "enum": [
+              "WINEESYNC",
+              "WINEMSYNC"
+            ]
+          },
+          "additionalProperties": {
+            "type": "string",
+            "maxLength": 256,
+            "pattern": "^[^\\u0000]*$"
+          }
+        },
+        "dllOverrides": {
+          "type": "object",
+          "propertyNames": {
+            "enum": [
+              "d3d9",
+              "d3d10core",
+              "d3d11",
+              "dxgi"
+            ]
+          },
+          "additionalProperties": {
+            "enum": [
+              "native",
+              "builtin",
+              "native,builtin",
+              "builtin,native",
+              "disabled"
+            ]
+          }
+        },
+        "programArguments": {
+          "type": "object",
+          "maxProperties": 16,
+          "propertyNames": {
+            "pattern": "^[A-Za-z0-9 ._()\\-]+\\.(exe|EXE|Exe)$"
+          },
+          "additionalProperties": {
+            "type": "array",
+            "maxItems": 32,
+            "items": {
+              "type": "string",
+              "maxLength": 256,
+              "pattern": "^-[A-Za-z0-9_.,:=+\\-]+$"
+            }
+          }
+        }
+      }
+    },
+    "compatibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "partiallyWorking",
+            "knownIssues",
+            "untested",
+            "incompatible"
+          ]
+        },
+        "testedConfigurations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "macModel",
+              "chip",
+              "macOSVersion",
+              "runtimeVersion",
+              "testedOn",
+              "testRecord"
+            ],
+            "properties": {
+              "macModel": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f]*$"
+              },
+              "chip": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f]*$"
+              },
+              "macOSVersion": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d+){0,3}$"
+              },
+              "runtimeVersion": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d+){0,3}$"
+              },
+              "testedOn": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              "testRecord": {
+                "type": "string",
+                "maxLength": 512,
+                "pattern": "^test-records/(?!.*(^|/)\\.{1,2}(/|$))[^/\\\\:\\u0000-\\u001f]+(/[^/\\\\:\\u0000-\\u001f]+)*$"
+              }
+            }
+          }
+        },
+        "knownIssues": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "summary",
+              "severity"
+            ],
+            "properties": {
+              "summary": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200,
+                "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f]*$"
+              },
+              "severity": {
+                "enum": [
+                  "minor",
+                  "major",
+                  "blocker"
+                ]
+              }
+            }
+          }
+        },
+        "workarounds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": ["rdr2-direct3d12"]
+          }
+        }
+      },
+      "if": {
+        "properties": {
+          "status": {
+            "not": {
+              "const": "untested"
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "testedConfigurations"
+        ],
+        "properties": {
+          "testedConfigurations": {
+            "minItems": 1
+          }
+        }
+      }
+    }
+  }
+}

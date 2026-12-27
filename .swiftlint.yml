@@ -1,0 +1,62 @@
+included:
+  - Packages
+  - App
+
+excluded:
+  - "**/.build"
+
+opt_in_rules:
+  - force_unwrapping
+  - implicitly_unwrapped_optional
+  - fatal_error_message
+  - discouraged_optional_boolean
+  - empty_count
+  - first_where
+  - sorted_first_last
+  - contains_over_first_not_nil
+  - redundant_nil_coalescing
+
+disabled_rules:
+  - todo
+  - trailing_comma
+  - opening_brace
+
+line_length:
+  warning: 120
+  error: 120
+
+function_body_length:
+  warning: 40
+  error: 60
+
+nesting:
+  type_level: 2
+  function_level: 3
+
+cyclomatic_complexity:
+  warning: 8
+  error: 12
+
+custom_rules:
+  no_comments:
+    name: "No comments"
+    regex: "//|/\\*"
+    match_kinds:
+      - comment
+      - comment.mark
+      - comment.url
+      - doccomment
+      - doccomment.field
+    excluded: ".*/Package\\.swift$"
+    message: "Code contains no comments; explain in a README or docs instead (docs/CODING_STANDARDS.md section 5.4)."
+    severity: error
+  no_unchecked_sendable:
+    name: "No unchecked Sendable"
+    regex: "@unchecked\\s+Sendable|nonisolated\\(unsafe\\)"
+    message: "Needs an ADR or maintainer approval (docs/CODING_STANDARDS.md section 5.1)."
+    severity: error
+  no_shell_process:
+    name: "No shell processes"
+    regex: "\"/bin/(ba|z)?sh\"|\"-c\""
+    message: "Never run commands through a shell (SECURITY.md, CLAUDE.md golden rule 5)."
+    severity: error

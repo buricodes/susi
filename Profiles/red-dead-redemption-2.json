@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "profileId": "red-dead-redemption-2",
+  "profileVersion": 3,
+  "displayName": "Red Dead Redemption 2",
+  "identifiers": {
+    "steamAppId": 1174180
+  },
+  "installation": {
+    "method": "steam",
+    "executableRelativePath": "RDR2.exe"
+  },
+  "runtime": {
+    "runtimeId": "wine",
+    "minimumVersion": "11.0"
+  },
+  "graphics": {
+    "backend": "d3dmetal",
+    "programOverrides": {
+      "Launcher.exe": "wined3d",
+      "PlayRDR2.exe": "wined3d",
+      "RockstarErrorHandler.exe": "wined3d",
+      "SocialClubHelper.exe": "d3dmetal"
+    }
+  },
+  "compatibility": {
+    "status": "untested",
+    "knownIssues": [
+      {
+        "summary": "Needs imported D3DMetal and a runtime built with CodeWeavers' MoltenVK; the Rockstar launcher uses Wine's own graphics, Social Club and the game use D3DMetal",
+        "severity": "major"
+      },
+      {
+        "summary": "The launcher's sign in window can open behind other windows, on another monitor",
+        "severity": "minor"
+      }
+    ],
+    "workarounds": [
+      "rdr2-direct3d12"
+    ]
+  }
+}

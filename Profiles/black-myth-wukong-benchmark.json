@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "profileId": "black-myth-wukong-benchmark",
+  "profileVersion": 1,
+  "displayName": "Black Myth: Wukong Benchmark Tool",
+  "identifiers": {
+    "steamAppId": 3132990,
+    "executableSHA256": [
+      "24ab4a0f9fa2a395c741c469656bef365008efc48913cba97d58c90c7b5792e4"
+    ]
+  },
+  "installation": {
+    "method": "steam",
+    "executableRelativePath": "b1/Binaries/Win64/b1-Win64-Shipping.exe"
+  },
+  "runtime": {
+    "runtimeId": "wine",
+    "minimumVersion": "11.0",
+    "testedVersions": [
+      "11.0"
+    ]
+  },
+  "graphics": {
+    "backend": "dxmt"
+  },
+  "dependencies": [
+    "winemono"
+  ],
+  "compatibility": {
+    "status": "partiallyWorking",
+    "testedConfigurations": [
+      {
+        "macModel": "Mac17,2",
+        "chip": "M5",
+        "macOSVersion": "26.5.1",
+        "runtimeVersion": "11.0",
+        "testedOn": "2026-10-16",
+        "testRecord": "test-records/black-myth-wukong-benchmark/2026-10-16.json"
+      }
+    ],
+    "knownIssues": [
+      {
+        "summary": "Runs with Direct3D 11 on DXMT. With the user's own D3DMetal and -dx12 it runs with Direct3D 12 (80 FPS average on an M5) only with frame generation off; with it on D3DMetal freezes",
+        "severity": "major"
+      },
+      {
+        "summary": "Needs .NET support (Wine Mono) in Steam's Windows environment",
+        "severity": "minor"
+      },
+      {
+        "summary": "Tested at Low quality in a 900 x 1600 window with FSR and frame generation; minimum 10 FPS in short drops",
+        "severity": "minor"
+      }
+    ]
+  }
+}

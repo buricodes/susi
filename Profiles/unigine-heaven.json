@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "profileId": "unigine-heaven",
+  "profileVersion": 1,
+  "displayName": "Unigine Heaven Benchmark 4.0",
+  "identifiers": {
+    "executableSHA256": [
+      "20b0a083a72444ac3d5b55216b21ac83ea4e3837860b87d988859dc4a3d224aa"
+    ]
+  },
+  "installation": {
+    "method": "localInstaller",
+    "executableRelativePath": "bin/Heaven.exe"
+  },
+  "runtime": {
+    "runtimeId": "wine",
+    "minimumVersion": "11.0",
+    "testedVersions": [
+      "11.0"
+    ]
+  },
+  "graphics": {
+    "backend": "dxmt"
+  },
+  "launch": {
+    "arguments": [
+      "-project_name",
+      "Heaven",
+      "-data_path",
+      "../",
+      "-engine_config",
+      "../data/heaven_4.0.cfg",
+      "-system_script",
+      "heaven/unigine.cpp",
+      "-sound_app",
+      "openal",
+      "-video_app",
+      "direct3d11",
+      "-video_multisample",
+      "0",
+      "-video_fullscreen",
+      "0",
+      "-video_mode",
+      "-1",
+      "-video_width",
+      "1280",
+      "-video_height",
+      "720",
+      "-extern_define",
+      "RELEASE,QUALITY_MEDIUM,TESSELLATION_DISABLED",
+      "-extern_plugin",
+      "GPUMonitor"
+    ]
+  },
+  "compatibility": {
+    "status": "partiallyWorking",
+    "testedConfigurations": [
+      {
+        "macModel": "Mac17,2",
+        "chip": "M5",
+        "macOSVersion": "26.5.1",
+        "runtimeVersion": "11.0",
+        "testedOn": "2026-10-14",
+        "testRecord": "test-records/unigine-heaven/2026-10-14.json"
+      }
+    ],
+    "knownIssues": [
+      {
+        "summary": "Starts the benchmark directly at 1280 x 720, medium quality, windowed; change the launch options for other settings. Press F9 to run the timed benchmark",
+        "severity": "minor"
+      },
+      {
+        "summary": "32 bit program; the Inno Setup installer is unpacked with innoextract instead of being run",
+        "severity": "minor"
+      },
+      {
+        "summary": "Short frame rate dips (minimum about 2 FPS) at scene changes on the first run while new shaders are translated",
+        "severity": "minor"
+      }
+    ]
+  }
+}

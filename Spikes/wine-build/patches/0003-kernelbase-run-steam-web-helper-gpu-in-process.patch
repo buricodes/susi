@@ -1,0 +1,44 @@
+--- a/dlls/kernelbase/process.c
++++ b/dlls/kernelbase/process.c
+@@ -497,6 +497,28 @@
+     RtlFreeHeap( GetProcessHeap(), 0, cur_dirW );
+     RtlFreeUnicodeString( &desktopW );
+     RtlFreeUnicodeString( &titleW );
++    return ret;
++}
++
++static WCHAR *web_helper_cmdline( const WCHAR *app_name, const WCHAR *cmd_line )
++{
++    static const WCHAR *helpers[] = { L"\\steamwebhelper.exe", L"\\SocialClubHelper.exe", L"\\Paradox Launcher.exe" };
++    static const WCHAR in_process_gpuW[] = L" --in-process-gpu";
++    size_t name_len = lstrlenW( app_name ), helper_len, len;
++    unsigned int i;
++    WCHAR *ret;
++
++    for (i = 0; i < ARRAY_SIZE(helpers); i++)
++    {
++        helper_len = lstrlenW( helpers[i] );
++        if (name_len >= helper_len && !wcsicmp( app_name + name_len - helper_len, helpers[i] )) break;
++    }
++    if (i == ARRAY_SIZE(helpers)) return NULL;
++    if (wcsstr( cmd_line, L"--type=" ) || wcsstr( cmd_line, L"--in-process-gpu" )) return NULL;
++    len = lstrlenW( cmd_line ) + ARRAY_SIZE(in_process_gpuW);
++    if (!(ret = RtlAllocateHeap( GetProcessHeap(), 0, len * sizeof(WCHAR) ))) return NULL;
++    swprintf( ret, len, L"%s%s", cmd_line, in_process_gpuW );
++    FIXME( "HACK: adding --in-process-gpu to %s\n", debugstr_w(app_name) );
+     return ret;
+ }
+ 
+@@ -539,6 +561,12 @@
+     {
+         if (!(tidy_cmdline = get_file_name( cmd_line, name, ARRAY_SIZE(name) ))) return FALSE;
+         app_name = name;
++    }
++
++    if ((p = web_helper_cmdline( app_name, tidy_cmdline )))
++    {
++        if (tidy_cmdline != cmd_line) HeapFree( GetProcessHeap(), 0, tidy_cmdline );
++        tidy_cmdline = p;
+     }
+ 
+     /* Warn if unsupported features are used */

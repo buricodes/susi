@@ -1,0 +1,31 @@
+# macOS
+.DS_Store
+
+# Xcode and SwiftPM
+build/
+DerivedData/
+.build/
+.swiftpm/
+*.xcuserstate
+xcuserdata/
+
+# Never commit these
+*.exe.local
+Games/
+Prefixes/
+Runtimes/*
+!Runtimes/runtimes.json
+*.p12
+*.cer
+*.mobileprovision
+.env
+secrets/
+
+# Spike outputs
+Spikes/**/output/
+
+# Original upload archive
+files.zip
+
+# Personal notes for Claude Code
+CLAUDE.local.md

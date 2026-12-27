@@ -1,0 +1,106 @@
+--- a/dlls/ntdll/unix/process.c
++++ b/dlls/ntdll/unix/process.c
+@@ -1167,8 +1167,67 @@
+     *handles_len = count * sizeof(**handles);
+ 
+     return STATUS_SUCCESS;
++}
++
++static BOOL is_argument_end( WCHAR c )
++{
++    return c == ' ' || c == '\t' || c == '"';
+ }
++
++static BOOL has_argument( const WCHAR *cmdline, size_t len, const char *arg, size_t arg_len )
++{
++    size_t i, j;
+ 
++    for (i = 0; i + arg_len <= len; i++)
++    {
++        if (i && !is_argument_end( cmdline[i - 1] )) continue;
++        if (i + arg_len < len && !is_argument_end( cmdline[i + arg_len] )) continue;
++        for (j = 0; j < arg_len && cmdline[i + j] == (unsigned char)arg[j]; j++) ;
++        if (j == arg_len) return TRUE;
++    }
++    return FALSE;
++}
++
++static BOOL is_program_name( const WCHAR *path, size_t len, const char *name, size_t name_len )
++{
++    size_t i;
++
++    if (len < name_len) return FALSE;
++    if (len > name_len && path[len - name_len - 1] != '\\') return FALSE;
++    for (i = 0; i < name_len; i++)
++        if (ntdll_towlower( path[len - name_len + i] ) != ntdll_towlower( (unsigned char)name[i] )) return FALSE;
++    return TRUE;
++}
++
++static WCHAR *add_program_arguments( const UNICODE_STRING *image, UNICODE_STRING *cmdline )
++{
++    const char *rule = getenv( "WINE_PROGRAM_ARGUMENTS" ), *end, *arg;
++    size_t i, arg_len, len = cmdline->Length / sizeof(WCHAR);
++    WCHAR *buffer = NULL, *grown;
++
++    for (; rule && *rule; rule = *end ? end + 1 : end)
++    {
++        if (!(end = strchr( rule, '\n' ))) end = rule + strlen( rule );
++        if (!(arg = memchr( rule, '=', end - rule ))) continue;
++        if (!is_program_name( image->Buffer, image->Length / sizeof(WCHAR), rule, arg - rule )) continue;
++        arg_len = end - ++arg;
++        if (!arg_len || has_argument( buffer ? buffer : cmdline->Buffer, len, arg, arg_len )) continue;
++        if ((len + arg_len + 2) * sizeof(WCHAR) > 0xfffe) break;
++        if (!(grown = realloc( buffer, (len + arg_len + 2) * sizeof(WCHAR) ))) break;
++        if (!buffer) memcpy( grown, cmdline->Buffer, len * sizeof(WCHAR) );
++        buffer = grown;
++        buffer[len++] = ' ';
++        for (i = 0; i < arg_len; i++) buffer[len++] = (unsigned char)arg[i];
++        buffer[len] = 0;
++        FIXME( "HACK: adding %s to %s\n", debugstr_an( arg, arg_len ), debugstr_us( image ) );
++    }
++    if (!buffer) return NULL;
++    cmdline->Buffer = buffer;
++    cmdline->Length = len * sizeof(WCHAR);
++    cmdline->MaximumLength = cmdline->Length + sizeof(WCHAR);
++    return buffer;
++}
++
+ /**********************************************************************
+  *           NtCreateUserProcess  (NTDLL.@)
+  */
+@@ -1199,6 +1258,8 @@
+     const PS_ATTRIBUTE *handles_attr = NULL, *jobs_attr = NULL;
+     data_size_t handles_size, jobs_size;
+     obj_handle_t *handles, *jobs;
++    RTL_USER_PROCESS_PARAMETERS changed_params = *params;
++    WCHAR *changed_cmdline = NULL;
+ 
+     if (thread_flags & THREAD_CREATE_FLAGS_HIDE_FROM_DEBUGGER)
+     {
+@@ -1247,6 +1308,10 @@
+ 
+     TRACE( "%s image %s cmdline %s parent %p machine %x\n", debugstr_us( &path ),
+            debugstr_us( &params->ImagePathName ), debugstr_us( &params->CommandLine ), parent, machine );
++
++    if (params->Flags & PROCESS_PARAMS_FLAG_NORMALIZED)
++        changed_cmdline = add_program_arguments( &path, &changed_params.CommandLine );
++    if (changed_cmdline) params = &changed_params;
+ 
+     unixdir = get_unix_curdir( params );
+ 
+@@ -1259,6 +1324,7 @@
+             memset( info, 0, sizeof(*info) );
+             free( unix_name );
+             free( nt_name.Buffer );
++            free( changed_cmdline );
+             return STATUS_SUCCESS;
+         }
+         goto done;
+@@ -1444,6 +1510,7 @@
+     if (thread_handle) NtClose( thread_handle );
+     if (socketfd[0] != -1) close( socketfd[0] );
+     if (unixdir != -1) close( unixdir );
++    free( changed_cmdline );
+     free( startup_info );
+     free( winedebug );
+     free( unix_name );
