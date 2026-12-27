@@ -10,7 +10,7 @@ struct RealFreezeTests {
         .appending(path: "../../../../TestFixtures/WindowsPrograms/build").standardizedFileURL
     private static let appearLimit = Duration.seconds(180)
     private static let sampleInterval = Duration.seconds(1)
-    private static let samples = 8
+    private static let window = Duration.seconds(6)
 
     @Test(.enabled(if: installation != nil, "Set RUNTIMEKIT_WINE and run make fixtures first"))
     func callsAnIdleProgramFrozenAndADrawingProgramBusy() async throws {
@@ -44,9 +44,9 @@ struct RealFreezeTests {
             }
             try await Task.sleep(for: .milliseconds(200))
         }
-        var watchdog = FreezeWatchdog(startedAt: clock.now, startupGrace: .zero, window: sampleInterval * (samples - 2))
+        var watchdog = FreezeWatchdog(startedAt: clock.now, startupGrace: .zero, window: window)
         var decision: FreezeWatchdog.Decision?
-        for _ in 0..<samples {
+        while clock.now < giveUp {
             let programs = try await list.programs(runningFrom: paths)
             guard !programs.isEmpty else {
                 break

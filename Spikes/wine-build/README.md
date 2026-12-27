@@ -127,3 +127,9 @@ On 2026-10-13 a clean run of `build-wine.sh` then `install-dxmt.sh` (14 minutes 
 On 2026-10-14 a clean run of both scripts with patches 0001 to 0003 (14 minutes, into `~/Wine/wine-11.0-clean-0003`) passed all seven fixtures (`make spike-wine`), the real Wine tests of RuntimeKit, PrefixKit, LaunchKit and LibraryFeature, and started Steam's web helper in process (`HACK: adding --in-process-gpu` logged, no separate GPU process). The maintainer's runtime `~/Wine/wine-11.0-dxmt-exports` got the same change by rebuilding only `kernelbase.dll` (x86_64 and i386) from the patched source; the previous files are kept as a backup.
 
 Recorded in `docs/FEASIBILITY.md` section 3 and `Spikes/runtime-evaluation/README.md`.
+
+## Licence notices
+
+`notices/` holds licence texts that the downloaded parts do not carry themselves: DXMT v0.80 with LLVM 15.0.7, DXBCParser and NVAPI, and the libraries inside MoltenVK and GLib. `build-wine.sh` and `install-dxmt.sh` copy them, and the notices of Wine's own bundled libraries, into the runtime's `share/susi/licenses`.
+
+`wine-cx26.3-r6` is `wine-cx26.3-r5` with these notices added; no program in it changed.

@@ -70,12 +70,27 @@ swift Scripts/make-test-video.swift TestFixtures/WindowsPrograms/build/test-vide
 Packs a built Wine runtime folder into `<name>.tar.xz` for Susi's Get Wine section and prints the `runtimes.json` entry for it (name, Wine version, SHA 256, size). The address is added by hand once the file is hosted.
 
 ```bash
-Scripts/package-runtime.sh ~/Wine/wine-cx26.3-r2 /path/to/output
+Scripts/package-runtime.sh ~/Wine/wine-cx26.3-r6 /path/to/output
 ```
 
 * **Writes only the archive** in the output folder (created if missing). Runs the runtime's own `wine --version` to read its version.
 * Leaves out `.DS_Store` files and macOS extended attribute files (`COPYFILE_DISABLE=1`).
+* The Wine runtime must already hold its notices in `share/susi/licenses` (written by `Spikes/wine-build/`).
 * Compression uses one core and takes a few minutes for a 561 MB runtime (85 MB packed).
+
+## `package-sources.sh` (ADR 0018, `docs/LICENSING.md` rule 4)
+
+Packs the corresponding source of a Wine runtime: the source archives it was built from, with their SHA 256 list, and the patches and build scripts in `Spikes/wine-build/`. Publish the result beside the runtime in the same release.
+
+```bash
+Scripts/package-sources.sh wine-cx26.3-r6 /path/to/source-archives /path/to/output
+```
+
+* **Writes only** `<name>-sources.tar` in the output folder.
+
+## `package-app.sh` (`make dmg`)
+
+Builds the app and packs it with a link to Applications as `build/Susi.dmg`. The app is signed ad hoc, not with a Developer ID, so macOS asks the user to approve it once (`README.md`, Install).
 
 ## `real-tests.sh` (regression routine, `docs/TESTING.md` section 2.5)
 

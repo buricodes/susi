@@ -20,6 +20,7 @@ binary="$(/usr/bin/swift build --configuration release --package-path "$app_pack
 /bin/cp -R "$repo_root/test-records" "$output/Contents/Resources/test-records"
 /bin/mkdir -p "$output/Contents/Resources/Runtimes"
 /bin/cp "$repo_root/Runtimes/runtimes.json" "$output/Contents/Resources/Runtimes/runtimes.json"
+/bin/cp "$repo_root/LICENSE" "$repo_root/THIRD_PARTY.md" "$output/Contents/Resources/"
 /usr/bin/swift "$repo_root/Scripts/make-app-icon.swift" "$app_package/Resources/logo.png" \
   "$output/Contents/Resources/AppIcon.icns"
 /usr/bin/codesign --force --sign - "$output"

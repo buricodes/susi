@@ -1,8 +1,9 @@
 [
   {
-    "name": "wine-cx26.3-r2",
+    "name": "wine-cx26.3-r6",
     "wineVersion": "11.0",
-    "sha256": "b4b962b025ca354bec43e1c1d536ac7f9ee28d5a18b8d6d9daafcbe5ba1fd9a9",
-    "bytes": 85499444
+    "sha256": "01e50b87079964114078529518999a7669593eb8994bf2c0d043db32661e300f",
+    "bytes": 90406448,
+    "address": "https://github.com/buricodes/susi/releases/download/v0.2.0/wine-cx26.3-r6.tar.xz"
   }
 ]

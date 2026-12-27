@@ -97,6 +97,7 @@ Keep this section accurate whenever the `Makefile` changes.
 | `make real-tests` | Runs the tests that use real Wine, the user's D3DMetal and packed runtimes when they are on this Mac (`Scripts/real-tests.sh`); opens small test windows |
 | `make compatibility` | Regenerates `docs/COMPATIBILITY.md` from `Profiles/` and `test-records/`; `make test` fails while it is out of date |
 | `make app` | Builds `build/Susi.app` (ADR 0009) |
+| `make dmg` | Builds the app and packs it as `build/Susi.dmg` for a release |
 | `make run` | Builds and opens the app |
 | `make clean` | Removes build output |
 
@@ -129,6 +130,3 @@ The environment you run in may not have Apple Silicon hardware, Rosetta 2, Wine 
 * Anything that interacts with Steam, other stores, DRM or anti cheat.
 * Anything that needs elevated privileges or changes macOS security settings.
 * Any design choice not covered by an accepted ADR.
-
-## Project memory
-When you finish a task, update its "Current state", "Next step" (and the `next_step` property) and "Log" sections.

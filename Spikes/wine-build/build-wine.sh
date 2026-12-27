@@ -160,6 +160,14 @@ source_name() {
   echo "${name%.tar.*}"
 }
 
+copy_wine_library_notices() {
+  local wine_source="$1" notices="$2" notice library
+  while IFS= read -r notice; do
+    library="${notice#"$wine_source/libs/"}"
+    /bin/cp "$notice" "$notices/wine-libs-${library//\//-}"
+  done < <(/usr/bin/find "$wine_source/libs" -maxdepth 2 -type f \( -iname "LICENSE*" -o -iname "COPYING*" -o -iname "COPYRIGHT*" \))
+}
+
 copy_notices() {
   local wine_source="$1" wine_origin="$2" notices="$install_dir/share/susi/licenses" patch
   /bin/mkdir -p "$notices"
@@ -173,6 +181,8 @@ copy_notices() {
   /bin/cp "$work_dir/$(source_name "$gmp_url")/COPYINGv3" "$notices/GPLv3-required-by-LGPLv3.txt"
   /bin/cp "$deps_dir/MoltenVK-LICENSE" "$notices/moltenvk-LICENSE"
   /bin/cp "$work_dir/$(source_name "$libinotify_url")/LICENSE" "$notices/libinotify-LICENSE"
+  copy_wine_library_notices "$wine_source" "$notices"
+  [ "$source_kind" = "winehq" ] || /bin/cp "$spike_dir"/notices/moltenvk-* "$spike_dir"/notices/glib-gvdb-COPYING "$notices/"
   {
     echo "Corresponding source for this Wine runtime"
     echo

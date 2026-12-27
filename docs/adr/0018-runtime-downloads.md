@@ -1,6 +1,6 @@
 # ADR 0018: Susi installs its Wine runtime from a pinned archive
 
-* **Status:** Accepted for the app side; hosting and publishing wait for the maintainer
+* **Status:** Accepted. The maintainer chose this repository's releases as the host on 2026-12-28
 * **Date:** 2026 10 17
 * **Deciders:** maintainer (buricodes), who asked for the best route to let other people use Susi ("do what is the best") and plans to make the repository public later
 * **Related requirements:** FR-RT-01, FR-RT-02, FR-SEC-01, ADR 0002, ADR 0005, `docs/LICENSING.md`, `SECURITY.md`

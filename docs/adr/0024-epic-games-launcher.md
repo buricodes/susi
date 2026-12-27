@@ -7,7 +7,7 @@
 
 ## Context
 
-The maintainer wants games from the Epic Games Store, including a friend's account, to run through Susi. ADR 0011 made Steam a library entry with its own prefix, set up from the official installer, and the Rockstar Games Launcher followed the same pattern (`ClientSetup`). A trial on 2026-10-31 with `wine-cx26.3-r2` in a throwaway prefix showed that Epic's official installer, a Windows Installer package of about 250 MB, installs silently with `/qn` in about 25 seconds, that the launcher updates itself on first start (with some download timeouts it retried on its own) and reaches its sign in page.
+The maintainer wants games from the Epic Games Store, to run through Susi. ADR 0011 made Steam a library entry with its own prefix, set up from the official installer, and the Rockstar Games Launcher followed the same pattern (`ClientSetup`). A trial on 2026-10-31 with `wine-cx26.3-r2` in a throwaway prefix showed that Epic's official installer, a Windows Installer package of about 250 MB, installs silently with `/qn` in about 25 seconds, that the launcher updates itself on first start (with some download timeouts it retried on its own) and reaches its sign in page.
 
 ## Options considered
 

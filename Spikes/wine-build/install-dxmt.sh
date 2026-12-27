@@ -42,4 +42,8 @@ for architecture in "${architectures[@]}"; do
   done
 done
 
+/bin/mkdir -p "$1/share/susi/licenses"
+/bin/cp "$spike_dir"/notices/dxmt-* "$1/share/susi/licenses/"
+echo "DXMT: https://github.com/3Shain/dxmt at tag $dxmt_version, built with LLVM 15.0.7" >>"$1/share/susi/licenses/SOURCES.txt"
+
 echo "Installed DXMT $dxmt_version beside Wine's own Direct3D in $1"

@@ -4,7 +4,7 @@ SHELL := /bin/bash
 PACKAGES := $(patsubst %/Package.swift,%,$(wildcard Packages/*/Package.swift))
 SWIFT_DIRECTORIES := $(wildcard Packages App)
 
-.PHONY: bootstrap build test lint format app run fixtures spike-wine compatibility real-tests clean
+.PHONY: bootstrap build test lint format app dmg run fixtures spike-wine compatibility real-tests clean
 
 bootstrap:
 	xcode-select -p >/dev/null || { echo "Install Xcode first."; exit 1; }
@@ -33,6 +33,9 @@ format:
 
 app:
 	Scripts/build-app.sh
+
+dmg:
+	Scripts/package-app.sh
 
 run: app
 	open build/Susi.app

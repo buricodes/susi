@@ -4,7 +4,16 @@
 
 An open source macOS application that makes it easier to install, configure, launch and troubleshoot selected Windows games on Apple Silicon Macs, by managing existing compatibility technology rather than replacing it.
 
-> Status: Phase 4 (alpha and community testing), not yet released. Susi installs and starts Windows games and Steam on Apple Silicon through its own Wine build, and has run Direct3D 11, Direct3D 12 and Vulkan games. Nothing has passed full verification yet, so every result below is "partially working".
+> Status: early alpha. Susi installs and starts Windows games and Steam on Apple Silicon through its own Wine build, and has run Direct3D 11, Direct3D 12 and Vulkan games. Nothing has passed full verification yet, so every result below is "partially working".
+
+## Install
+
+1. Download `Susi.dmg` from the [latest release](https://github.com/buricodes/susi/releases/latest), open it and drag Susi to Applications.
+2. Open Susi. This alpha is not signed with an Apple Developer ID, so macOS blocks it the first time. If you trust it, open System Settings, Privacy & Security, and choose Open Anyway next to Susi. You can also [build it yourself](#building-from-source).
+3. In Susi, choose Get Wine, then Download (about 90 MB). Susi checks the file before installing it in its own folder.
+4. Set up Steam or Epic, or add a Windows program you already have.
+
+If Susi says Rosetta 2 is missing, run `softwareupdate --install-rosetta` in Terminal, then open Susi again.
 
 ## What Susi does
 
@@ -28,6 +37,7 @@ Tested on one Mac with an Apple M5 and macOS 26. Details and test records are in
 | Unigine Valley 1.0 | Direct3D 11 on DXMT | About 40 FPS, sound must be off; partially working |
 | Unigine Superposition | Direct3D 11 on DXMT | Runs; partially working |
 | people watching | Direct3D 11 on DXMT | Plays; partially working |
+| Red Dead Redemption 2 (Steam) | Direct3D 12 on D3DMetal | Story mode played on earlier Susi runtimes, about 48 to 50 FPS at 2560 x 1080 with DLSS on (2026-12-24); no test record yet |
 | Freedoom (GZDoom) | Vulkan through MoltenVK | Plays briefly; no test record yet |
 
 Games with kernel anti cheat (for example GTA Online) cannot run; see [docs/UNSUPPORTED.md](docs/UNSUPPORTED.md).
@@ -54,7 +64,7 @@ See [docs/BUILDING.md](docs/BUILDING.md). In short, on an Apple Silicon Mac with
 make bootstrap && make build && make test && make run
 ```
 
-The Wine runtime the app uses is built separately; the guide covers it.
+Susi can download the Wine runtime for you. To build it yourself, follow the guide.
 
 ## Documentation
 
@@ -72,7 +82,7 @@ The Wine runtime the app uses is built separately; the guide covers it.
 
 ## Licence
 
-[Apache License 2.0](LICENSE), chosen in [ADR 0007](docs/adr/0007-project-licence.md). Third party components are listed in [THIRD_PARTY.md](THIRD_PARTY.md); some, such as Wine, are under the LGPL, and their source is published as `docs/LICENSING.md` requires.
+[Apache License 2.0](LICENSE), chosen in [ADR 0007](docs/adr/0007-project-licence.md). Third party components are listed in [THIRD_PARTY.md](THIRD_PARTY.md); some, such as Wine, are under the LGPL, and their source is published beside the runtime in each release.
 
 ## Acknowledgements
 
