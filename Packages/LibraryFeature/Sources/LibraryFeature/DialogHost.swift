@@ -4,7 +4,6 @@ import SwiftUI
 struct DialogHost: View {
     @Environment(AppModel.self) private var model
     @Environment(Navigator.self) private var navigator
-    @State private var installingGame: GameID?
 
     var body: some View {
         ZStack {
@@ -14,25 +13,30 @@ struct DialogHost: View {
             }
         }
         .animation(Glass.motion, value: hasDialog)
-        .onChange(of: model.installProgress?.gameID) { previous, current in
-            if let current {
-                installingGame = current
-            } else if let finished = previous ?? installingGame,
-                let entry = model.entries.first(where: { $0.id == finished })
-            {
-                installingGame = nil
-                navigator.open(finished, kind: entry.kind)
+        .onChange(of: model.installProgress) { previous, current in
+            guard current == nil, let previous, let entry = model.entries.first(where: { $0.id == previous.gameID })
+            else {
+                return
+            }
+            if previous.installer == nil {
+                navigator.open(entry.id, kind: entry.kind)
+            } else if navigator.section == entry.kind.section, navigator.openGame == nil {
+                navigator.openAdded(entry.id, kind: entry.kind)
             }
         }
     }
 
+    private var setupProgress: AppModel.InstallProgress? {
+        model.installProgress.flatMap { $0.installer == nil ? $0 : nil }
+    }
+
     private var hasDialog: Bool {
-        model.installProgress != nil || model.problem != nil || navigator.dialog != nil || model.isShowingWelcome
+        setupProgress != nil || model.problem != nil || navigator.dialog != nil || model.isShowingWelcome
     }
 
     @ViewBuilder
     private var dialog: some View {
-        if let progress = model.installProgress {
+        if let progress = setupProgress {
             InstallDialog(progress: progress)
         } else if let problem = model.problem {
             GlassDialog(
@@ -49,7 +53,6 @@ struct DialogHost: View {
     @ViewBuilder
     private func navigatorDialog(_ current: Navigator.Dialog) -> some View {
         switch current {
-        case .add(let kind): AddGameDialog(kind: kind)
         case .setUp(let client): ClientSetupDialog(client: client)
         case .remove(let removal): RemoveDialog(removal: removal)
         case .restore(let request): RestoreDialog(request: request)

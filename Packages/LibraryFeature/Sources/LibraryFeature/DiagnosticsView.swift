@@ -44,7 +44,7 @@ struct DiagnosticsPage: View {
             navigator.selectedLaunch = entry.id
         } label: {
             HStack(spacing: 8) {
-                CoverArt(entry: entry, showsName: false).frame(width: 20, height: 30).glassOutline()
+                CoverArt(entry: entry).frame(width: 20, height: 30).glassOutline()
                 VStack(alignment: .leading) {
                     Text(entry.displayName).font(Glass.bold).lineLimit(1)
                     HStack(spacing: 5) {

@@ -71,6 +71,33 @@ struct SteamControllerTests {
             runtime: runtime, wineprefix: fixture.wineprefix, runner: runner, pollInterval: .milliseconds(5))
     }
 
+    private func writeConsoleLog(_ lines: String...) throws {
+        let logs = fixture.client.appending(path: "logs")
+        try FileManager.default.createDirectory(at: logs, withIntermediateDirectories: true)
+        try Data(lines.joined(separator: "\n").utf8).write(to: logs.appending(path: "console_log.txt"))
+    }
+
+    @Test func waitsForSteamsWindowBeforeAskingToInstall() async throws {
+        let runner = FakeProcessRunner(processList: Self.clientLine + Self.webHelperLine)
+        let ready = "[2026-12-25 02:11:22] STARTUP main window never reported drawn"
+        try writeConsoleLog("[2026-12-24 10:00:00] Console Log Start", ready, "[2026-12-25 02:11:12] Console Log Start")
+        let request = Task { [controller = controller(runner)] in
+            try await controller.requestOpenInWindow(SteamClient.installArguments(for: 70), windowLimit: .seconds(30))
+        }
+        try await Task.sleep(for: .milliseconds(100))
+        #expect(runner.requests.isEmpty)
+        try writeConsoleLog("[2026-12-25 02:11:12] Console Log Start", ready)
+        try await request.value
+        #expect(runner.requests.first?.arguments.contains("steam://install/70") == true)
+    }
+
+    @Test func asksAnywayWhenSteamNeverReportsItsWindow() async throws {
+        let runner = FakeProcessRunner(processList: Self.clientLine + Self.webHelperLine)
+        try await controller(runner).requestOpenInWindow(
+            SteamClient.showWindowArguments, windowLimit: .milliseconds(20))
+        #expect(runner.requests.count == 1)
+    }
+
     @Test func asksTheRunningClientToLaunchAGame() async throws {
         let runner = FakeProcessRunner(processList: Self.clientLine + Self.webHelperLine)
         try await controller(runner).requestLaunch(appID: 2_709_570, arguments: ["-windowed"])

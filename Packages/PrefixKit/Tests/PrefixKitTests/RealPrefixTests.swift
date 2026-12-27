@@ -16,6 +16,9 @@ struct RealPrefixTests {
             for: GameID("real-prefix-test"), runtime: runtime, runtimeVersion: "11.0")
         #expect(FileManager.default.fileExists(atPath: prefix.wineprefix.appending(path: "drive_c").path))
         #expect(FileManager.default.fileExists(atPath: prefix.wineprefix.appending(path: "system.reg").path))
+        #expect(
+            FileManager.default.fileExists(
+                atPath: prefix.wineprefix.appending(path: "drive_c/windows/Fonts/Arial.ttf").path))
     }
 
     @Test(.enabled(if: installation != nil, "Set RUNTIMEKIT_WINE to a Wine installation folder to run"))

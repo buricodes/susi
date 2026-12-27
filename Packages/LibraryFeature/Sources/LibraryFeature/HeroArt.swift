@@ -70,7 +70,7 @@ extension AppModel {
 
 struct RisingPicture<Shade: View>: View {
     let art: HeroArt?
-    let name: String
+    let isWaiting: Bool
     var rise: CGFloat = 0
     var cornerRadius: CGFloat = 0
     var notch = CGSize.zero
@@ -80,8 +80,10 @@ struct RisingPicture<Shade: View>: View {
         GeometryReader { geometry in
             let card = geometry.size
             ZStack(alignment: .topLeading) {
-                Glass.tile(for: name).opacity(0.5).clipShape(
-                    RisenShape(rise: 0, cornerRadius: cornerRadius, notch: notch))
+                if art == nil {
+                    LoadingGlass(isMoving: isWaiting).clipShape(
+                        RisenShape(rise: 0, cornerRadius: cornerRadius, notch: notch))
+                }
                 if let art {
                     let placement = HeroPlacement(
                         picture: art.picture.size, character: art.cutout?.outline, card: card, rise: rise,
@@ -139,12 +141,18 @@ struct RisenShape: Shape {
 
 struct HeroGlow: View {
     let art: HeroArt?
+    var shade = 0.0
 
     var body: some View {
-        if let glow = art?.glow {
-            Color.clear.overlay { Image(nsImage: glow).resizable().interpolation(.high).scaledToFill() }.clipped()
-                .allowsHitTesting(false)
-                .accessibilityHidden(true)
-        }
+        Color.clear
+            .overlay {
+                if let glow = art?.glow {
+                    Image(nsImage: glow).resizable().interpolation(.high).scaledToFill()
+                        .overlay(Glass.window.opacity(shade))
+                }
+            }
+            .clipped()
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 }

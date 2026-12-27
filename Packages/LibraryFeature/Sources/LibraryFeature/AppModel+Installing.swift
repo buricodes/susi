@@ -12,7 +12,8 @@ extension AppModel {
         }
         let name = displayName.trimmingCharacters(in: .whitespacesAndNewlines)
         let game = UserProfileBuilder.identifier(for: name, avoiding: takenIdentifiers)
-        installProgress = InstallProgress(gameID: game, displayName: name, stage: .settingUp, kind: kind)
+        installProgress = InstallProgress(
+            gameID: game, displayName: name, stage: .settingUp, kind: kind, installer: installer)
         Task {
             let arguments = await Task.detached { WindowsExecutableInspector.silentInstallArguments(for: installer) }
                 .value
@@ -69,16 +70,33 @@ extension AppModel {
             let expected = program.map { installation.prefix.wineprefix.appending(path: $0) }
             if let expected, FileManager.default.fileExists(atPath: expected.path) {
                 await finishInstall(choosing: expected)
-            } else if installation.candidates.count == 1, let program = installation.candidates.first {
+            } else if let program = Self.obviousProgram(
+                among: installation.candidates, named: installProgress?.displayName ?? "")
+            {
                 await finishInstall(choosing: program)
             } else {
                 installProgress?.stage = .choosingProgram(
                     candidates: installation.candidates,
                     driveC: installation.prefix.wineprefix.appending(path: "drive_c"))
             }
+        } catch InstallError.cancelled {
+            installProgress = nil
         } catch {
             installProgress?.stage = .failed(message: (error as? any UserFacingError)?.userMessage ?? "\(error)")
         }
+    }
+
+    static func obviousProgram(among candidates: [URL], named displayName: String) -> URL? {
+        guard candidates.count > 1 else {
+            return candidates.first
+        }
+        let name = comparable(displayName)
+        let matches = candidates.filter { comparable($0.deletingPathExtension().lastPathComponent) == name }
+        return matches.count == 1 ? matches.first : nil
+    }
+
+    private static func comparable(_ name: String) -> String {
+        name.lowercased().filter { $0.isLetter || $0.isNumber }
     }
 
     func showInstall(_ phase: InstallPhase) {

@@ -40,6 +40,7 @@ public final class AppModel {
         public let displayName: String
         public var stage: Stage
         public var kind = ProgramKind.game
+        public var installer: URL?
     }
 
     public internal(set) var entries: [LibraryEntry] = []
@@ -56,6 +57,8 @@ public final class AppModel {
     public internal(set) var hasCheckedRuntimes = false
     public internal(set) var isShowingWelcome = false
     public internal(set) var ownedSteamGames: [OwnedSteamGame] = []
+    var steamDownloads: [SteamDownload] = []
+    var askedSteamInstalls: [Int: StoreDownload.Stage] = [:]
     public internal(set) var epicGames: [EpicGame] = []
     public let host = HostInfo.current()
 
@@ -158,10 +161,6 @@ public final class AppModel {
                 displayName: displayName.trimmingCharacters(in: .whitespacesAndNewlines),
                 gameFolder: executable.deletingLastPathComponent(), executableName: executable.lastPathComponent,
                 arguments: [], programKind: kind))
-    }
-
-    var takenIdentifiers: Set<GameID> {
-        Set(entries.map(\.id)).union([SteamClient.gameID, RockstarLauncher.gameID, EpicGamesLauncher.gameID])
     }
 
     func add(_ newEntry: LibraryEntry) async -> LibraryEntry? {

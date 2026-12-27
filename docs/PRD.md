@@ -269,7 +269,7 @@ Validated only when a user can sign in through the official client, install a ga
 
 * **Library:** installed games, status, actions.
 * **Apps:** ordinary Windows apps, status, actions.
-* **Add Game or Add App:** existing installation or guided installer.
+* **Add Game or Add App:** four steps in the window: choose, check, install, ready.
 * **Game Details:** information, executable, runtime, known issues, launch options.
 * **Runtime Manager:** installed runtimes, versions, health, updates.
 * **Diagnostics:** logs, detected problems, suggestions, export.

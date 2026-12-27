@@ -22,25 +22,38 @@ struct SidebarView: View {
                 row(.diagnostics, icon: .diagnostics, count: model.lastLaunches.count)
                 row(.preferences, icon: .gear, count: nil)
             }
-            StoresSection()
-            if !active.isEmpty || !model.activeEpicGames.isEmpty {
-                VStack(alignment: .leading, spacing: 8) {
-                    SidebarHeading(title: "Active now")
-                    ForEach(active) { entry in
-                        ActiveGameRow(
-                            game: entry.id, name: entry.displayName, opensPage: true, kind: entry.kind
-                        ) {
-                            CoverArt(entry: entry, showsName: false)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 18) {
+                    if !downloading.isEmpty {
+                        VStack(alignment: .leading, spacing: 8) {
+                            SidebarHeading(title: "Downloading")
+                            ForEach(downloading) { SidebarDownload(row: $0) }
                         }
                     }
-                    ForEach(model.activeEpicGames) { game in
-                        ActiveGameRow(game: game.gameID, name: game.title, opensPage: false) {
-                            StoreCover(name: game.title, remote: game.cover, showsName: false)
+                    StoresSection()
+                    if !active.isEmpty || !model.activeEpicGames.isEmpty {
+                        VStack(alignment: .leading, spacing: 8) {
+                            SidebarHeading(title: "Active now")
+                            ForEach(active) { entry in
+                                ActiveGameRow(
+                                    game: entry.id, name: entry.displayName, opensPage: true, kind: entry.kind
+                                ) {
+                                    CoverArt(entry: entry)
+                                }
+                            }
+                            ForEach(model.activeEpicGames) { game in
+                                ActiveGameRow(game: game.gameID, name: game.title, opensPage: false) {
+                                    StoreCover(name: game.title, remote: game.cover, showsName: false)
+                                }
+                            }
                         }
                     }
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            Spacer(minLength: 0)
+            .scrollIndicators(.hidden)
+            .scrollBounceBehavior(.basedOnSize)
+            SupportLink()
         }
         .padding(EdgeInsets(top: 0, leading: 12, bottom: 12, trailing: 12))
         .frame(maxHeight: .infinity, alignment: .top)
@@ -55,6 +68,11 @@ struct SidebarView: View {
 
     private var gameCount: Int {
         LibraryItem.games(model.entries, notInstalled: model.uninstalledSteamGames, epic: model.epicGames).count
+    }
+
+    private var downloading: [DownloadingItem] {
+        DownloadingItem.all(
+            model.downloads, in: LibraryItem.games(model.entries, notInstalled: model.uninstalledSteamGames, epic: []))
     }
 
     private var active: [LibraryEntry] {

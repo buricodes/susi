@@ -49,29 +49,25 @@ extension AppModel {
         return ownedSteamGames.filter { !installed.contains($0.appID) }
     }
 
-    public func installSteamGame(_ appID: Int) {
-        openInSteam(SteamClient.installArguments(for: appID))
-    }
-
     public func openSteamStore(_ appID: Int) {
-        openInSteam(SteamClient.storeArguments(for: appID))
+        Task { await openInSteam(SteamClient.storeArguments(for: appID)) }
     }
 
-    private func openInSteam(_ arguments: [String]) {
-        Task {
-            do {
-                let steam = try await steamController()
-                if activity(of: SteamClient.gameID).isActive {
-                    try await waitForSteamClient()
-                }
-                if try await steam.isClientRunning() {
-                    try await steam.requestOpen(arguments)
-                } else {
-                    try await startSteamClient(adding: arguments, d3dmetal: false, overlay: false)
-                }
-            } catch {
-                report(error)
+    @discardableResult
+    func openInSteam(_ arguments: [String]) async -> Bool {
+        do {
+            let steam = try await steamController()
+            if activity(of: SteamClient.gameID).isActive {
+                try await waitForSteamClient()
             }
+            if try await !steam.isClientRunning() {
+                try await startSteamClient(adding: [], d3dmetal: false, overlay: false)
+            }
+            try await steam.requestOpenInWindow(arguments)
+            return true
+        } catch {
+            report(error)
+            return false
         }
     }
 

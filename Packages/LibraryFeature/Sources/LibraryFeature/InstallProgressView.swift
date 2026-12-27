@@ -17,12 +17,7 @@ struct InstallDialog: View {
             }
             .padding(EdgeInsets(top: 16, leading: 12, bottom: 12, trailing: 12))
         }
-        .fileImporter(isPresented: $isChoosingFile, allowedContentTypes: [AddGameDialog.windowsProgram]) {
-            if case .success(let url) = $0 {
-                add(url)
-            }
-        }
-        .fileDialogDefaultDirectory(driveC)
+        .chooseInstalledProgram(isPresented: $isChoosingFile, stage: progress.stage, onChoose: add)
     }
 
     @ViewBuilder
@@ -44,17 +39,7 @@ struct InstallDialog: View {
             )
             .font(Glass.bold)
             if !candidates.isEmpty {
-                VStack(alignment: .leading, spacing: 4) {
-                    ForEach(candidates, id: \.self) { candidate in
-                        GlassChoice(
-                            label: candidate.lastPathComponent, isSelected: chosen == candidate, isMonospaced: true
-                        ) {
-                            chosen = candidate
-                        }
-                    }
-                }
-                .padding(.horizontal, 8)
-                .padding(.vertical, 4)
+                ProgramChoices(candidates: candidates, chosen: $chosen).padding(.horizontal, 8)
             }
         case .failed(let message):
             GlassNotice(tone: .error) { Text(message) }
@@ -84,13 +69,6 @@ struct InstallDialog: View {
         default:
             return [GlassDialogButton(label: "Cancel Installation", role: .destructive) { _ = cancel() }]
         }
-    }
-
-    private var driveC: URL? {
-        if case .choosingProgram(_, let driveC) = progress.stage {
-            return driveC
-        }
-        return nil
     }
 
     private func add(_ program: URL?) {

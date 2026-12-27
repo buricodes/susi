@@ -19,8 +19,10 @@ enum LibraryHighlights {
         return Array(sorted.prefix(heroLimit))
     }
 
-    static func readyToInstall(_ items: [LibraryItem]) -> [LibraryItem] {
-        items.filter { !$0.isInstalled }.sorted { ($0.id.hashValue, $0.id) < ($1.id.hashValue, $1.id) }
+    static func readyToInstall(_ items: [LibraryItem], leavingOut downloading: Set<String> = []) -> [LibraryItem] {
+        items.filter { !$0.isInstalled && !downloading.contains($0.id) }.sorted {
+            ($0.id.hashValue, $0.id) < ($1.id.hashValue, $1.id)
+        }
     }
 
     private static func lastPlayed(_ item: LibraryItem) -> Date {

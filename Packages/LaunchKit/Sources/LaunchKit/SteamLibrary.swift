@@ -44,7 +44,7 @@ public enum SteamLibrary {
 
     public static func ownedGames(in wineprefix: URL) -> [OwnedSteamGame] {
         let client = wineprefix.appending(path: SteamClient.clientFolderRelativePath, directoryHint: .isDirectory)
-        guard let info = SteamAppInfo.load(from: client.appending(path: SteamAppInfo.relativePath)) else {
+        guard let info = SteamAppInfo.load(fromClient: client) else {
             return []
         }
         let cache = client.appending(path: SteamArtwork.cacheRelativePath, directoryHint: .isDirectory)
@@ -70,10 +70,21 @@ public enum SteamLibrary {
         return ([client] + listed).filter { seen.insert($0.standardizedFileURL.path).inserted }
     }
 
+    static func manifestAppIDs(in wineprefix: URL) -> Set<Int> {
+        Set(
+            libraryFolders(in: wineprefix).flatMap(manifests(in:)).compactMap {
+                Int($0.deletingPathExtension().lastPathComponent.dropFirst(manifestPrefix.count))
+            })
+    }
+
     private static func games(in library: URL) -> [SteamGame] {
+        manifests(in: library).compactMap { game(fromManifest: $0, in: library) }
+    }
+
+    private static func manifests(in library: URL) -> [URL] {
         let steamapps = library.appending(path: "steamapps", directoryHint: .isDirectory)
         let files = (try? FileManager.default.contentsOfDirectory(at: steamapps, includingPropertiesForKeys: nil)) ?? []
-        return files.filter(isManifest).compactMap { game(fromManifest: $0, in: library) }
+        return files.filter(isManifest)
     }
 
     private static func isManifest(_ file: URL) -> Bool {

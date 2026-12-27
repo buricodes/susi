@@ -38,29 +38,13 @@ struct ShelfPage<Accessory: View>: View {
     }
 }
 
-struct AppsPage: View {
-    @Environment(AppModel.self) private var model
-    @Environment(Navigator.self) private var navigator
-
-    var body: some View {
-        ShelfPage(
-            title: "Apps", subtitle: "Windows apps on this Mac. If an app has a Mac version, use that instead.",
-            items: LibraryItem.apps(model.entries),
-            empty: LibraryMessage(
-                title: "No apps yet", text: "Choose a Windows installer, or an app you already have on this Mac.",
-                action: "Add App…"
-            ) { navigator.dialog = .add(.app) }
-        ) { AddProgramButton(kind: .app) }
-    }
-}
-
 private struct AddProgramButton: View {
     @Environment(Navigator.self) private var navigator
     let kind: ProgramKind
 
     var body: some View {
         Button {
-            navigator.dialog = .add(kind)
+            navigator.startAdding(kind)
         } label: {
             Label(kind.addTitle, systemImage: "plus")
         }
@@ -81,7 +65,7 @@ struct DeveloperPage: View {
             empty: LibraryMessage(
                 title: "Nothing added by hand", text: "Add a Windows program you already have on this Mac.",
                 action: "Add Game…"
-            ) { navigator.dialog = .add(.game) }
+            ) { navigator.startAdding(.game) }
         ) { AddProgramButton(kind: .game) }
     }
 }

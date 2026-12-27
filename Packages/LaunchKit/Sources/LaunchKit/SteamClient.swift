@@ -16,6 +16,9 @@ public enum SteamClient {
     static let webHelperProgram = #"\steamwebhelper.exe"#
     static let toolAppIDs: Set<Int> = [228_980]
 
+    public static let showWindowArguments = ["steam://open/main"]
+    public static let showDownloadsArguments = ["steam://open/downloads"]
+
     public static func launchArguments(for appID: Int) -> [String] {
         ["-applaunch", String(appID)]
     }

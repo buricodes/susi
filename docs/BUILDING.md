@@ -80,11 +80,11 @@ The app looks for Wine in `~/Wine` and `~/Library/Application Support/dev.susi.a
 
 1. `make run`.
 2. **Runtimes:** select `wine-11.0-dxmt-exports` and choose **Use This Runtime for Games**.
-3. **Library**, **Add Game**: choose `TestFixtures/WindowsPrograms/build/d3d11-triangle.exe` and add it.
+3. **Developer**, **Add Game**: choose `TestFixtures/WindowsPrograms/build/d3d11-triangle.exe` and add it.
 4. **Play.** The first launch sets up a Windows environment (about 15 seconds), then a red, green and blue triangle shows for 10 seconds and the game closes by itself with status **Closed**.
 5. **Diagnostics** shows the launch and the end of its logs.
 
-To try the installer flow, choose **Run an installer** in Add Game and pick `fixture-installer.exe`; it installs a small program into the new environment, which is then added and can be played.
+To try the installer flow, choose `fixture-installer.exe` in Add Game and press **Install**; it installs a small program into the new environment, which is then added and can be played.
 
 ### With tests that use real Wine
 

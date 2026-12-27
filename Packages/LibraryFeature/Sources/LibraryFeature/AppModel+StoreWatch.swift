@@ -8,6 +8,7 @@ extension AppModel {
     func watchStores() async {
         var loads: [LibraryStore: BackgroundLoad] = [:]
         var watchdogs: [GameID: FreezeWatchdog] = [:]
+        var wasSteamRunning = true
         while !Task.isCancelled {
             if let steam = await processes(of: .steam) {
                 followSteam(steam)
@@ -20,6 +21,11 @@ extension AppModel {
                 markBusy(.epic, epic, load: &loads[.epic, default: BackgroundLoad()])
             } else {
                 busyStores.remove(.epic)
+            }
+            let isSteamRunning = activity(of: SteamClient.gameID) == .running
+            if hasSteam, isSteamRunning || isSteamRunning != wasSteamRunning {
+                await followSteamDownloads(isSteamRunning: isSteamRunning)
+                wasSteamRunning = isSteamRunning
             }
             try? await Task.sleep(for: Self.storeWatchInterval)
         }

@@ -41,6 +41,7 @@ struct GlassIcon {
     static let chip = GlassIcon(symbol: "flask")
     static let diagnostics = GlassIcon(symbol: "waveform.path.ecg")
     static let retry = GlassIcon(symbol: "arrow.triangle.2.circlepath")
+    static let coffee = GlassIcon(symbol: "cup.and.saucer", colour: Color(hex: 0xFFDD00))
     static let back = GlassIcon(symbol: "chevron.left", size: 12)
 }
 

@@ -3,7 +3,6 @@ import Foundation
 
 let canvasInset = 100.0 / 1024.0
 let cornerRadius = 185.0 / 824.0
-let logoCropFraction = 0.66
 let iconSizes: [(name: String, pixels: Int)] = [
     ("16x16", 16), ("16x16@2x", 32), ("32x32", 32), ("32x32@2x", 64), ("128x128", 128), ("128x128@2x", 256),
     ("256x256", 256), ("256x256@2x", 512), ("512x512", 512), ("512x512@2x", 1024),
@@ -40,14 +39,8 @@ let arguments = CommandLine.arguments
 guard arguments.count == 3 else {
     fail("Usage: make-app-icon.swift <square logo png> <output icns>")
 }
-guard let source = NSImage(contentsOfFile: arguments[1])?.cgImage(forProposedRect: nil, context: nil, hints: nil) else {
+guard let logo = NSImage(contentsOfFile: arguments[1])?.cgImage(forProposedRect: nil, context: nil, hints: nil) else {
     fail("Cannot read \(arguments[1])")
-}
-let side = Double(min(source.width, source.height)) * logoCropFraction
-let crop = CGRect(
-    x: (Double(source.width) - side) / 2, y: (Double(source.height) - side) / 2, width: side, height: side)
-guard let logo = source.cropping(to: crop) else {
-    fail("Cannot crop \(arguments[1])")
 }
 let iconset = FileManager.default.temporaryDirectory.appending(path: "AppIcon-\(UUID().uuidString).iconset")
 try FileManager.default.createDirectory(at: iconset, withIntermediateDirectories: true)

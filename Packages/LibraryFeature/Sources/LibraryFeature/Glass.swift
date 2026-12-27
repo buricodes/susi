@@ -19,8 +19,7 @@ enum Glass {
     static let noteTint = Color.white.opacity(0.06)
     static let consoleBackground = Color.black.opacity(0.38)
     static let consoleText = Color(hex: 0xD8F0E8)
-    static let steamTile = Color(hex: 0x1B2838)
-    static let tiles = [Color(hex: 0x4E7A3A), Color(hex: 0xC2571A), Color(hex: 0x2F6FB0), Color(hex: 0x6A3FB5)]
+    static let placeholder = Color.white.opacity(0.075)
 
     static let pageInsets = EdgeInsets(top: 22, leading: 14, bottom: 30, trailing: 30)
     static let cornerRadius: CGFloat = 20
@@ -44,10 +43,6 @@ enum Glass {
         case .ended: Color.white.opacity(0.6)
         case .bad: Color(hex: 0xFFAA8C)
         }
-    }
-
-    static func tile(for title: String) -> Color {
-        tiles[title.count % tiles.count]
     }
 }
 

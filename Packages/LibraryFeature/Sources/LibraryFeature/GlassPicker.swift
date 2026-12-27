@@ -37,6 +37,7 @@ struct GlassPicker<Value: Hashable>: View {
 
 struct StripedProgress: View {
     var height: CGFloat = 6
+    var colour = Color(hex: 0xF5B547)
 
     var body: some View {
         TimelineView(.animation(minimumInterval: 1.0 / 30)) { timeline in
@@ -44,7 +45,7 @@ struct StripedProgress: View {
             GeometryReader { geometry in
                 let width = geometry.size.width * 0.35
                 Capsule()
-                    .fill(Color(hex: 0xF5B547))
+                    .fill(colour)
                     .frame(width: width)
                     .offset(x: (geometry.size.width + width) * phase - width)
             }

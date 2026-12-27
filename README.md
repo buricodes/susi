@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/images/logo.png" width="160" alt="Susi logo: a piece of nigiri sushi orbited by a ring, like a planet"></p>
+<p align="center"><img src="docs/images/logo.png" width="160" alt="Susi logo: a simple piece of nigiri sushi, a red slice over white rice, on a black rounded tile"></p>
 
 # Susi (working name)
 

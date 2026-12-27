@@ -94,13 +94,7 @@ private struct WindowsToolsGroup: View {
         GlassGroup(title: "Windows tools") {
             VStack(alignment: .leading, spacing: 10) {
                 ForEach(WindowsTool.allCases) { tool in
-                    HStack(spacing: 12) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(tool.title)
-                            Text(tool.explanation).font(Glass.small).foregroundStyle(Glass.muted)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                        Spacer(minLength: 0)
+                    GlassRow(title: tool.title, detail: tool.explanation) {
                         Button(opening == tool ? "Opening…" : "Open") {
                             opening = tool
                             Task {
@@ -111,7 +105,6 @@ private struct WindowsToolsGroup: View {
                         .buttonStyle(.glass)
                         .disabled(opening != nil)
                         .accessibilityLabel("Open \(tool.title)")
-                        .fixedSize()
                     }
                 }
             }

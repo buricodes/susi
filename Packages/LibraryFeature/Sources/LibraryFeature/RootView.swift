@@ -15,6 +15,11 @@ public struct RootView: View {
                 .transition(.opacity.combined(with: .offset(y: 10)))
                 .animation(Glass.motion, value: pageID)
         }
+        .dropDestination(for: URL.self) { files, _ in
+            files.first.map { navigator.choose($0) } ?? false
+        } isTargeted: {
+            navigator.isDroppingFile = $0
+        }
         .overlay { DialogHost() }
         .font(Glass.body)
         .foregroundStyle(Glass.ink)
@@ -27,7 +32,17 @@ public struct RootView: View {
     }
 
     private var pageID: String {
-        "\(navigator.section)-\(navigator.openGame?.rawValue ?? "")"
+        "\(navigator.section)-\(navigator.openGame?.rawValue ?? "")-\(addingKind?.noun ?? "")"
+    }
+
+    private var addingKind: ProgramKind? {
+        guard navigator.openGame == nil else {
+            return nil
+        }
+        if let progress = model.installProgress, progress.installer != nil, progress.kind.section == navigator.section {
+            return progress.kind
+        }
+        return navigator.adding?.kind
     }
 
     private var openItem: LibraryItem? {
@@ -45,6 +60,8 @@ public struct RootView: View {
         case .library, .installed, .apps, .developer:
             if let item = openItem {
                 ItemPage(item: item) { BackButton() }
+            } else if let addingKind {
+                AddProgramPage(kind: addingKind)
             } else if navigator.section == .installed {
                 InstalledPage()
             } else if navigator.section == .apps {

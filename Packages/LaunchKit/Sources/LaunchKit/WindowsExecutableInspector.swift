@@ -8,17 +8,32 @@ public enum WindowsArchitecture: String, Sendable, Equatable {
 public struct WindowsExecutableInfo: Sendable, Equatable {
     public let architecture: WindowsArchitecture?
     public let isInstalledGame: Bool
+    public let isInstaller: Bool
+    public let suggestedName: String
+    public let bytes: Int?
 }
 
 public enum WindowsExecutableInspector {
     static let headerBytes = 4096
     static let peOffsetLocation = 0x3C
     static let wixBundleSection = ".wixburn"
+    static let installerSections: Set<String> = [wixBundleSection, ".ndata"]
     static let wixSilentInstall = ["/quiet", "/norestart"]
     static let machines: [UInt16: WindowsArchitecture] = [0x014C: .x86, 0x8664: .x64]
 
     public static func inspect(_ executable: URL) -> WindowsExecutableInfo {
-        WindowsExecutableInfo(architecture: architecture(of: executable), isInstalledGame: isInstalledGame(executable))
+        let isInstalledGame = isInstalledGame(executable)
+        return WindowsExecutableInfo(
+            architecture: architecture(of: executable), isInstalledGame: isInstalledGame,
+            isInstaller: !isInstalledGame && isInstaller(executable),
+            suggestedName: WindowsProgramName.suggested(for: executable),
+            bytes: try? executable.resourceValues(forKeys: [.fileSizeKey]).fileSize)
+    }
+
+    static func isInstaller(_ file: URL) -> Bool {
+        WindowsInstallerPackage.isPackage(file)
+            || WindowsProgramName.soundsLikeInstaller(file.deletingPathExtension().lastPathComponent)
+            || !installerSections.isDisjoint(with: PEImports.sectionNames(of: file))
     }
 
     public static func silentInstallArguments(for installer: URL) -> [String] {

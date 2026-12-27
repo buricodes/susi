@@ -8,6 +8,11 @@ public struct SteamController: Sendable {
     public static let shutdownLimit = Duration.seconds(30)
     public static let stopLimit = Duration.seconds(10)
     public static let readyLimit = Duration.seconds(120)
+    public static let windowLimit = Duration.seconds(20)
+    static let consoleLogRelativePath = "logs/console_log.txt"
+    static let consoleLogMaximumBytes = 1_048_576
+    static let sessionStartMarker = "Console Log Start"
+    static let windowReadyMarker = "STARTUP main window"
     static let requestTimeout = Duration.seconds(60)
 
     private let runtime: any CompatibilityRuntime
@@ -45,13 +50,32 @@ public struct SteamController: Sendable {
     }
 
     public func requestOpen(_ arguments: [String]) async throws {
+        try await waitForClient()
+        try await request(arguments)
+    }
+
+    public func requestOpenInWindow(_ arguments: [String], windowLimit: Duration = windowLimit) async throws {
+        try await waitForClient()
+        _ = try await wait(limit: windowLimit) { hasDrawnWindow }
+        try await request(arguments)
+    }
+
+    private func waitForClient() async throws {
         guard try await isClientRunning() else {
             throw SteamError.clientNotRunning
         }
         guard try await wait(limit: Self.readyLimit, until: isClientReady) else {
             throw SteamError.clientDidNotStart
         }
-        try await request(arguments)
+    }
+
+    private var hasDrawnWindow: Bool {
+        let log = client.deletingLastPathComponent().appending(path: Self.consoleLogRelativePath)
+        guard let text = FileTail.text(of: log, maximumBytes: Self.consoleLogMaximumBytes) else {
+            return false
+        }
+        let session = text.range(of: Self.sessionStartMarker, options: .backwards)?.upperBound ?? text.startIndex
+        return text[session...].contains(Self.windowReadyMarker)
     }
 
     private func isClientReady() async throws -> Bool {

@@ -49,7 +49,7 @@ struct GamePageHero<Top: View>: View {
     }
 
     private var background: some View {
-        RisingPicture(art: art, name: item.name) {
+        RisingPicture(art: art, isWaiting: !hasLoaded) {
             LinearGradient(
                 stops: [
                     .init(color: Glass.window.opacity(0.88), location: 0),
@@ -140,7 +140,7 @@ struct BackButton: View {
 
     var body: some View {
         Button {
-            navigator.openGame = nil
+            navigator.show(navigator.section)
         } label: {
             Label(navigator.section.title, systemImage: GlassIcon.back.symbol)
         }

@@ -27,24 +27,15 @@ struct StoreCover: View {
     var remote: URL?
     var kind = SteamArtwork.Kind.cover
     var showsName = true
-    @State private var image: NSImage?
 
     var body: some View {
-        RadialGradient(
-            colors: [Glass.tile(for: name), Glass.window.opacity(0.9)], center: UnitPoint(x: 0.5, y: 0.3),
-            startRadius: 0, endRadius: 220
-        )
-        .background(Glass.window)
-        .overlay {
-            if let image {
-                Image(nsImage: image).resizable().interpolation(.high).scaledToFill().allowsHitTesting(false)
-            } else if showsName {
-                Text(name).font(Glass.heading(16)).multilineTextAlignment(.center).padding(16)
+        ArrivingPicture(id: "\(kind.rawValue)\(steamAppID ?? 0)\(remote?.absoluteString ?? "")") {
+            await model.storeImage(kind, appID: steamAppID, remote: remote)
+        } standIn: { _ in
+            if showsName {
+                Text(name).font(.system(size: 14, weight: .semibold)).foregroundStyle(Glass.muted).lineLimit(3)
+                    .padding(16).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
             }
-        }
-        .clipped()
-        .task(id: "\(kind.rawValue)\(steamAppID ?? 0)\(remote?.absoluteString ?? "")") {
-            image = await model.storeImage(kind, appID: steamAppID, remote: remote)
         }
     }
 }

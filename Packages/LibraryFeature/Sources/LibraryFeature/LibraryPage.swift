@@ -15,7 +15,8 @@ struct LibraryPage: View {
         let query = LibraryQuery(filter: navigator.query.filter, sort: navigator.query.sort)
         let shown = query.apply(to: items) { model.activity(of: $0).kind }
         let hero = LibraryHighlights.hero(items) { model.activity(of: $0).kind }
-        let waiting = LibraryHighlights.readyToInstall(items)
+        let downloading = DownloadingItem.all(model.downloads, in: items)
+        let waiting = LibraryHighlights.readyToInstall(items, leavingOut: Set(downloading.map(\.item.id)))
         let popular = model.settings.hidesPopularGames ? [] : popular
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
@@ -23,6 +24,9 @@ struct LibraryPage: View {
                 if let message = message(for: items) {
                     message
                 } else {
+                    if !downloading.isEmpty {
+                        DownloadsSection(rows: downloading)
+                    }
                     if !waiting.isEmpty {
                         ReadyToInstallSection(items: waiting)
                     }

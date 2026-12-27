@@ -15,6 +15,25 @@ public enum InstalledProgramFinder {
         return (enumerator?.allObjects as? [URL] ?? []).filter { $0.pathExtension.lowercased() == "exe" }
     }
 
+    public static func installFolder(of program: URL, in wineprefix: URL) -> URL? {
+        let personal = subfolders(of: wineprefix.appending(path: usersFolder))
+            .map { $0.appending(path: personalProgramsFolder) }
+        let parents =
+            searchFolders.map { wineprefix.appending(path: $0) } + personal
+            + personal.map { $0.appending(path: "Programs") }
+        let path = program.standardizedFileURL.pathComponents
+        return parents.map(\.standardizedFileURL.pathComponents)
+            .filter { path.count > $0.count + 1 && path.starts(with: $0) }
+            .max { $0.count < $1.count }
+            .map { URL(filePath: NSString.path(withComponents: Array(path.prefix($0.count + 1)))) }
+    }
+
+    public static func size(of folder: URL) -> Int {
+        let files = FileManager.default.enumerator(at: folder, includingPropertiesForKeys: [.fileSizeKey])
+        return (files?.allObjects as? [URL] ?? [])
+            .reduce(0) { $0 + ((try? $1.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0) }
+    }
+
     static func programs(in wineprefix: URL) -> Set<URL> {
         let shared = searchFolders.map { wineprefix.appending(path: $0) }
         return Set((shared + personalFolders(in: wineprefix)).flatMap(executables).map(\.standardizedFileURL))

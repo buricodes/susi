@@ -34,12 +34,25 @@ extension GameActions {
         case .game(let entry):
             ItemAction(title: entry.kind.startTitle, symbol: entry.kind.startSymbol) { model.play(entry.id) }
         case .notInstalled(let game):
-            ItemAction(title: "Install", symbol: GlassIcon.download.symbol) { model.installSteamGame(game.appID) }
+            downloadAction(of: item)
+                ?? ItemAction(title: "Install", symbol: GlassIcon.download.symbol) {
+                    model.installSteamGame(game.appID)
+                }
         case .epic(let game) where game.isInstalled:
             ItemAction(title: "Play", symbol: "play.fill") { model.playEpicGame(game) }
         case .epic(let game):
             ItemAction(title: "Install", symbol: GlassIcon.download.symbol) { model.installEpicGame(game) }
         }
+    }
+
+    private func downloadAction(of item: LibraryItem) -> ItemAction? {
+        guard let download = model.download(of: item) else {
+            return nil
+        }
+        return ItemAction(
+            title: download.needsAnswer ? "Show Steam" : "Open Steam", symbol: "macwindow",
+            isEnabled: download.stage != .openingSteam
+        ) { model.showInSteam(download) }
     }
 
     func status(of item: LibraryItem) -> (title: String, kind: GameActivity.Kind) {
@@ -48,6 +61,9 @@ extension GameActions {
             if kind != .ready, kind != .ended {
                 return (model.statusTitle(of: game), kind)
             }
+        }
+        if let download = model.download(of: item) {
+            return (download.title, .ready)
         }
         return (item.isInstalled ? "Installed" : "Not installed", .ready)
     }

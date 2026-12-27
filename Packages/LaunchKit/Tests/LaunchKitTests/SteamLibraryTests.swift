@@ -160,6 +160,24 @@ struct OwnedSteamGamesTests {
             ])
     }
 
+    @Test func readsSplitFilesBeforeALeftoverSingleFile() throws {
+        let fixture = try SteamPrefixFixture()
+        try cache(fixture, ["1174180", "1091500", "730"])
+        try appInfo(fixture, [.init(appID: 730, type: "Game", name: "Left Behind")])
+        let folder = fixture.client.appending(path: "appcache/appinfo")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let games = [
+            AppInfoBuilder.App(appID: 1_174_180, type: "Game", name: "Red Dead Redemption 2"),
+            AppInfoBuilder.App(appID: 1_091_500, type: "Game", name: "Cyberpunk 2077"),
+        ]
+        for (index, game) in games.enumerated() {
+            try AppInfoBuilder().splitFile([game]).write(to: folder.appending(path: "appinfo_0\(index).vdf"))
+        }
+        try Data([1, 2, 3]).write(to: folder.appending(path: "appinfo_02.vdf"))
+
+        #expect(SteamLibrary.ownedGames(in: fixture.wineprefix).map(\.appID) == [1_091_500, 1_174_180])
+    }
+
     @Test func listsNothingBeforeSteamHasCachedItsLibrary() throws {
         let fixture = try SteamPrefixFixture()
         try cache(fixture, ["1174180"])

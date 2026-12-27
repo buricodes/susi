@@ -6,22 +6,27 @@ import SwiftUI
 @MainActor
 enum LoadedImages {
     static var images: [URL: NSImage] = [:]
-    static var missing: Set<URL> = []
+    static let retryDelay: TimeInterval = 60
+    static var missing: [URL: Date] = [:]
 
     static func image(for key: URL, reading data: @escaping @Sendable () async -> Data?) async -> NSImage? {
         if let cached = images[key] {
             return cached
         }
-        guard !missing.contains(key) else {
+        if let failed = missing[key], Date.now.timeIntervalSince(failed) < retryDelay {
             return nil
         }
         guard let loaded = await Task.detached(operation: { await data().flatMap(decoded) }).value else {
-            missing.insert(key)
+            missing[key] = .now
             return nil
         }
         let image = NSImage(cgImage: loaded, size: CGSize(width: loaded.width, height: loaded.height))
         images[key] = image
         return image
+    }
+
+    static func programIcon(of program: URL) async -> NSImage? {
+        await image(for: program) { PEIcon.icoData(of: program) }
     }
 
     private nonisolated static func decoded(_ data: Data) -> CGImage? {
@@ -54,8 +59,7 @@ struct GameIconView: View {
         }
         .frame(width: size, height: size)
         .task(id: program) {
-            let program = program
-            image = await LoadedImages.image(for: program) { PEIcon.icoData(of: program) }
+            image = await LoadedImages.programIcon(of: program)
         }
     }
 }
@@ -64,42 +68,18 @@ struct CoverArt: View {
     @Environment(AppModel.self) private var model
     let entry: LibraryEntry
     var kind = SteamArtwork.Kind.cover
-    var showsName = true
-    var iconSize: CGFloat?
-    @State private var image: NSImage?
+    var iconSize: CGFloat = 16
 
     var body: some View {
-        tile
-            .overlay {
-                if let image {
-                    Image(nsImage: image).resizable().interpolation(.high).scaledToFill().allowsHitTesting(false)
-                } else if showsName {
-                    VStack(spacing: 8) {
-                        GameIconView(program: entry.executable)
-                        Text(entry.displayName).font(Glass.heading(14)).multilineTextAlignment(.center)
-                    }
-                    .foregroundStyle(.white)
-                    .padding(8)
-                } else if let iconSize {
-                    GameIconView(program: entry.executable, size: iconSize)
-                }
+        ArrivingPicture(id: entry.id.rawValue) {
+            guard let file = await model.artwork(kind, for: entry) else {
+                return nil
             }
-            .clipped()
-            .task(id: entry.id) {
-                guard let file = await model.artwork(kind, for: entry) else {
-                    image = nil
-                    return
-                }
-                image = await LoadedImages.image(for: file) { try? Data(contentsOf: file) }
+            return await LoadedImages.image(for: file) { try? Data(contentsOf: file) }
+        } standIn: { isMissing in
+            if isMissing {
+                GameIconView(program: entry.executable, size: iconSize)
             }
-    }
-
-    private var tile: some View {
-        let colour = entry.id == SteamClient.gameID ? Glass.steamTile : Glass.tile(for: entry.displayName)
-        return RadialGradient(
-            colors: [colour, Glass.window.opacity(0.9)], center: UnitPoint(x: 0.5, y: 0.3), startRadius: 0,
-            endRadius: 220
-        )
-        .background(Glass.window)
+        }
     }
 }

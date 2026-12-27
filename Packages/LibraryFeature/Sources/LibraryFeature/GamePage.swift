@@ -13,6 +13,8 @@ struct ItemPage<Top: View>: View {
                 if let launcher {
                     StoreBanner(entry: launcher.entry, store: launcher.store)
                         .padding([.top, .horizontal], Glass.pageInsets.leading)
+                } else if let app {
+                    AppHero(entry: app)
                 } else {
                     GamePageHero(item: item, height: heroHeight) { top }
                 }
@@ -30,6 +32,10 @@ struct ItemPage<Top: View>: View {
         return (entry, store)
     }
 
+    private var app: LibraryEntry? {
+        if case .game(let entry) = item, entry.kind == .app { entry } else { nil }
+    }
+
     @ViewBuilder
     private var details: some View {
         if case .game(let entry) = item {
@@ -45,7 +51,11 @@ private struct GameDetails: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 30) {
-            GameStoreDetails(entry: entry)
+            if entry.kind == .app {
+                AppFacts(entry: entry)
+            } else {
+                GameStoreDetails(entry: entry)
+            }
             MasonryLayout {
                 GameGeneralTab(entry: entry)
                 if entry.id != SteamClient.gameID, entry.kind == .game {

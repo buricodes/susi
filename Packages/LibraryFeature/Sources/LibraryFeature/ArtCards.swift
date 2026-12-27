@@ -9,7 +9,7 @@ struct ItemPicture: View {
 
     var body: some View {
         switch item {
-        case .game(let entry): CoverArt(entry: entry, kind: kind, showsName: false, iconSize: 56)
+        case .game(let entry): CoverArt(entry: entry, kind: kind, iconSize: 56)
         case .notInstalled(let game):
             StoreCover(name: game.name, steamAppID: game.appID, kind: kind, showsName: showsName)
         case .epic(let game):
@@ -30,8 +30,9 @@ struct ArtHover: ViewModifier {
             .overlay {
                 shape.fill(.white.opacity(isHovered ? 0.1 : 0)).allowsHitTesting(false)
             }
-            .background {
+            .backgroundPreferenceValue(LacksPicture.self) { lacksPicture in
                 shape.fill(Glass.window.shadow(.drop(color: .black.opacity(0.35), radius: 8, y: 5)))
+                    .opacity(lacksPicture ? 0 : 1)
             }
             .offset(y: isHovered && !reducesMotion ? -4 : 0)
             .animation(.easeOut(duration: 0.2), value: isHovered)
@@ -68,16 +69,23 @@ struct WideCard: View {
         let actions = GameActions(model: model, navigator: navigator)
         let status = actions.status(of: item)
         let action = actions.mainAction(of: item)
+        let download = model.download(of: item)
         VStack(alignment: .leading, spacing: 10) {
             Button {
                 navigator.open(item)
             } label: {
                 WidePicture(
                     isHovered: isHovered, glowID: item.id, glow: { await model.picture(.wide, of: item) },
-                    picture: { ItemPicture(item: item, kind: .wide) })
+                    picture: { ItemPicture(item: item, kind: .wide, showsName: false) })
             }
             .buttonStyle(.plain)
             .accessibilityLabel("\(item.name), \(status.title)")
+            .overlay(alignment: .bottom) {
+                if let fraction = download?.fraction, !isHovered {
+                    DownloadBar(fraction: fraction).shadow(color: .black.opacity(0.5), radius: 3).padding(10)
+                        .allowsHitTesting(false)
+                }
+            }
             .overlay(alignment: .bottomTrailing) {
                 if isHovered || status.kind != .ready {
                     CardActionButton(action: action, name: item.name).padding(8).transition(.opacity)
@@ -91,7 +99,11 @@ struct WideCard: View {
                     } else if let store = item.store {
                         StoreMark(store: store, size: 14)
                     }
-                    Text(status.kind == .ready ? item.store?.title ?? "Added by hand" : status.title).lineLimit(1)
+                    Text(
+                        status.kind == .ready && download == nil
+                            ? item.store?.title ?? "Added by hand" : status.title
+                    )
+                    .monospacedDigit().lineLimit(1)
                 }
                 .font(.system(size: 12))
                 .foregroundStyle(status.kind == .ready ? Glass.muted : Glass.colour(of: status.kind))

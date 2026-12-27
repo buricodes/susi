@@ -22,6 +22,7 @@ struct LibraryHero: View {
     @State private var blurb = GameBlurb()
     @State private var pictureWidth: CGFloat = 0
     @State private var isReading = false
+    @State private var hasLoaded = false
 
     var body: some View {
         if items.isEmpty {
@@ -93,12 +94,13 @@ struct LibraryHero: View {
         }
         withAnimation(.easeInOut(duration: 0.35)) {
             (art, logo, blurb) = loaded
+            hasLoaded = true
         }
     }
 
     private func picture(of item: LibraryItem) -> some View {
         RisingPicture(
-            art: art, name: item.name, rise: Self.rise, cornerRadius: Glass.cornerRadius,
+            art: art, isWaiting: !hasLoaded, rise: Self.rise, cornerRadius: Glass.cornerRadius,
             notch: notch
         ) {
             LinearGradient(colors: [Glass.window.opacity(0.6), .clear], startPoint: .bottom, endPoint: .center)
@@ -113,10 +115,17 @@ struct LibraryHero: View {
     private func side(of item: LibraryItem) -> some View {
         VStack(spacing: 14) {
             HeroPanel(item: item, blurb: blurb)
-                .background { HeroGlow(art: art).overlay(Glass.window.opacity(0.5)) }
+                .background { HeroGlow(art: art, shade: 0.5) }
                 .background(Glass.raised)
                 .clipShape(RoundedRectangle(cornerRadius: Glass.cornerRadius, style: .continuous))
-            if !blurb.screenshots.isEmpty {
+            if !hasLoaded {
+                HStack(spacing: Screenshots.spacing) {
+                    ForEach(0..<2, id: \.self) { _ in
+                        LoadingGlass().clipShape(Screenshots.shape)
+                    }
+                }
+                .frame(height: Self.screenshotHeight)
+            } else if !blurb.screenshots.isEmpty {
                 Screenshots(addresses: Array(blurb.screenshots.prefix(2)), name: item.name)
                     .frame(height: Self.screenshotHeight)
             }
@@ -249,14 +258,17 @@ struct GenreTags: View {
 }
 
 struct Screenshots: View {
+    static let spacing: CGFloat = 12
+    static let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
+
     let addresses: [URL]
     let name: String
 
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: Self.spacing) {
             ForEach(addresses, id: \.self) { address in
                 Color.clear.overlay { RemoteImage(address: address) }
-                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .clipShape(Self.shape)
                     .accessibilityElement()
                     .accessibilityLabel("Screenshot of \(name)")
                     .accessibilityAddTraits(.isImage)

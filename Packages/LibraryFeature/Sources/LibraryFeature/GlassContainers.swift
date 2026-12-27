@@ -45,6 +45,23 @@ struct GlassGroup<Content: View>: View {
     }
 }
 
+struct GlassRow<Accessory: View>: View {
+    let title: String
+    let detail: String
+    @ViewBuilder let accessory: Accessory
+
+    var body: some View {
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                Text(detail).font(Glass.small).foregroundStyle(Glass.muted).fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+            accessory.fixedSize()
+        }
+    }
+}
+
 struct GlassNotice<Content: View>: View {
     enum Tone {
         case note

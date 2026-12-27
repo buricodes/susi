@@ -4,21 +4,15 @@ import SwiftUI
 
 struct RemoteImage: View {
     let address: URL?
-    @State private var image: NSImage?
 
     var body: some View {
-        Group {
-            if let image {
-                Image(nsImage: image).resizable().interpolation(.high).scaledToFill().allowsHitTesting(false)
-            } else {
-                Glass.raised
-            }
-        }
-        .task(id: address) {
+        ArrivingPicture(id: address?.absoluteString ?? "") {
             guard let address else {
-                return
+                return nil
             }
-            image = await LoadedImages.image(for: address) { await StoreArtwork.download(address) }
+            return await LoadedImages.image(for: address) { await StoreArtwork.download(address) }
+        } standIn: { _ in
+            EmptyView()
         }
     }
 }

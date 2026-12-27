@@ -52,7 +52,7 @@ private struct PopularCard: View {
                 WidePicture(
                     isHovered: isHovered, glowID: "popular-\(game.appID)",
                     glow: { await model.storeImage(.wide, appID: game.appID, remote: nil) },
-                    picture: { StoreCover(name: game.title, steamAppID: game.appID, kind: .wide) })
+                    picture: { StoreCover(name: game.title, steamAppID: game.appID, kind: .wide, showsName: false) })
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Get \(game.title) on Steam")

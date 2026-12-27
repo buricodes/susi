@@ -26,5 +26,5 @@ Steam keeps the list of games an account owns in an encrypted licence cache, and
 
 * The Library shows bought games and suggestions without the user typing paths, and nothing about the user leaves the Mac: the image requests carry only public app ids.
 * Owned games appear only after Steam has run signed in inside Susi; games bought elsewhere since then appear once Steam loads its library again. Family shared and free games the account has played can appear too, because Steam caches them the same way.
-* `appinfo.vdf` is an undocumented format; if Steam changes it, the list is simply empty rather than wrong.
+* `appinfo.vdf` is an undocumented format; if Steam changes it, the list is simply empty rather than wrong. That happened on 22 December 2026, when a Steam update split it into 256 small files in `appcache/appinfo/`, each with an index, a table of key names and one checksummed record per app. `SteamAppInfo` reads that folder first and falls back to the single file.
 * Popular games is a fixed list that needs a release to change. Revisit with a reviewed, compatibility based list once community test records exist.

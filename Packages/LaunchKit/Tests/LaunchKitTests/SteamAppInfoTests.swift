@@ -20,30 +20,7 @@ struct AppInfoBuilder {
         var keys: [String] = []
         var body: [UInt8] = []
         for app in apps {
-            var tree: [UInt8] = []
-            tree += section("appinfo", keys: &keys)
-            tree += section("common", keys: &keys)
-            tree += text("name", app.name, keys: &keys)
-            tree += [2] + key("gameid", keys: &keys) + uint32(app.appID)
-            tree += text("type", app.type, keys: &keys)
-            if let developer = app.developer {
-                tree += section("associations", keys: &keys) + section("0", keys: &keys)
-                tree += text("type", "developer", keys: &keys) + text("name", developer, keys: &keys) + [8, 8]
-            }
-            if let releaseDate = app.releaseDate {
-                tree += [2] + key("steam_release_date", keys: &keys) + uint32(releaseDate)
-            }
-            if let reviewScore = app.reviewScore {
-                tree += [2] + key("review_score", keys: &keys) + uint32(reviewScore)
-            }
-            if !app.categories.isEmpty {
-                tree += section("category", keys: &keys)
-                for category in app.categories {
-                    tree += [2] + key("category_\(category)", keys: &keys) + uint32(1)
-                }
-                tree += [8]
-            }
-            tree += [8, 8, 8]
+            let tree = tree(of: app, keys: &keys)
             body += uint32(app.appID) + uint32(UInt32(SteamAppInfo.entryHeaderBytes + tree.count))
             body += [UInt8](repeating: 0, count: SteamAppInfo.entryHeaderBytes) + tree
         }
@@ -57,6 +34,58 @@ struct AppInfoBuilder {
         header += (0..<8).map { UInt8(truncatingIfNeeded: tableOffset >> ($0 * 8)) }
         let table = uint32(UInt32(keys.count)) + keys.flatMap { Array($0.utf8) + [0] }
         return Data(header + body + table)
+    }
+
+    func splitFile(_ apps: [App]) -> Data {
+        var keys: [String] = []
+        var index: [UInt8] = []
+        var body: [UInt8] = []
+        for (position, app) in apps.enumerated() {
+            let record = [UInt8](repeating: 0xAB, count: SteamAppInfo.checksumBytes) + tree(of: app, keys: &keys)
+            let detailBytes = 64 + position * 4
+            index += uint32(app.appID) + uint32(UInt32(body.count)) + uint32(UInt32(record.count))
+            index += uint32(UInt32(detailBytes)) + [UInt8](repeating: 0, count: detailBytes)
+            body += record
+        }
+        var table: [UInt8] = []
+        for key in keys {
+            table += Array(key.utf8) + [0]
+        }
+        let counts = [256, apps.count, index.count, keys.count, table.count, body.count, 0, 0].map(UInt32.init)
+        let header: [UInt32] = [SteamAppInfo.splitFileMagic, SteamAppInfo.splitFileVersion, 0] + counts
+        var file = header.flatMap(uint32)
+        file += index
+        file += table
+        file += body
+        return Data(file)
+    }
+
+    private func tree(of app: App, keys: inout [String]) -> [UInt8] {
+        var tree: [UInt8] = []
+        tree += section("appinfo", keys: &keys)
+        tree += section("common", keys: &keys)
+        tree += text("name", app.name, keys: &keys)
+        tree += [2] + key("gameid", keys: &keys) + uint32(app.appID)
+        tree += text("type", app.type, keys: &keys)
+        if let developer = app.developer {
+            tree += section("associations", keys: &keys) + section("0", keys: &keys)
+            tree += text("type", "developer", keys: &keys) + text("name", developer, keys: &keys) + [8, 8]
+        }
+        if let releaseDate = app.releaseDate {
+            tree += [2] + key("steam_release_date", keys: &keys) + uint32(releaseDate)
+        }
+        if let reviewScore = app.reviewScore {
+            tree += [2] + key("review_score", keys: &keys) + uint32(reviewScore)
+        }
+        if !app.categories.isEmpty {
+            tree += section("category", keys: &keys)
+            for category in app.categories {
+                tree += [2] + key("category_\(category)", keys: &keys) + uint32(1)
+            }
+            tree += [8]
+        }
+        tree += [8, 8, 8]
+        return tree
     }
 
     private func section(_ name: String, keys: inout [String]) -> [UInt8] {
@@ -114,6 +143,23 @@ struct SteamAppInfoTests {
         #expect(facts.reviewSummary == "Very Positive")
         #expect(facts.features == ["Single-player", "Online co-op", "Steam achievements"])
         #expect(facts.metacriticScore == nil)
+    }
+
+    @Test func readsSteamsSplitFiles() throws {
+        let info = try #require(SteamAppInfo.parse(AppInfoBuilder().splitFile(apps)))
+
+        #expect(info.apps[1_174_180]?.name == "Red Dead Redemption 2")
+        #expect(info.apps[228_980]?.type == "Tool")
+    }
+
+    @Test func readsAnEmptySplitFile() {
+        #expect(SteamAppInfo.parse(AppInfoBuilder().splitFile([]))?.apps.isEmpty == true)
+    }
+
+    @Test func refusesSplitFilesCutShortAnywhere() {
+        let whole = AppInfoBuilder().splitFile(apps)
+
+        #expect((0..<whole.count).allSatisfy { SteamAppInfo.parse(whole.prefix($0)) == nil })
     }
 
     @Test func refusesUnknownOrCutShortFiles() {

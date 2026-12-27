@@ -84,6 +84,7 @@ public struct WineRuntime: CompatibilityRuntime {
         try await runWineboot("--init", prefix: prefix)
         try await runSuccessfully(
             ProcessCommand(executable: wineserver, arguments: ["-w"], environment: environment(prefix)))
+        try WindowsFonts.link(in: prefix)
     }
 
     public func updatePrefix(at prefix: URL) async throws {
@@ -106,10 +107,6 @@ public struct WineRuntime: CompatibilityRuntime {
         }
         let seconds = recorded.trimmingCharacters(in: .whitespacesAndNewlines)
         return seconds != String(Int(modified.timeIntervalSince1970))
-    }
-
-    static func dllOverrides(disabling addOns: String, adding programOverrides: String?) -> String {
-        [addOns, programOverrides].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ";")
     }
 
     func disabledAddOns(in prefix: URL) -> String {
@@ -284,6 +281,10 @@ public struct WineRuntime: CompatibilityRuntime {
 }
 
 extension WineRuntime {
+    static func dllOverrides(disabling addOns: String, adding programOverrides: String?) -> String {
+        [addOns, programOverrides].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ";")
+    }
+
     static let crossOverSettings = [
         "WINEMSYNC": "1", "ROSETTA_ADVERTISE_AVX": "1", "DOTNET_EnableWriteXorExecute": "0",
     ]

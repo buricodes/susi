@@ -47,6 +47,7 @@ Statuses fall into five kinds: ready, busy (starting, stopping, setting up, back
 ## Everywhere
 
 * The current place: Games, a game's name, Wine Runtimes, Diagnostics or Preferences
+* Buy me a coffee: opens the maintainer's support page in the browser, always at the bottom
 * Games in progress: each busy or running game with its status, a way to open it and Stop
 * A status line: what is in progress (or "Ready"), how many games there are, the default Wine and whether D3DMetal is imported
 * Commands grouped as File (add a game, Steam, Rockstar Games Launcher, preferences), View (icons or list, Wine runtimes, diagnostics), Game (play or stop, logs, saves, diagnostics, remove, for the open game) and Help (welcome)
@@ -55,6 +56,7 @@ Statuses fall into five kinds: ready, busy (starting, stopping, setting up, back
 
 **Information for each game**
 * Name
+* Games Steam is downloading: percentage, amount done, time left, or that it is paused, finishing or waiting for the user to press Install in Steam; also in the sidebar
 * Cover art: for Steam games, the art Steam already keeps on this Mac; otherwise the game's own icon and name on a coloured background
 * Status
 * Whether it belongs to Steam

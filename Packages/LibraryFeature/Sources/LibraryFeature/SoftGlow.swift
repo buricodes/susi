@@ -60,6 +60,9 @@ struct SoftGlowView: View {
             }
         }
         .allowsHitTesting(false)
-        .task(id: id) { glow = await model.glow(id: id, picture: picture) }
+        .task(id: id) {
+            let ready = await model.glow(id: id, picture: picture)
+            withAnimation(.easeOut(duration: 0.3)) { glow = ready }
+        }
     }
 }
