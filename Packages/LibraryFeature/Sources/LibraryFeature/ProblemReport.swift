@@ -12,19 +12,22 @@ struct ProblemReport: Sendable {
     }
 
     static let newIssue = "https://github.com/buricodes/susi/issues/new"
-    static let email = "buricodess@gmail.com"
     static let template = "bug_report.md"
     static let maximumAddressLength = 7_500
     static let maximumNoteLength = 500
     static let noteLengths = [200, 50, 0]
     static let maximumTitleLength = 120
 
+    let isAboutGame: Bool
     let title: String
     let facts: [String]
     let logLines: [String]
     let redactor: any Redacting
 
-    init(title: String, facts: [String], logLines: [String], redactor: any Redacting) {
+    init(
+        isAboutGame: Bool = true, title: String, facts: [String], logLines: [String], redactor: any Redacting
+    ) {
+        self.isAboutGame = isAboutGame
         self.title = Self.shortened(redactor.redact(title), to: Self.maximumTitleLength)
         self.facts = facts.map(redactor.redact)
         self.logLines = logLines.map(redactor.redact)
@@ -35,9 +38,9 @@ struct ProblemReport: Sendable {
         Self.addedText(facts: facts, logLines: logLines)
     }
 
-    func address(moment: Moment, note: String) -> URL? {
+    func address(moment: Moment?, note: String) -> URL? {
         fitted(redactor.redact(note), within: Self.maximumAddressLength) { note, logLines in
-            Self.address(
+            Contact.filled(
                 Self.newIssue,
                 [
                     URLQueryItem(name: "template", value: Self.template), URLQueryItem(name: "title", value: title),
@@ -46,14 +49,9 @@ struct ProblemReport: Sendable {
         }
     }
 
-    func emailAddress(moment: Moment, note: String) -> URL? {
+    func emailAddress(moment: Moment?, note: String) -> URL? {
         fitted(redactor.redact(note), within: Self.maximumAddressLength) { note, logLines in
-            Self.address(
-                "mailto:\(Self.email)",
-                [
-                    URLQueryItem(name: "subject", value: title),
-                    URLQueryItem(name: "body", value: body(moment: moment, note: note, logLines: logLines)),
-                ])
+            Contact.address(subject: title, body: body(moment: moment, note: note, logLines: logLines))
         }
     }
 
@@ -69,25 +67,15 @@ struct ProblemReport: Sendable {
         return nil
     }
 
-    static func address(_ base: String, _ items: [URLQueryItem]) -> URL? {
-        var components = URLComponents(string: base)
-        components?.queryItems = items
-        let query = components?.percentEncodedQuery?.replacing("+", with: "%2B")
-        components?.percentEncodedQuery = query
-        return components?.url
-    }
-
     static func fenced(_ text: String) -> String {
         "```text\n\(text.replacing("```", with: "'''"))\n```"
     }
 
-    private func body(moment: Moment, note: String, logLines: [String]) -> String {
+    private func body(moment: Moment?, note: String, logLines: [String]) -> String {
         """
         ## What happened
 
-        When: \(moment.rawValue)
-
-        \(note)
+        \(moment.map { "When: \($0.rawValue)\n\n" } ?? "")\(note)
 
         ## Added by Susi
 
@@ -115,7 +103,12 @@ extension AppModel {
         return epicGames.contains { $0.gameID == game } ? lastLaunches[EpicGamesLauncher.gameID]?.logs : nil
     }
 
-    func problemReport(for game: GameID) async throws -> ProblemReport {
+    func problemReport(for game: GameID?) async throws -> ProblemReport {
+        guard let game else {
+            return ProblemReport(
+                isAboutGame: false, title: "Problem with Susi",
+                facts: computerFacts(runtime: defaultRuntimeName), logLines: [], redactor: try makeRedactor())
+        }
         let entry = entries.first { $0.id == game }
         let name = entry?.displayName ?? epicGames.first { $0.gameID == game }?.title ?? game.rawValue
         let happened = trouble(of: game)?.title ?? statusTitle(of: game)
@@ -141,11 +134,18 @@ extension AppModel {
         return [
             "Game: \(name) (\(store))",
             "Result: \(happened)",
+        ] + computerFacts(runtime: runtime)
+            + [
+                entry.map { "Graphics: \(backendInUse(by: $0).displayName)" },
+                tried.isEmpty ? nil : "Graphics that did not work: \(tried)",
+            ].compactMap { $0 } + (lastLaunches[game]?.findings ?? []).map { "Found: \($0.summary)" }
+    }
+
+    private func computerFacts(runtime: String?) -> [String] {
+        [
             "Susi: \(currentVersion ?? Self.developmentVersion)",
             "Mac: \(host.macModel), \(host.chip), macOS \(host.macOSVersion)",
             "Wine: \(runtime ?? "none working")",
-            entry.map { "Graphics: \(backendInUse(by: $0).displayName)" },
-            tried.isEmpty ? nil : "Graphics that did not work: \(tried)",
-        ].compactMap { $0 } + (lastLaunches[game]?.findings ?? []).map { "Found: \($0.summary)" }
+        ]
     }
 }

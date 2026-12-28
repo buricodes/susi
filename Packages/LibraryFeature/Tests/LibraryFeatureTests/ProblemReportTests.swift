@@ -88,4 +88,19 @@ struct ProblemReportTests {
         #expect(report.facts.contains { $0.hasPrefix("Found: ") })
         #expect(model.likelyMoment(of: entry.id) == .playing)
     }
+
+    @Test func reportsAProblemWithoutAGame() async throws {
+        let root = FileManager.default.temporaryDirectory.appending(path: "LibraryFeatureTests-\(UUID().uuidString)")
+        let model = AppModel(
+            environment: AppEnvironment(
+                supportFolder: root.appending(path: "Support"), homeFolder: root.appending(path: "Home"),
+                userName: "testuser"))
+        let report = try await model.problemReport(for: nil)
+        let body = try query(report.address(moment: nil, note: "The window is empty"))["body"]
+        #expect(report.title == "Problem with Susi")
+        #expect(report.suggestedQuestion.isEmpty)
+        #expect(report.facts.map { $0.prefix { $0 != ":" } } == ["Susi", "Mac", "Wine"])
+        #expect(body?.contains("## What happened\n\nThe window is empty") == true)
+        #expect(!report.prompt(question: "How do I add a game?").contains("log"))
+    }
 }

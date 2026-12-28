@@ -64,6 +64,7 @@ struct DialogHost: View {
         case .repair(let game): RepairDialog(game: game)
         case .report(let game): ReportDialog(game: game)
         case .ask(let game): AskDialog(game: game, remembered: model.settings.assistant)
+        case .review: ReviewDialog()
         }
     }
 }

@@ -53,8 +53,9 @@ final class Navigator {
         case remove(AppModel.PendingRemoval)
         case restore(PrefixManager.RestoreRequest)
         case repair(GameID)
-        case report(GameID)
-        case ask(GameID)
+        case report(GameID?)
+        case ask(GameID?)
+        case review
     }
 
     var section = Section.library

@@ -21,6 +21,7 @@ public struct PreferencesPage: View {
     }
 
     @Environment(AppModel.self) private var model
+    @Environment(Navigator.self) private var navigator: Navigator?
     @State private var choice = Choice.runtimeFolder
     @State private var isChoosing = false
     @State private var selectedFolder: URL?
@@ -30,6 +31,9 @@ public struct PreferencesPage: View {
     public var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 32) {
+                if let navigator {
+                    HelpPreferences(navigator: navigator)
+                }
                 UpdatePreferences()
                 GlassPanel(title: "Where Susi looks for Wine") { foldersContent }
                 GlassPanel(title: "D3DMetal") { d3dmetalContent }

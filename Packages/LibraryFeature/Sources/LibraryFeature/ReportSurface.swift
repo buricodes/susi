@@ -2,7 +2,6 @@ import CoreModels
 import SwiftUI
 
 struct ReportSurface<Content: View, Actions: View>: View {
-    @Environment(Navigator.self) private var navigator
     let title: String
     let subtitle: String
     let note: String
@@ -12,27 +11,53 @@ struct ReportSurface<Content: View, Actions: View>: View {
     @State private var showsAdded = false
 
     var body: some View {
+        FormSurface(title: title, subtitle: subtitle) {
+            content
+            FormNote(text: note)
+            if showsAdded, let report {
+                AddedDetails(text: report.addedText).padding(.top, 12)
+            }
+        } actions: {
+            actions.disabled(report == nil)
+        } footer: {
+            Button(showsAdded ? "Hide What Susi Adds" : "See What Susi Adds") { showsAdded.toggle() }
+                .disabled(report == nil)
+        }
+    }
+}
+
+struct FormSurface<Content: View, Actions: View, Footer: View>: View {
+    @Environment(Navigator.self) private var navigator
+    let title: String
+    let subtitle: String
+    @ViewBuilder let content: Content
+    @ViewBuilder let actions: Actions
+    @ViewBuilder let footer: Footer
+
+    var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(title).font(Glass.heading(22))
             Text(subtitle).font(Glass.body).foregroundStyle(Glass.muted).padding(.top, 3).padding(.bottom, 18)
             content
-            Text(note).font(Glass.body).foregroundStyle(Glass.muted).fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 16)
-            if showsAdded, let report {
-                AddedDetails(text: report.addedText).padding(.top, 12)
-            }
             HStack(spacing: 20) {
-                actions.disabled(report == nil)
+                actions
                 Button("Cancel") { navigator.dialog = nil }.keyboardShortcut(.cancelAction)
             }
-            .buttonStyle(QuietButtonStyle())
             .padding(.top, 16)
-            Button(showsAdded ? "Hide What Susi Adds" : "See What Susi Adds") { showsAdded.toggle() }
-                .buttonStyle(QuietButtonStyle())
-                .disabled(report == nil)
+            footer
         }
+        .buttonStyle(QuietButtonStyle())
         .font(.system(size: 14))
         .dialogSurface(title: title, width: 440)
+    }
+}
+
+struct FormNote: View {
+    let text: String
+
+    var body: some View {
+        Text(text).font(Glass.body).foregroundStyle(Glass.muted).fixedSize(horizontal: false, vertical: true)
+            .padding(.top, 16)
     }
 }
 
@@ -94,7 +119,7 @@ private struct AddedDetails: View {
 private struct ReportLoader: ViewModifier {
     @Environment(AppModel.self) private var model
     @Environment(Navigator.self) private var navigator
-    let game: GameID
+    let game: GameID?
     @Binding var report: ProblemReport?
 
     func body(content: Content) -> some View {
@@ -110,7 +135,7 @@ private struct ReportLoader: ViewModifier {
 }
 
 extension View {
-    func loadsReport(of game: GameID, into report: Binding<ProblemReport?>) -> some View {
+    func loadsReport(of game: GameID?, into report: Binding<ProblemReport?>) -> some View {
         modifier(ReportLoader(game: game, report: report))
     }
 }
