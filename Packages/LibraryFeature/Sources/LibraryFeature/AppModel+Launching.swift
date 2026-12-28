@@ -11,6 +11,8 @@ extension AppModel {
             return
         }
         activities[game] = .preparing
+        playedFor[game] = nil
+        stoppedGames.remove(game)
         Task {
             if let appID = entry.steamAppID {
                 await playSteamGame(entry, appID: appID)
@@ -84,25 +86,31 @@ extension AppModel {
                 let followed = await followHandOver(of: entry, watchingFreezes: true)
                 await finish(entry.id, outcome: endedOutcome(outcome, followed: followed, of: entry.id), logs: logs)
             case .running(let logs):
-                runningSupervisors[entry.id] = supervisor
-                defer { runningSupervisors[entry.id] = nil }
-                activities[entry.id] = .running
-                lastLaunches[entry.id] = LaunchSummary(logs: logs, outcome: nil)
-                if entry.id == SteamClient.gameID {
-                    watchSteamUpdate(of: entry)
-                } else {
-                    watchForFreezes(of: entry)
-                }
-                if let outcome = await supervisor.waitForCompletion(of: entry.id) {
-                    let followed = await followHandOver(of: entry, watchingFreezes: false)
-                    await finish(entry.id, outcome: endedOutcome(outcome, followed: followed, of: entry.id), logs: logs)
-                }
+                await followRun(of: entry, with: supervisor, logs: logs)
             }
         } catch {
             fail(entry.id, with: error)
         }
         if entry.id == SteamClient.gameID {
             await steamClientSessionEnded()
+        }
+    }
+
+    private func followRun(of entry: LibraryEntry, with supervisor: LaunchSupervisor, logs: URL) async {
+        runningSupervisors[entry.id] = supervisor
+        defer { runningSupervisors[entry.id] = nil }
+        activities[entry.id] = .running
+        lastLaunches[entry.id] = LaunchSummary(logs: logs, outcome: nil)
+        let started = ContinuousClock.now
+        if entry.id == SteamClient.gameID {
+            watchSteamUpdate(of: entry)
+        } else {
+            watchForFreezes(of: entry)
+        }
+        if let outcome = await supervisor.waitForCompletion(of: entry.id) {
+            let followed = await followHandOver(of: entry, watchingFreezes: false)
+            playedFor[entry.id] = .now - started
+            await finish(entry.id, outcome: endedOutcome(outcome, followed: followed, of: entry.id), logs: logs)
         }
     }
 

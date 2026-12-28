@@ -9,6 +9,10 @@ public enum LogClassifier {
     static let missingLibraryMarker = "err:module:import_dll Library "
     static let windowsSystemFolder = #"c:\\windows\\"#
     static let maximumMissingLibraries = 5
+    static let problemMarkers = ["err:", "wine: "]
+    static let maximumProblemLines = 25
+    static let maximumProblemLineLength = 200
+    static let problemSearchSize = 1_048_576
 
     private static let signatures = [
         Signature(markers: ["wine: Unhandled"], finding: .programCrash),
@@ -33,6 +37,20 @@ public enum LogClassifier {
     public static func findings(in log: String) -> [LogFinding] {
         signatures.filter { $0.markers.contains(where: log.contains) }.map(\.finding)
             + missingLibraries(in: log).map(LogFinding.missingLibrary)
+    }
+
+    public static func problemLines(inLogAt url: URL) -> [String] {
+        guard let data = FileManager.default.contents(atPath: url.path) else {
+            return []
+        }
+        return problemLines(in: String(logData: data.suffix(problemSearchSize)))
+    }
+
+    public static func problemLines(in log: String) -> [String] {
+        var seen: Set<Substring> = []
+        return log.split(whereSeparator: \.isNewline)
+            .filter { line in problemMarkers.contains(where: line.contains) && seen.insert(line).inserted }
+            .suffix(maximumProblemLines).map { String($0.prefix(maximumProblemLineLength)) }
     }
 
     private static func missingLibraries(in log: String) -> [String] {

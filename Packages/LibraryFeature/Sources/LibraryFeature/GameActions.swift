@@ -9,11 +9,11 @@ struct GameActions {
     let navigator: Navigator
 
     func hasLogs(_ game: GameID) -> Bool {
-        model.lastLaunches[game] != nil
+        model.logs(of: game) != nil
     }
 
     func showLogs(_ game: GameID) {
-        if let logs = model.lastLaunches[game]?.logs {
+        if let logs = model.logs(of: game) {
             NSWorkspace.shared.activateFileViewerSelecting([logs])
         }
     }

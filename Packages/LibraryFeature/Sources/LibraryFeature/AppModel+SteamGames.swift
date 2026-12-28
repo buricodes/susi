@@ -74,16 +74,22 @@ extension AppModel {
     func playSteamGame(_ entry: LibraryEntry, appID: Int) async {
         do {
             let steam = try await steamController()
-            if try await !steam.isRunning(installFolder: entry.gameFolder) {
+            let wasRunning = try await steam.isRunning(installFolder: entry.gameFolder)
+            if !wasRunning {
                 try await startInSteam(entry, appID: appID, with: steam)
             }
+            let started = ContinuousClock.now
             try await follow(entry, with: steam)
+            if !wasRunning, !stoppedGames.contains(entry.id) {
+                playedFor[entry.id] = .now - started
+            }
         } catch {
             fail(entry.id, with: error)
         }
     }
 
     func stopSteamGame(_ entry: LibraryEntry) {
+        stoppedGames.insert(entry.id)
         activities[entry.id] = .stopping
         Task {
             do {
@@ -200,6 +206,7 @@ extension AppModel {
 
     private func follow(_ entry: LibraryEntry, with steam: SteamController) async throws {
         activities[entry.id] = .running
+        playedFor[entry.id] = nil
         watchForFreezes(of: entry)
         try await steam.waitUntilClosed(installFolder: entry.gameFolder)
         activities[entry.id] = .closed

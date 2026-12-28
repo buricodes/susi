@@ -47,25 +47,46 @@ struct ItemPage<Top: View>: View {
 }
 
 private struct GameDetails: View {
+    @Environment(AppModel.self) private var model
     let entry: LibraryEntry
+    @State private var showsSettings = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 30) {
-            if entry.kind == .app {
-                AppFacts(entry: entry)
+            if let trouble = model.trouble(of: entry.id) {
+                TroubleDetails(entry: entry, trouble: trouble)
+                GlassRow(title: "Game settings", detail: "Launch options, graphics and files") {
+                    Button(showsSettings ? "Hide" : "Show") { showsSettings.toggle() }.buttonStyle(QuietButtonStyle())
+                }
+                if showsSettings {
+                    settings
+                }
             } else {
-                GameStoreDetails(entry: entry)
+                facts
+                settings
             }
-            MasonryLayout {
-                GameGeneralTab(entry: entry)
-                if entry.id != SteamClient.gameID, entry.kind == .game {
-                    GameWorkedTab(entry: entry)
-                }
-                GameFilesTab(entry: entry)
-                if entry.steamAppID == nil {
-                    GameGraphicsTab(entry: entry)
-                    GameWindowsTab(entry: entry)
-                }
+        }
+    }
+
+    @ViewBuilder
+    private var facts: some View {
+        if entry.kind == .app {
+            AppFacts(entry: entry)
+        } else {
+            GameStoreDetails(entry: entry)
+        }
+    }
+
+    private var settings: some View {
+        MasonryLayout {
+            GameGeneralTab(entry: entry)
+            if entry.id != SteamClient.gameID, entry.kind == .game {
+                GameWorkedTab(entry: entry)
+            }
+            GameFilesTab(entry: entry)
+            if entry.steamAppID == nil {
+                GameGraphicsTab(entry: entry)
+                GameWindowsTab(entry: entry)
             }
         }
     }

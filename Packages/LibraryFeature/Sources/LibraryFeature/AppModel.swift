@@ -52,6 +52,8 @@ public final class AppModel {
     public internal(set) var problem: String?
     public internal(set) var isImportingD3DMetal = false
     public internal(set) var frozenGames: Set<GameID> = []
+    var playedFor: [GameID: Duration] = [:]
+    var stoppedGames: Set<GameID> = []
     public internal(set) var runtimeReleases: [RuntimeRelease] = []
     public internal(set) var runtimeInstall: RuntimeInstallProgress?
     public internal(set) var hasCheckedRuntimes = false

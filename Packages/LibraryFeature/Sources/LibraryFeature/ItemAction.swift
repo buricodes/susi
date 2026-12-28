@@ -9,6 +9,8 @@ struct ItemAction {
 }
 
 extension GameActions {
+    static let anotherSetupTitle = "Try Another Setup"
+
     func mainAction(of item: LibraryItem) -> ItemAction {
         if let game = item.gameID {
             switch model.activity(of: game).kind {
@@ -19,7 +21,7 @@ extension GameActions {
             case .running:
                 return ItemAction(title: stopTitle(of: item), symbol: "stop.fill") { model.stop(game) }
             case .bad where model.canTryAnotherSetup(game):
-                return ItemAction(title: "Try Another Setup", symbol: GlassIcon.retry.symbol) {
+                return ItemAction(title: Self.anotherSetupTitle, symbol: GlassIcon.retry.symbol) {
                     model.tryAnotherSetup(for: game)
                 }
             case .bad, .ended, .ready:

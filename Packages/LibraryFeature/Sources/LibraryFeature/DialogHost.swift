@@ -65,6 +65,7 @@ struct DialogHost: View {
         case .remove(let removal): RemoveDialog(removal: removal)
         case .restore(let request): RestoreDialog(request: request)
         case .repair(let game): RepairDialog(game: game)
+        case .report(let game): ReportDialog(game: game)
         }
     }
 }

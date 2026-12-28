@@ -2,20 +2,21 @@ import CoreModels
 import SwiftUI
 
 struct GameGeneralTab: View {
+    @Environment(AppModel.self) private var model
     let entry: LibraryEntry
 
     var body: some View {
         Group {
-            GameStatusGroup(entry: entry)
+            if model.trouble(of: entry.id) == nil {
+                GameStatusGroup(entry: entry)
+            }
             GameInformationGroup(entry: entry)
         }
     }
 }
 
 private struct GameStatusGroup: View {
-    static let frozenNote = "This game seems frozen: it has hardly used the processor for a minute."
     static let crashedNote = "A different graphics setup might stop this crash."
-    static let steamNote = "Steam restarts too, because Steam only picks up a new setup when it starts."
 
     @Environment(AppModel.self) private var model
     let entry: LibraryEntry
@@ -74,10 +75,7 @@ private struct GameStatusGroup: View {
         HStack(alignment: .top, spacing: 8) {
             GlassIconView(.note)
             VStack(alignment: .leading, spacing: 4) {
-                Text(model.frozenGames.contains(entry.id) ? Self.frozenNote : Self.crashedNote)
-                if entry.steamAppID != nil {
-                    Text(Self.steamNote).foregroundStyle(Glass.muted)
-                }
+                Text(Self.crashedNote)
                 Button("Try Another Setup") { model.tryAnotherSetup(for: entry.id) }
                     .buttonStyle(.glassPrimary).disabled(isBusy).padding(.top, 4)
             }

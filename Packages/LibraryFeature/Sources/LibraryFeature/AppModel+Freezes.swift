@@ -17,6 +17,8 @@ extension AppModel {
             frozenGames.contains(game)
         case .finished(.crashed), .finished(.programCrashed):
             true
+        case .closed:
+            closedEarly(game)
         default:
             false
         }

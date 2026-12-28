@@ -18,6 +18,17 @@ struct LogClassifierTests {
         #expect(LogClassifier.findings(in: "0024:fixme:ole:stub\n\(line)\n").map(\.category) == [category])
     }
 
+    @Test func keepsTheNewestProblemLinesOnce() {
+        let log =
+            "fixme: quiet\n" + (0..<40).map { "err: \($0)\nerr: same\n" }.joined() + "wine: "
+            + String(repeating: "x", count: 900)
+        let lines = LogClassifier.problemLines(in: log)
+        #expect(lines.count == 25)
+        #expect(Set(lines).count == lines.count)
+        #expect(!lines.contains("fixme: quiet"))
+        #expect(lines.last?.count == 200)
+    }
+
     @Test func namesEachMissingLibraryOnce() {
         let log = """
             0024:err:module:import_dll Library MSVCP140.dll (which is needed by L"C:\\\\Game\\\\Game.exe") not found

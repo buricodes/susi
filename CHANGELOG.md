@@ -9,6 +9,8 @@ What changed for people who use Susi, newest first. Versions follow [Semantic Ve
 * Click a screenshot on a game's page to see it large. Click it again to bring the game's own picture back.
 * The page of a Steam game you have not installed, and of Epic games Susi can match to Steam, shows the storage it needs beside your free space, what it needs to run, players, controller support, age rating and who made it.
 * A warning on those pages when a game uses anti cheat that may stop it working on a Mac.
+* When a game crashes, freezes, cannot start or closes within two minutes, its page says what happened, which graphics setups were tried, what Susi found in the log and what to do next.
+* Report a Problem… opens a filled in GitHub report in your browser. Susi removes your name and folders, shows you what it adds, and sends nothing itself.
 
 ### Fixed
 

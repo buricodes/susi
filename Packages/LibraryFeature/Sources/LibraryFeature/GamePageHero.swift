@@ -5,6 +5,7 @@ import SwiftUI
 enum GamePageHeroSize {
     static let height: CGFloat = 500
     static let textWidth: CGFloat = 340
+    static let troubleWidth: CGFloat = 460
     static let textShadeFade: CGFloat = 130
     static let screenshotSize = CGSize(width: 168, height: 96)
     static let screenshotCount = 3
@@ -30,7 +31,7 @@ struct GamePageHero<Top: View>: View {
         ZStack(alignment: .bottomLeading) {
             background
             HStack(alignment: .bottom, spacing: 24) {
-                details.frame(maxWidth: Size.textWidth, alignment: .leading)
+                details.frame(maxWidth: textWidth, alignment: .leading)
                 Spacer(minLength: 0)
                 if !blurb.screenshots.isEmpty {
                     ViewThatFits(in: .horizontal) {
@@ -52,6 +53,14 @@ struct GamePageHero<Top: View>: View {
         .task(id: chosen) { await showChosen() }
     }
 
+    private var trouble: GameTrouble? {
+        item.gameID.flatMap(model.trouble(of:))
+    }
+
+    private var textWidth: CGFloat {
+        trouble == nil ? Size.textWidth : Size.troubleWidth
+    }
+
     private var background: some View {
         ZStack {
             picture(art)
@@ -67,7 +76,7 @@ struct GamePageHero<Top: View>: View {
                     .init(color: Glass.window.opacity(0), location: 1),
                 ], startPoint: .leading, endPoint: .trailing
             )
-            .frame(width: Size.textWidth + Size.textShadeFade)
+            .frame(width: textWidth + Size.textShadeFade)
         }
         .mask {
             LinearGradient(
@@ -93,34 +102,35 @@ struct GamePageHero<Top: View>: View {
         let actions = GameActions(model: model, navigator: navigator)
         let status = actions.status(of: item)
         return VStack(alignment: .leading, spacing: 16) {
-            GenreTags(genres: blurb.genres)
+            if trouble == nil {
+                GenreTags(genres: blurb.genres)
+            }
             GameLogo(image: logo, name: item.name, showsName: hasLoaded)
-            if let summary = blurb.summary {
-                Text(summary).font(.system(size: 14)).lineSpacing(3).lineLimit(4)
-                    .foregroundStyle(Glass.ink.opacity(0.9))
-            }
-            HStack(spacing: 8) {
-                if let store = item.store {
-                    StoreMark(store: store, size: 18)
-                    Text(store.title)
-                }
-                StatusDot(kind: status.kind)
-                Text(status.title).foregroundStyle(Glass.colour(of: status.kind))
-            }
-            HStack(spacing: 16) {
-                MainActionButton(action: actions.mainAction(of: item)).keyboardShortcut("r")
-                if let start = startBesideRetry(actions) {
-                    Button(start.title, action: start.perform).buttonStyle(QuietButtonStyle())
-                }
+            if let trouble, let game = item.gameID {
+                TroubleSummary(item: item, game: game, trouble: trouble)
+            } else {
+                summaryAndActions(actions, status: status)
             }
         }
     }
 
-    private func startBesideRetry(_ actions: GameActions) -> ItemAction? {
-        guard let game = item.gameID, model.canTryAnotherSetup(game), !model.activity(of: game).isActive else {
-            return nil
+    @ViewBuilder
+    private func summaryAndActions(
+        _ actions: GameActions, status: (title: String, kind: GameActivity.Kind)
+    ) -> some View {
+        if let summary = blurb.summary {
+            Text(summary).font(.system(size: 14)).lineSpacing(3).lineLimit(4)
+                .foregroundStyle(Glass.ink.opacity(0.9))
         }
-        return actions.startAction(of: item)
+        HStack(spacing: 8) {
+            if let store = item.store {
+                StoreMark(store: store, size: 18)
+                Text(store.title)
+            }
+            StatusDot(kind: status.kind)
+            Text(status.title).foregroundStyle(Glass.colour(of: status.kind))
+        }
+        MainActionButton(action: actions.mainAction(of: item)).keyboardShortcut("r")
     }
 
     private func screenshots(_ count: Int) -> some View {
@@ -162,6 +172,35 @@ struct GamePageHero<Top: View>: View {
             (art, logo, blurb) = loaded
             hasLoaded = true
             chosen = nil
+        }
+    }
+}
+
+private struct TroubleSummary: View {
+    @Environment(AppModel.self) private var model
+    @Environment(Navigator.self) private var navigator
+    let item: LibraryItem
+    let game: GameID
+    let trouble: GameTrouble
+
+    var body: some View {
+        let action = GameActions(model: model, navigator: navigator).mainAction(of: item)
+        let isRetry = action.title == GameActions.anotherSetupTitle
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 8) {
+                StatusDot(kind: trouble.kind)
+                Text(trouble.title).font(.system(size: 14, weight: .medium))
+            }
+            Text(trouble.advice).font(.system(size: 15)).lineSpacing(3).fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: 20) {
+                MainActionButton(action: action).keyboardShortcut("r")
+                if !isRetry, case .game = item, model.canTryAnotherSetup(game) {
+                    Button(GameActions.anotherSetupTitle) { model.tryAnotherSetup(for: game) }
+                }
+                Button("Report a Problem…") { navigator.dialog = .report(game) }
+            }
+            .buttonStyle(QuietButtonStyle())
+            .padding(.top, 6)
         }
     }
 }
