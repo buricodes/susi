@@ -7,14 +7,14 @@
 You do not need to write code. If your game works, tell us. If it does not, report it, or fix it and open a pull request.
 
 ```mermaid
-flowchart LR
+flowchart TD
     A[Play your game in Susi] --> B{Does it run well?}
     B -- Yes --> C[Share Setup]
     B -- No --> D[Try Another Setup]
     D -- Works now --> C
     D -- Still broken --> E[Export Diagnostics]
     C --> F[Report it, or open a pull request]
-    E --> G[Report it, or fix it]
+    E --> F
 ```
 
 ## 1. Try your game
