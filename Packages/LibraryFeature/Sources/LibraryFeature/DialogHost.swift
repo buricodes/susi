@@ -32,12 +32,11 @@ struct DialogHost: View {
     }
 
     private var shownUpdate: AppUpdate? {
-        model.updates.isShowingDetails ? model.updates.available : nil
+        model.updates.isShowingDetails && !model.isShowingWelcome ? model.updates.available : nil
     }
 
     private var hasDialog: Bool {
-        setupProgress != nil || model.problem != nil || navigator.dialog != nil || model.isShowingWelcome
-            || shownUpdate != nil
+        setupProgress != nil || model.problem != nil || navigator.dialog != nil || shownUpdate != nil
     }
 
     @ViewBuilder
@@ -51,8 +50,6 @@ struct DialogHost: View {
             ) { DialogMessage(icon: .largeError, headline: "Something went wrong", text: problem) }
         } else if let current = navigator.dialog {
             navigatorDialog(current)
-        } else if model.isShowingWelcome {
-            WelcomeDialog()
         } else if let shownUpdate {
             UpdateDialog(update: shownUpdate)
         }
@@ -66,6 +63,7 @@ struct DialogHost: View {
         case .restore(let request): RestoreDialog(request: request)
         case .repair(let game): RepairDialog(game: game)
         case .report(let game): ReportDialog(game: game)
+        case .ask(let game): AskDialog(game: game, remembered: model.settings.assistant)
         }
     }
 }

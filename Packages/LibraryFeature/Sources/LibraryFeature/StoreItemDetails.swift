@@ -13,11 +13,15 @@ struct StoreItemDetails: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 28) {
-            if let antiCheat {
-                AntiCheatNotice(antiCheat: antiCheat, storage: details?.minimum?.storage, isInstalled: item.isInstalled)
+            VStack(alignment: .leading, spacing: 28) {
+                if let antiCheat {
+                    AntiCheatNotice(
+                        antiCheat: antiCheat, storage: details?.minimum?.storage, isInstalled: item.isInstalled)
+                }
+                StatStrip(stats: details.map { Self.stats(of: $0, freeSpace: freeSpace) } ?? basicStats)
             }
+            .tourTarget(.check)
             if let details {
-                StatStrip(stats: Self.stats(of: details, freeSpace: freeSpace))
                 HStack(alignment: .top, spacing: 40) {
                     if let minimum = details.minimum {
                         RequirementsTable(minimum: minimum, recommended: details.recommended).layoutPriority(1)
@@ -25,8 +29,6 @@ struct StoreItemDetails: View {
                     StoreFacts(details: details).frame(
                         minWidth: 230, maxWidth: details.minimum == nil ? .infinity : 340)
                 }
-            } else {
-                StatStrip(stats: basicStats)
             }
             footer
         }

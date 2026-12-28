@@ -54,6 +54,7 @@ final class Navigator {
         case restore(PrefixManager.RestoreRequest)
         case repair(GameID)
         case report(GameID)
+        case ask(GameID)
     }
 
     var section = Section.library
@@ -65,6 +66,7 @@ final class Navigator {
     var query = LibraryQuery()
     var dialog: Dialog?
     var isScrolling = false
+    var tourStep = 0
     var selectedRuntime: URL?
     var selectedLaunch: GameID?
 

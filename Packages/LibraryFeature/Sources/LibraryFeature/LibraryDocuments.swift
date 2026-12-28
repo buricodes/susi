@@ -57,10 +57,11 @@ public struct AppSettings: VersionedDocument, Equatable {
     var skipsUpdateChecks: Bool
     var lastUpdateCheck: Date?
     var hasWaitingUpdate: Bool
+    var assistant: String?
 
     private enum CodingKeys: String, CodingKey {
         case runtimeSearchFolders, preferredRuntime, hasSeenWelcome, performanceOverlayGames, hidesPopularGames
-        case dlssGames, skipsUpdateChecks, lastUpdateCheck, hasWaitingUpdate
+        case dlssGames, skipsUpdateChecks, lastUpdateCheck, hasWaitingUpdate, assistant
     }
 
     init(runtimeSearchFolders: [URL], preferredRuntime: URL?, hasSeenWelcome: Bool = false) {
@@ -85,6 +86,7 @@ public struct AppSettings: VersionedDocument, Equatable {
         skipsUpdateChecks = try container.decodeIfPresent(Bool.self, forKey: .skipsUpdateChecks) ?? false
         lastUpdateCheck = try container.decodeIfPresent(Date.self, forKey: .lastUpdateCheck)
         hasWaitingUpdate = try container.decodeIfPresent(Bool.self, forKey: .hasWaitingUpdate) ?? false
+        assistant = try container.decodeIfPresent(String.self, forKey: .assistant)
     }
 
     static func defaults(for environment: AppEnvironment) -> AppSettings {

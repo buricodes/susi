@@ -39,6 +39,7 @@ struct LibraryHero: View {
 
     private var search: some View {
         SearchDropdown().frame(width: max(notch.width - Self.notchGap, 0), alignment: .topLeading)
+            .tourTarget(.search)
     }
 
     @ViewBuilder

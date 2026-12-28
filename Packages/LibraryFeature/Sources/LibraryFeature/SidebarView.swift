@@ -18,7 +18,7 @@ struct SidebarView: View {
                 row(.installed, icon: .play, count: LibraryItem.installed(model.entries, epic: model.epicGames).count)
                 row(.apps, icon: .apps, count: LibraryItem.apps(model.entries).count)
                 row(.developer, icon: .program, count: LibraryItem.developer(model.entries).count)
-                row(.runtimes, icon: .chip, count: model.runtimeStatuses.count)
+                row(.runtimes, icon: .chip, count: model.runtimeStatuses.count).tourTarget(.wine)
                 row(.diagnostics, icon: .diagnostics, count: model.lastLaunches.count)
                 row(.preferences, icon: .gear, count: nil)
             }
@@ -30,7 +30,7 @@ struct SidebarView: View {
                             ForEach(downloading) { SidebarDownload(row: $0) }
                         }
                     }
-                    StoresSection(selection: selection)
+                    StoresSection(selection: selection).tourTarget(.stores)
                     if !active.isEmpty || !model.activeEpicGames.isEmpty {
                         VStack(alignment: .leading, spacing: 8) {
                             SidebarHeading(title: "Active now")

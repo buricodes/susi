@@ -40,6 +40,7 @@
 | 0036 | Showing Steam downloads | Accepted, to be reviewed |
 | 0037 | A Terminal command that installs Susi | Accepted, to be reviewed |
 | 0038 | Susi updates itself | Accepted, to be reviewed |
+| 0039 | Asking an AI and reporting problems | Accepted, to be reviewed |
 
 ## Backlog (to be decided in Phase 0)
 

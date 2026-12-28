@@ -28,7 +28,7 @@ struct SusiApp: App {
         .defaultSize(width: 1280, height: 800)
         .commands {
             CommandGroup(replacing: .help) {
-                Button("Welcome to Susi") { model.showWelcome() }
+                Button("Show Tour") { model.showWelcome() }
             }
         }
         Settings {

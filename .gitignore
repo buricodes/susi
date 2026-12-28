@@ -1,7 +1,5 @@
-# macOS
 .DS_Store
 
-# Xcode and SwiftPM
 build/
 DerivedData/
 .build/
@@ -9,7 +7,6 @@ DerivedData/
 *.xcuserstate
 xcuserdata/
 
-# Never commit these
 *.exe.local
 Games/
 Prefixes/
@@ -21,11 +18,8 @@ Runtimes/*
 .env
 secrets/
 
-# Spike outputs
 Spikes/**/output/
 
-# Original upload archive
 files.zip
 
-# Personal notes for Claude Code
 CLAUDE.local.md

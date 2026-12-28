@@ -10,11 +10,20 @@ public struct RootView: View {
     public var body: some View {
         HStack(spacing: 0) {
             SidebarView().frame(width: 264).padding(Glass.windowMargin)
-            page.frame(maxWidth: .infinity, maxHeight: .infinity)
-                .id(pageID)
-                .transition(.opacity.combined(with: .offset(y: 10)))
-                .animation(Glass.motion, value: pageID)
+            Group {
+                if model.isShowingWelcome {
+                    TourPage(scene: TourStep.all[navigator.tourStep].scene)
+                } else {
+                    page.id(pageID)
+                        .transition(.opacity.combined(with: .offset(y: 10)))
+                        .animation(Glass.motion, value: pageID)
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
+        .tourOverlay(isShown: model.isShowingWelcome)
+        .animation(Glass.motion, value: model.isShowingWelcome)
+        .onChange(of: model.isShowingWelcome) { navigator.tourStep = 0 }
         .dropDestination(for: URL.self) { files, _ in
             files.first.map { navigator.choose($0) } ?? false
         } isTargeted: {

@@ -28,7 +28,7 @@ struct LibraryPage: View {
                         DownloadsSection(rows: downloading)
                     }
                     if !waiting.isEmpty {
-                        ReadyToInstallSection(items: waiting)
+                        ReadyToInstallSection(items: waiting).tourTarget(.shelf)
                     }
                     AllGamesSection(items: items, shown: shown)
                 }

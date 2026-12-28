@@ -4,6 +4,16 @@ What changed for people who use Susi, newest first. Versions follow [Semantic Ve
 
 ## Unreleased
 
+### Added
+
+* Ask AI… opens Claude Code with your question and the details filled in, or copies them for ChatGPT, Claude or Gemini.
+* Problem reports can be sent by email as well as GitHub.
+* A nine step tour shows where everything is the first time Susi opens. Help, Show Tour opens it again.
+
+### Changed
+
+* The tour replaces the welcome window. Importing DirectX 12 support stays in Preferences.
+
 ## 0.3.2 (2026-12-28)
 
 ### Added

@@ -12,6 +12,7 @@ struct ProblemReport: Sendable {
     }
 
     static let newIssue = "https://github.com/buricodes/susi/issues/new"
+    static let email = "buricodess@gmail.com"
     static let template = "bug_report.md"
     static let maximumAddressLength = 7_500
     static let maximumNoteLength = 500
@@ -21,7 +22,7 @@ struct ProblemReport: Sendable {
     let title: String
     let facts: [String]
     let logLines: [String]
-    private let redactor: any Redacting
+    let redactor: any Redacting
 
     init(title: String, facts: [String], logLines: [String], redactor: any Redacting) {
         self.title = Self.shortened(redactor.redact(title), to: Self.maximumTitleLength)
@@ -35,47 +36,70 @@ struct ProblemReport: Sendable {
     }
 
     func address(moment: Moment, note: String) -> URL? {
-        let ownWords = redactor.redact(note)
-        let withoutLog = Self.noteLengths.map { (note: $0, log: logLines.count) }
-        let choices = (0...logLines.count).map { (note: Self.maximumNoteLength, log: $0) } + withoutLog
-        return choices.lazy
-            .compactMap { choice in
-                address(
-                    moment: moment, ownWords: Self.shortened(ownWords, to: choice.note),
-                    logLines: Array(logLines.dropFirst(choice.log)))
-            }
-            .first { $0.absoluteString.count <= Self.maximumAddressLength }
+        fitted(redactor.redact(note), within: Self.maximumAddressLength) { note, logLines in
+            Self.address(
+                Self.newIssue,
+                [
+                    URLQueryItem(name: "template", value: Self.template), URLQueryItem(name: "title", value: title),
+                    URLQueryItem(name: "body", value: body(moment: moment, note: note, logLines: logLines)),
+                ])
+        }
     }
 
-    private func address(moment: Moment, ownWords: String, logLines: [String]) -> URL? {
-        let body = """
-            ## What happened
+    func emailAddress(moment: Moment, note: String) -> URL? {
+        fitted(redactor.redact(note), within: Self.maximumAddressLength) { note, logLines in
+            Self.address(
+                "mailto:\(Self.email)",
+                [
+                    URLQueryItem(name: "subject", value: title),
+                    URLQueryItem(name: "body", value: body(moment: moment, note: note, logLines: logLines)),
+                ])
+        }
+    }
 
-            When: \(moment.rawValue)
+    func fitted(_ ownWords: String, within limit: Int, address: (String, [String]) -> URL?) -> URL? {
+        let withoutLog = Self.noteLengths.map { (note: $0, log: logLines.count) }
+        let choices = (0...logLines.count).map { (note: Self.maximumNoteLength, log: $0) } + withoutLog
+        for choice in choices {
+            let url = address(Self.shortened(ownWords, to: choice.note), Array(logLines.dropFirst(choice.log)))
+            if let url, url.absoluteString.count <= limit {
+                return url
+            }
+        }
+        return nil
+    }
 
-            \(ownWords)
-
-            ## Added by Susi
-
-            ```text
-            \(Self.addedText(facts: facts, logLines: logLines).replacing("```", with: "'''"))
-            ```
-            """
-        var components = URLComponents(string: Self.newIssue)
-        components?.queryItems = [
-            URLQueryItem(name: "template", value: Self.template), URLQueryItem(name: "title", value: title),
-            URLQueryItem(name: "body", value: body),
-        ]
+    static func address(_ base: String, _ items: [URLQueryItem]) -> URL? {
+        var components = URLComponents(string: base)
+        components?.queryItems = items
         let query = components?.percentEncodedQuery?.replacing("+", with: "%2B")
         components?.percentEncodedQuery = query
         return components?.url
+    }
+
+    static func fenced(_ text: String) -> String {
+        "```text\n\(text.replacing("```", with: "'''"))\n```"
+    }
+
+    private func body(moment: Moment, note: String, logLines: [String]) -> String {
+        """
+        ## What happened
+
+        When: \(moment.rawValue)
+
+        \(note)
+
+        ## Added by Susi
+
+        \(Self.fenced(Self.addedText(facts: facts, logLines: logLines)))
+        """
     }
 
     private static func shortened(_ text: String, to length: Int) -> String {
         String(text.unicodeScalars.prefix(length))
     }
 
-    private static func addedText(facts: [String], logLines: [String]) -> String {
+    static func addedText(facts: [String], logLines: [String]) -> String {
         (facts + (logLines.isEmpty ? [] : ["", "Log:"] + logLines)).joined(separator: "\n")
     }
 }

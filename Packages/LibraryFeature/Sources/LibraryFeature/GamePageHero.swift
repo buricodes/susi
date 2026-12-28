@@ -107,7 +107,7 @@ struct GamePageHero<Top: View>: View {
             }
             GameLogo(image: logo, name: item.name, showsName: hasLoaded)
             if let trouble, let game = item.gameID {
-                TroubleSummary(item: item, game: game, trouble: trouble)
+                TroubleSummary(item: item, game: game, trouble: trouble).tourTarget(.trouble)
             } else {
                 summaryAndActions(actions, status: status)
             }
@@ -130,7 +130,7 @@ struct GamePageHero<Top: View>: View {
             StatusDot(kind: status.kind)
             Text(status.title).foregroundStyle(Glass.colour(of: status.kind))
         }
-        MainActionButton(action: actions.mainAction(of: item)).keyboardShortcut("r")
+        MainActionButton(action: actions.mainAction(of: item)).keyboardShortcut("r").tourTarget(.play)
     }
 
     private func screenshots(_ count: Int) -> some View {
@@ -197,6 +197,7 @@ private struct TroubleSummary: View {
                 if !isRetry, case .game = item, model.canTryAnotherSetup(game) {
                     Button(GameActions.anotherSetupTitle) { model.tryAnotherSetup(for: game) }
                 }
+                Button("Ask AI…") { navigator.dialog = .ask(game) }
                 Button("Report a Problem…") { navigator.dialog = .report(game) }
             }
             .buttonStyle(QuietButtonStyle())
