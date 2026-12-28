@@ -12,6 +12,7 @@ struct RealFirstRunTests {
         .appending(path: "../../../..").standardizedFileURL
     private static let poll = Duration.milliseconds(500)
     private static let settleTime = Duration.seconds(30)
+    private static let slowDownloadLimit = 3_600
 
     @Test(
         .enabled(if: allowsDownloads, "Set RUNTIMEKIT_DOWNLOADS=1 to download the published runtime and store clients"),
@@ -43,7 +44,9 @@ struct RealFirstRunTests {
         try await Self.wait { model.activity(of: client.gameID) != .running && model.problem == nil }
         if client.gameID == SteamClient.gameID {
             let folder = try #require(model.entries.first { $0.id == client.gameID }).gameFolder
-            try await Self.wait { !Self.showsSignInPage(in: folder) && model.problem == nil }
+            try await Self.wait(limit: Self.slowDownloadLimit) {
+                !Self.showsSignInPage(in: folder) && model.problem == nil
+            }
             #expect(Self.showsSignInPage(in: folder))
         }
         try await Task.sleep(for: Self.settleTime)
