@@ -2,8 +2,8 @@
 
 set -euo pipefail
 
-readonly version="0.3.2"
-readonly checksum="ed1fb41c979f2afce4480a9b17b197a553bbaed61d1a7db9bbf0c4d14d601d52"
+readonly version="0.3.3"
+readonly checksum="efb11b3fe89921f8b76a6b67fbf00c3d0babc8fd2357ac83a427df7245d58894"
 readonly download="https://github.com/buricodes/susi/releases/download/v$version/Susi.dmg"
 readonly identifier="dev.susi.app"
 readonly minimum_macos=15
