@@ -30,7 +30,7 @@ struct SidebarView: View {
                             ForEach(downloading) { SidebarDownload(row: $0) }
                         }
                     }
-                    StoresSection()
+                    StoresSection(selection: selection)
                     if !active.isEmpty || !model.activeEpicGames.isEmpty {
                         VStack(alignment: .leading, spacing: 8) {
                             SidebarHeading(title: "Active now")
@@ -86,7 +86,7 @@ struct SidebarView: View {
     }
 
     private func row(_ section: Navigator.Section, icon: GlassIcon, count: Int?) -> some View {
-        let isSelected = navigator.section == section
+        let isSelected = navigator.section == section && navigator.openStore == nil
         return Button {
             withAnimation(Glass.motion) { navigator.show(section) }
         } label: {
@@ -103,17 +103,23 @@ struct SidebarView: View {
             .foregroundStyle(isSelected ? Glass.ink : Glass.ink.opacity(0.8))
             .background {
                 if isSelected {
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .fill(
-                            LinearGradient(colors: [Glass.selected, .clear], startPoint: .leading, endPoint: .trailing)
-                        )
-                        .matchedGeometryEffect(id: "selection", in: selection)
+                    SidebarSelection(namespace: selection)
                 }
             }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+}
+
+private struct SidebarSelection: View {
+    let namespace: Namespace.ID
+
+    var body: some View {
+        RoundedRectangle(cornerRadius: 12, style: .continuous)
+            .fill(LinearGradient(colors: [Glass.selected, .clear], startPoint: .leading, endPoint: .trailing))
+            .matchedGeometryEffect(id: "selection", in: namespace)
     }
 }
 
@@ -139,6 +145,7 @@ private struct SidebarHeading: View {
 private struct StoresSection: View {
     @Environment(AppModel.self) private var model
     @Environment(Navigator.self) private var navigator
+    let selection: Namespace.ID
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -154,12 +161,14 @@ private struct StoresSection: View {
     @ViewBuilder
     private func store(_ store: LibraryStore, isSetUp: Bool, client: ClientSetupDialog.Client) -> some View {
         if isSetUp {
-            StoreTile(store: store, detail: detail(of: store)) {
-                navigator.show(.library)
-                navigator.open(store.launcher)
+            StoreTile(store: store, detail: detail(of: store), selection: selection) {
+                withAnimation(Glass.motion) {
+                    navigator.show(.library)
+                    navigator.open(store.launcher)
+                }
             }
         } else {
-            StoreTile(store: store, detail: "Not set up") {
+            StoreTile(store: store, detail: "Not set up", selection: selection) {
                 navigator.dialog = .setUp(client)
             }
         }
@@ -182,16 +191,19 @@ private struct StoresSection: View {
 
 private struct StoreTile: View {
     @Environment(AppModel.self) private var model
+    @Environment(Navigator.self) private var navigator
     @State private var isHovered = false
     @State private var isConfirmingClose = false
     let store: LibraryStore
     let detail: String
+    let selection: Namespace.ID
     let action: () -> Void
 
     var body: some View {
         let isSetUp = model.entries.contains { $0.id == store.launcher }
         let activity = model.activity(of: store.launcher)
         let isBusy = activity == .running && model.isUsingLotsOfPower(store)
+        let isSelected = navigator.openStore == store
         HStack(spacing: 8) {
             Button(action: action) {
                 HStack(spacing: 11) {
@@ -224,6 +236,7 @@ private struct StoreTile: View {
             }
             .buttonStyle(.plain)
             .help(isSetUp ? "Open \(store.title)" : "Set up \(store.title)")
+            .accessibilityAddTraits(isSelected ? .isSelected : [])
             if isSetUp, activity == .running {
                 Button {
                     if model.runningGames(of: store).isEmpty {
@@ -242,7 +255,15 @@ private struct StoreTile: View {
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 7)
-        .background(isHovered ? Glass.selected : .clear, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .background {
+            if isSelected {
+                SidebarSelection(namespace: selection)
+            }
+        }
+        .background(
+            isHovered && !isSelected ? Glass.selected : .clear,
+            in: RoundedRectangle(cornerRadius: 12, style: .continuous)
+        )
         .onHover { isHovered = $0 }
         .closeStoreConfirmation(store, isPresented: $isConfirmingClose)
     }

@@ -67,6 +67,10 @@ final class Navigator {
     var selectedRuntime: URL?
     var selectedLaunch: GameID?
 
+    var openStore: LibraryStore? {
+        LibraryStore.allCases.first { $0.launcher == openGame }
+    }
+
     func show(_ newSection: Section) {
         section = newSection
         openGame = nil

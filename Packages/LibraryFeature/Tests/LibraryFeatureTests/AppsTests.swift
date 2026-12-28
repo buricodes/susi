@@ -71,4 +71,15 @@ struct AppsTests {
         navigator.open(GameID("game"))
         #expect(navigator.section == .library)
     }
+
+    @Test func knowsWhichStoresPageIsOpen() {
+        let navigator = Navigator()
+        navigator.open(LibraryStore.epic.launcher)
+        #expect(navigator.openStore == .epic)
+        navigator.open(GameID("game"))
+        #expect(navigator.openStore == nil)
+        navigator.open(LibraryStore.steam.launcher)
+        navigator.show(.library)
+        #expect(navigator.openStore == nil)
+    }
 }
