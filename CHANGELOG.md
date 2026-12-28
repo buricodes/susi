@@ -4,6 +4,8 @@ What changed for people who use Susi, newest first. Versions follow [Semantic Ve
 
 ## Unreleased
 
+## 0.3.2 (2026-12-28)
+
 ### Added
 
 * Click a screenshot on a game's page to see it large. Click it again to bring the game's own picture back.
