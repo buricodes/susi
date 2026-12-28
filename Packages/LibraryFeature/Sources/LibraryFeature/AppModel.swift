@@ -70,6 +70,7 @@ public final class AppModel {
     var activeInstaller: GameInstaller?
     var catalogue = ProfileCatalogue(profiles: [])
     var steamUpdateRestarts = 0
+    @ObservationIgnored var steamUpdateWatch: Task<Void, Never>?
     var handedOverGames: Set<GameID> = []
     var busyStores: Set<LibraryStore> = []
 

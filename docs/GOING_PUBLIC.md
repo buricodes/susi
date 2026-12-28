@@ -19,4 +19,4 @@ What has to be true before the repository goes public and before a runtime downl
 | DXMT v0.80 notice | Included, with LLVM's, DXBCParser's and NVAPI's (`Spikes/wine-build/notices/`, copied by `install-dxmt.sh`). |
 | Corresponding source | `Scripts/package-sources.sh` packs every source archive, the patches and the build scripts; published in the same release as the runtime. |
 | Hosting | Releases of this repository (`Runtimes/runtimes.json`). |
-| Signing and notarisation | Not yet: 0.2.0 is signed ad hoc, so users approve it once in System Settings. Needs an Apple Developer account. |
+| Signing and notarisation | Not yet: releases are signed ad hoc, so users approve it once in System Settings. Needs an Apple Developer account. |

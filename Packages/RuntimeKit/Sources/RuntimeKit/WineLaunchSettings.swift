@@ -43,7 +43,7 @@ struct WineLaunchSettings {
         let previousPrograms =
             (try? String(contentsOf: prefix.appending(path: Self.programListFile), encoding: .utf8))?
             .split(separator: "\n").map(String.init).filter(GraphicsConfiguration.isSafeProgramName) ?? []
-        var lines = Self.crashDialogSetting
+        var lines = Self.crashDialogSetting + WindowsFonts.registration(in: prefix)
         lines += previousPrograms.flatMap {
             [#"[-HKEY_CURRENT_USER\Software\Wine\AppDefaults\\#($0)\DllOverrides]"#, ""]
         }

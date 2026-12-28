@@ -224,6 +224,9 @@ extension AppModel {
                 return
             }
             activities[SteamClient.gameID] = .running
+            if let client = entries.first(where: { $0.id == SteamClient.gameID }) {
+                watchSteamUpdate(of: client)
+            }
             _ = try await steam.waitUntilClientClosed()
             activities[SteamClient.gameID] = .closed
         } catch {
@@ -231,7 +234,7 @@ extension AppModel {
         }
     }
 
-    private func steamController() async throws -> SteamController {
+    func steamController() async throws -> SteamController {
         guard let prefix = try await prefixes.prefix(for: SteamClient.gameID) else {
             throw SteamError.notSetUp
         }

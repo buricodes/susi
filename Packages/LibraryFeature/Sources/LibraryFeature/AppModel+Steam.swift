@@ -72,16 +72,22 @@ extension AppModel {
 
     func watchSteamUpdate(of entry: LibraryEntry) {
         let log = entry.gameFolder.appending(path: SteamUpdateWatchdog.logRelativePath)
-        Task {
+        steamUpdateWatch?.cancel()
+        steamUpdateWatch = Task {
             var watchdog = SteamUpdateWatchdog(startedAt: .now)
             while activity(of: entry.id) == .running {
                 try? await Task.sleep(for: SteamUpdateWatchdog.checkInterval)
+                guard !Task.isCancelled else {
+                    return
+                }
                 let text = (try? String(contentsOf: log, encoding: .utf8)) ?? ""
                 switch watchdog.check(log: text, at: .now) {
                 case .keepWaiting:
                     continue
                 case .finished:
                     steamUpdateRestarts = 0
+                    return
+                case .stalled where isAnySteamGameActive:
                     return
                 case .stalled:
                     await restartStalledSteam(entry.id)
@@ -91,8 +97,12 @@ extension AppModel {
         }
     }
 
+    private var isAnySteamGameActive: Bool {
+        entries.contains { $0.steamAppID != nil && activity(of: $0.id).isActive }
+    }
+
     private func restartStalledSteam(_ game: GameID) async {
-        guard steamUpdateRestarts < SteamUpdateWatchdog.restartLimit, let supervisor = runningSupervisors[game] else {
+        guard steamUpdateRestarts < SteamUpdateWatchdog.restartLimit else {
             steamUpdateRestarts = 0
             problem = Self.steamUpdateGaveUp
             return
@@ -100,7 +110,11 @@ extension AppModel {
         steamUpdateRestarts += 1
         activities[game] = .stopping
         do {
-            _ = try await supervisor.stop(game)
+            if let supervisor = runningSupervisors[game] {
+                _ = try await supervisor.stop(game)
+            } else {
+                try await steamController().terminateEverything()
+            }
         } catch {
             report(error)
             return

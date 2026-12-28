@@ -42,4 +42,21 @@ final class WindowsFontsTests {
 
         #expect(try String(contentsOf: windows.appending(path: "Arial.ttf"), encoding: .utf8) == "own")
     }
+
+    @Test func registersTheFontsInTheFolderSoProgramsFindThem() throws {
+        let prefix = root.appending(path: "prefix")
+        #expect(WindowsFonts.registration(in: prefix).isEmpty)
+        try FileManager.default.createDirectory(at: windows, withIntermediateDirectories: true)
+        try WindowsFonts.link(from: source, in: prefix)
+
+        let values = [#""Arial (TrueType)"="Arial.ttf""#, #""Arial Bold (TrueType)"="Arial Bold.ttf""#, ""]
+        #expect(
+            WindowsFonts.registration(in: prefix)
+                == [#"[HKEY_LOCAL_MACHINE\Software\Microsoft\Windows NT\CurrentVersion\Fonts]"#] + values
+                + [#"[HKEY_LOCAL_MACHINE\Software\Microsoft\Windows\CurrentVersion\Fonts]"#] + values
+                + [
+                    #"[HKEY_CURRENT_USER\Software\Wine\Fonts\External Fonts]"#, #""Arial (TrueType)"=-"#,
+                    #""Arial Bold (TrueType)"=-"#, "",
+                ])
+    }
 }
