@@ -27,7 +27,7 @@ If Susi says Rosetta 2 is missing, run `softwareupdate --install-rosetta` in Ter
 
 ### Update
 
-Quit Susi and run the same Terminal command again. Your games and settings stay as they are. What is new is in the [changelog](CHANGELOG.md).
+Susi looks for a new version once a day and asks before installing it. On 0.2.1 or older, quit Susi and run the same Terminal command again. Your games and settings stay as they are. What is new is in the [changelog](CHANGELOG.md).
 
 <p align="center"><img src="https://playsusi.xyz/app/library.webp" width="820" alt="The Susi library: Cyberpunk 2077 across the top with a Play button, and Control, God of War, Stardew Valley and Terraria below it"><br><sub>An example library, not a list of tested games. See the results below. Game names and artwork belong to their owners.</sub></p>
 
@@ -93,6 +93,7 @@ Susi can download the Wine runtime for you. To build it yourself, follow the gui
 * Architecture: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 * Security policy and threat model: [SECURITY.md](SECURITY.md)
 * Roadmap: [docs/ROADMAP.md](docs/ROADMAP.md)
+* How Susi was built: [docs/HISTORY.md](docs/HISTORY.md)
 * Game test notes: [docs/GAME_TESTS.md](docs/GAME_TESTS.md)
 * What cannot run (anti cheat, DRM, launchers): [docs/UNSUPPORTED.md](docs/UNSUPPORTED.md)
 * Building from source: [docs/BUILDING.md](docs/BUILDING.md)
