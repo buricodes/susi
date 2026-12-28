@@ -25,6 +25,10 @@ Or install it by hand:
 
 If Susi says Rosetta 2 is missing, run `softwareupdate --install-rosetta` in Terminal, then open Susi again.
 
+### Update
+
+Quit Susi and run the same Terminal command again. Your games and settings stay as they are. What is new is in the [changelog](CHANGELOG.md).
+
 <p align="center"><img src="https://playsusi.xyz/app/library.webp" width="820" alt="The Susi library: Cyberpunk 2077 across the top with a Play button, and Control, God of War, Stardew Valley and Terraria below it"><br><sub>An example library, not a list of tested games. See the results below. Game names and artwork belong to their owners.</sub></p>
 
 ## Try your game and tell us

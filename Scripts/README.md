@@ -99,7 +99,14 @@ What `curl -fsSL https://playsusi.xyz/install | bash` runs. Downloads the releas
 * **Changes** only `Susi.app` in that folder. It works in a temporary folder beside it, which it removes at the end.
 * Stops without changing anything on an unsupported Mac, while Susi is open, when the fingerprint is wrong, or when another app has the same name.
 * The last line calls `main`, so a download that is cut off runs nothing.
-* **At every release:** publish the release first, then set `version` and `checksum` to the new version and the fingerprint that `make dmg` printed, and run the command once.
+* `release.sh` sets its version and fingerprint at every release.
+
+## `release.sh` (`make release`, `make publish`)
+
+Makes a release in two steps, so that the maintainer can try the draft in between (`docs/MAINTAINING.md`). Needs `gh`, signed in.
+
+* **`prepare <version>`** stops unless `main` is clean, equal to GitHub's and has notes for the version in `CHANGELOG.md`. It runs the build, tests and lint, raises the version and build number in `App/Info.plist`, builds `build/Susi.dmg`, updates `install.sh`, commits those two files and creates a draft release with the notes and `docs/release-install-notes.md`.
+* **`publish <version>`** downloads the draft's file, compares it with the fingerprint in `install.sh`, pushes `main` and makes the release public and latest.
 
 ## `real-tests.sh` (regression routine, `docs/TESTING.md` section 2.5)
 

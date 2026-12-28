@@ -1,0 +1,20 @@
+# Changelog
+
+What changed for people who use Susi, newest first. Versions follow [Semantic Versioning](https://semver.org): the last number goes up for fixes, the middle one for new features. While Susi is below 1.0, a middle number can also change how something works.
+
+## Unreleased
+
+### Added
+
+* A Terminal command that installs or updates Susi.
+
+## 0.2.1 (2026-12-28)
+
+### Fixed
+
+* Steam's sign in page appears in new installs. In 0.2.0 it stayed on its loading spinner. Existing setups are repaired the next time Steam is opened from Susi.
+* Steam's first update is watched, and restarted if it gets stuck, also after Steam restarts itself.
+
+## 0.2.0 (2026-12-28)
+
+First public alpha.

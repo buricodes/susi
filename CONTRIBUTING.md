@@ -77,6 +77,7 @@ We close pull requests that nobody has run.
 - [ ] It does one thing.
 - [ ] `make build`, `make test` and `make lint` pass. GitHub runs them too.
 - [ ] For a game: what happened before, what happens now, your Mac, macOS and game version, and how long you played. A screenshot or short clip helps.
+- [ ] If people will notice the change: a line under "Unreleased" in [`CHANGELOG.md`](CHANGELOG.md).
 - [ ] For code: tests, and a plain note of anything you could not test.
 - [ ] The checklist in the pull request template is filled in.
 
@@ -94,4 +95,4 @@ Found a security problem? Follow [SECURITY.md](SECURITY.md) instead of opening a
 
 ## Be kind
 
-We follow the [Contributor Covenant 2.1](https://www.contributor-covenant.org/version/2/1/code_of_conduct/). Be patient and assume good faith. Please write documentation and app text in UK English.
+We follow the [Contributor Covenant](CODE_OF_CONDUCT.md). Be patient and assume good faith. Please write documentation and app text in UK English.

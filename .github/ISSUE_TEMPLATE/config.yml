@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security problem
+    url: https://github.com/buricodes/susi/security/advisories/new
+    about: Please report these privately, not as an issue.
+  - name: Will my game work?
+    url: https://github.com/buricodes/susi/blob/main/docs/COMPATIBILITY.md
+    about: Games tested so far. If yours is not there, try it and send a compatibility report.

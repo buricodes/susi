@@ -28,6 +28,7 @@ Do not build features that belong to a later phase. When a phase gate passes, th
 | Architectural decisions | `docs/adr/` |
 | Terminology | `docs/GLOSSARY.md` |
 | Building from source | `docs/BUILDING.md` |
+| Releases and looking after the project | `docs/MAINTAINING.md` |
 
 If documents disagree, `SECURITY.md` wins, then `docs/PRD.md`, then accepted ADRs, then everything else. Flag the conflict to the maintainer.
 
@@ -98,6 +99,8 @@ Keep this section accurate whenever the `Makefile` changes.
 | `make compatibility` | Regenerates `docs/COMPATIBILITY.md` from `Profiles/` and `test-records/`; `make test` fails while it is out of date |
 | `make app` | Builds `build/Susi.app` (ADR 0009) |
 | `make dmg` | Builds the app and packs it as `build/Susi.dmg` for a release |
+| `make release VERSION=<number>` | Checks everything, sets the version, builds the disk image and saves a draft release (`docs/MAINTAINING.md`) |
+| `make publish VERSION=<number>` | Makes that draft public and pushes `main`; the maintainer's decision |
 | `make run` | Builds and opens the app |
 | `make clean` | Removes build output |
 

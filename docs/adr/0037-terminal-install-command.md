@@ -22,4 +22,4 @@ Releases are signed ad hoc, so people who download `Susi.dmg` in a browser must 
 
 * macOS marks files from browsers as quarantined, and Gatekeeper checks those. `curl` does not add the mark, so Susi opens without Open Anyway. The script removes no mark and changes no setting, but the reader should know that macOS does not check the app this way. `README.md` says so and links to the script.
 * Whoever controls the website or `main` controls what the command runs. A Developer ID signature would let the script check who made the app; until then the fingerprint protects only against a changed release file.
-* Every release must update the version and fingerprint in the script after the release is published (`Scripts/README.md`).
+* Every release must update the version and fingerprint in the script; `Scripts/release.sh` does it.
