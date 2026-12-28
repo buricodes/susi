@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/images/library.jpg" width="820" alt="The Susi library: a large picture of a robot game called Mossbot with a Play button, and rows of game covers below it"></p>
+<p align="center"><img src="https://playsusi.xyz/app/game-page-games.webp" width="820" alt="The page of Red Dead Redemption 2 in Susi, with a Play button, and more games below it"><br><sub>An example library, not a list of tested games. Game names and artwork belong to their owners.</sub></p>
 
 # Help Susi run more games
 
