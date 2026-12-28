@@ -26,5 +26,7 @@
 	<string>Susi lists the Windows programs in your Downloads so you can add one with a click.</string>
 	<key>NSHighResolutionCapable</key>
 	<true/>
+	<key>SusiUpdatePublicKey</key>
+	<string>Wd5A4b9M6ECqO5EOgI9WOhQQsn/iET7rpBRjkUYsNDQ=</string>
 </dict>
 </plist>
