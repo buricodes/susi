@@ -11,7 +11,7 @@ Nothing here needs `sudo`, a paid product or a cloud service.
 | Requirement | Why | How to check |
 |---|---|---|
 | Apple Silicon Mac, macOS 15 or later | Supported platform (ADR 0006) | Apple menu, About This Mac |
-| Xcode 16 or later | Swift 6 compiler, swift-format | `xcodebuild -version` |
+| Xcode 26 or later | Swift 6 compiler, swift-format | `xcodebuild -version` |
 | Rosetta 2 | Wine is Intel code | `arch -x86_64 /usr/bin/true && echo ok` |
 | Homebrew | Installs SwiftLint and the Wine build tools | `brew --version` |
 

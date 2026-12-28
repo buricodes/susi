@@ -58,7 +58,7 @@ Games with kernel anti cheat (for example GTA Online) cannot run; see [docs/UNSU
 
 ## Building from source
 
-See [docs/BUILDING.md](docs/BUILDING.md). In short, on an Apple Silicon Mac with macOS 15 or later, Xcode 16 or later and Homebrew:
+See [docs/BUILDING.md](docs/BUILDING.md). In short, on an Apple Silicon Mac with macOS 15 or later, Xcode 26 or later and Homebrew:
 
 ```bash
 make bootstrap && make build && make test && make run
