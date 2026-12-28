@@ -14,6 +14,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - run: brew install mingw-w64 vulkan-headers
+      - run: make fixtures
       - run: make bootstrap
       - run: make build
       - run: make test
