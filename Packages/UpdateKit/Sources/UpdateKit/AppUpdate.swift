@@ -5,7 +5,7 @@ public struct AppUpdate: Sendable, Equatable {
     static let maximumSize = 64 * 1024
     static let fingerprintLength = 64
 
-    private struct Document: Decodable {
+    struct Document: Codable {
         let version: String
         let sha256: String
         let minimumMacOS: Int

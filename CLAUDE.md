@@ -73,6 +73,7 @@ If documents disagree, `SECURITY.md` wins, then `docs/PRD.md`, then accepted ADR
 │   ├── LaunchKit/           # Process supervision and launch pipeline
 │   ├── DiagnosticsKit/      # Logging, redaction, export bundles
 │   ├── PersistenceKit/      # Local storage
+│   ├── UpdateKit/           # Checking, installing and signing new versions of Susi
 │   └── LibraryFeature/      # View models and SwiftUI views per feature
 ├── Profiles/                # Reviewed, versioned game profiles (JSON)
 ├── Schemas/                 # JSON Schema files for profiles

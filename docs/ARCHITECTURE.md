@@ -44,6 +44,7 @@ Dependency rule: arrows point one way only. Feature code depends on kits; kits n
 | `RuntimeKit` | Runtime detection, metadata, adapters, downloads and verification, Rosetta check | CoreModels, DiagnosticsKit, PersistenceKit |
 | `PrefixKit` | Prefix creation, tracking, backup and restore, isolation | CoreModels, RuntimeKit, DiagnosticsKit, PersistenceKit |
 | `LaunchKit` | Launch pipeline, process supervision, stop and cleanup, launch results | all kits above |
+| `UpdateKit` | Finding, checking and installing new versions of Susi, and signing them (ADR 0038) | CoreModels, RuntimeKit |
 | `LibraryFeature` (and other feature packages) | View models and SwiftUI views for each screen | kits |
 | `App` | Entry point, dependency wiring, app lifecycle, menus, settings scene | feature packages |
 

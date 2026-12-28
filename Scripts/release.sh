@@ -30,6 +30,14 @@ release_notes() {
   ' CHANGELOG.md
 }
 
+update_notes() {
+  release_notes | /usr/bin/sed -n 's/^\* //p' | /usr/bin/sed -e 's/\. .*//' -e 's/\.$//'
+}
+
+sign_update() {
+  swift run --quiet --package-path Packages/UpdateKit update-signer "$@"
+}
+
 info_value() {
   /usr/bin/plutil -extract "$1" raw -o - "$info"
 }
@@ -47,6 +55,8 @@ prepare() {
     stop "$tag already exists on GitHub."
   fi
 
+  sign_update public-key >/dev/null || stop "This Mac cannot sign the update."
+
   make build
   make test
   make lint
@@ -62,11 +72,15 @@ prepare() {
   /usr/bin/sed -i '' -e "s/^readonly version=.*/readonly version=\"$version\"/" \
     -e "s/^readonly checksum=.*/readonly checksum=\"$checksum\"/" Scripts/install.sh
 
+  local minimum
+  minimum="$(info_value LSMinimumSystemVersion)"
+  update_notes | sign_update sign "$PWD/$image" "$version" "${minimum%%.*}" "$PWD/build"
+
   git commit --quiet --message "Susi $version" -- "$info" Scripts/install.sh
   {
     release_notes
     /bin/cat docs/release-install-notes.md
-  } | gh release create "$tag" "$image" --repo "$repository" --draft --target main \
+  } | gh release create "$tag" "$image" build/update.json build/update.json.sig --repo "$repository" --draft --target main \
     --title "Susi $version alpha" --notes-file -
   echo "The draft is ready. Try it, then run: make publish VERSION=$version"
 }
