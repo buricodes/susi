@@ -92,6 +92,15 @@ Scripts/package-sources.sh wine-cx26.3-r6 /path/to/source-archives /path/to/outp
 
 Builds the app and packs it with a link to Applications as `build/Susi.dmg`. The app is signed ad hoc, not with a Developer ID, so macOS asks the user to approve it once (`README.md`, Install).
 
+## `install.sh` (ADR 0037)
+
+What `curl -fsSL https://playsusi.xyz/install | bash` runs. Downloads the release named at its top, checks its SHA 256, and puts `Susi.app` in `/Applications`, or in `~/Applications` if the user cannot write there.
+
+* **Changes** only `Susi.app` in that folder. It works in a temporary folder beside it, which it removes at the end.
+* Stops without changing anything on an unsupported Mac, while Susi is open, when the fingerprint is wrong, or when another app has the same name.
+* The last line calls `main`, so a download that is cut off runs nothing.
+* **At every release:** publish the release first, then set `version` and `checksum` to the new version and the fingerprint that `make dmg` printed, and run the command once.
+
 ## `real-tests.sh` (regression routine, `docs/TESTING.md` section 2.5)
 
 Runs every test that uses real Wine: prefixes, launches, installs, freeze detection, hand overs, backups, runtime choice, D3DMetal and runtime installs, plus Steam when `LAUNCHKIT_STEAM_PREFIX` is set.

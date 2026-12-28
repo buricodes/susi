@@ -12,6 +12,12 @@ What does this change and why?
 * Commands run:
 * Tested on hardware (Mac model, macOS version), or "not tested on hardware":
 
+## For a game fix
+
+* Game, version and store:
+* Before this change:
+* With this change, and how long you played:
+
 ## Security checklist
 
 * [ ] No `Process` calls built from strings or through a shell
@@ -28,4 +34,4 @@ What does this change and why?
 
 ## AI assistance
 
-* [ ] Substantial parts were AI generated, and I have reviewed and tested them
+* [ ] Substantial parts were AI generated, and I understand, reviewed and tested them myself

@@ -8,12 +8,28 @@ An open source macOS application that makes it easier to install, configure, lau
 
 ## Install
 
+Paste this into Terminal:
+
+```bash
+curl -fsSL https://playsusi.xyz/install | bash
+```
+
+It downloads Susi, checks the file's fingerprint and puts Susi in Applications. It never asks for your password. Susi is not signed with an Apple Developer ID yet, and macOS does not check apps installed this way, so [read the script](Scripts/install.sh) first if you want to know what it does. Then continue with step 3.
+
+Or install it by hand:
+
 1. Download `Susi.dmg` from the [latest release](https://github.com/buricodes/susi/releases/latest), open it and drag Susi to Applications.
 2. Open Susi. This alpha is not signed with an Apple Developer ID, so macOS blocks it the first time. If you trust it, open System Settings, Privacy & Security, and choose Open Anyway next to Susi. You can also [build it yourself](#building-from-source).
 3. In Susi, choose Get Wine, then Download (about 90 MB). Susi checks the file before installing it in its own folder.
 4. Set up Steam or Epic, or add a Windows program you already have.
 
 If Susi says Rosetta 2 is missing, run `softwareupdate --install-rosetta` in Terminal, then open Susi again.
+
+<p align="center"><img src="docs/images/library.jpg" width="820" alt="The Susi library: a large picture of a robot game called Mossbot with a Play button, and rows of game covers below it"></p>
+
+## Try your game and tell us
+
+Susi gets better every time someone tries a new game. If yours works, share the setup. If it does not, report it or fix it. [How to help](CONTRIBUTING.md) takes you through it, and you do not need to write code.
 
 ## What Susi does
 
@@ -76,7 +92,6 @@ Susi can download the Wine runtime for you. To build it yourself, follow the gui
 * Game test notes: [docs/GAME_TESTS.md](docs/GAME_TESTS.md)
 * What cannot run (anti cheat, DRM, launchers): [docs/UNSUPPORTED.md](docs/UNSUPPORTED.md)
 * Building from source: [docs/BUILDING.md](docs/BUILDING.md)
-* Contributing: [CONTRIBUTING.md](CONTRIBUTING.md)
 * Going public checklist: [docs/GOING_PUBLIC.md](docs/GOING_PUBLIC.md)
 * Getting started with Claude Code: [docs/GETTING_STARTED_WITH_CLAUDE_CODE.md](docs/GETTING_STARTED_WITH_CLAUDE_CODE.md)
 

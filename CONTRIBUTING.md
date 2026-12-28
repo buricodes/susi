@@ -1,48 +1,97 @@
-# Contributing
+<p align="center"><img src="docs/images/library.jpg" width="820" alt="The Susi library: a large picture of a robot game called Mossbot with a Play button, and rows of game covers below it"></p>
 
-Thank you for helping. This project succeeds through careful, reproducible work, and every kind of contribution counts.
+# Help Susi run more games
 
-## Ways to contribute
+**The most useful thing you can do is try a game you own.** So far Susi has been tested on one Mac with a handful of games, so whatever you play is probably news to us.
 
-* **Compatibility reports:** use the compatibility report issue template and follow `docs/TESTING.md`.
-* **Working setups:** when a game runs well, Susi remembers the setup after 10 minutes without freezing. **Game Details, Share Setup…** saves a zip with a draft profile (`Profiles/<id>.json`, always `untested`) and a draft test record (`test-records/<id>/<date>.json`). Fill in every "Fill in" note, set each step to pass or fail for what you saw, then attach the zip to a compatibility report or open a pull request with the two files. A maintainer reproduces it before any status changes; `make compatibility` then updates `docs/COMPATIBILITY.md`.
-* **Bug reports:** use the bug report template with exact versions and redacted diagnostics.
-* **Documentation:** fixes and clarifications are always welcome.
-* **Code:** pick an issue labelled `good first issue` or `help wanted`, or discuss a proposal in an issue first.
+You do not need to write code. If your game works, tell us. If it does not, report it, or fix it and open a pull request.
 
-## Before you write code
+```mermaid
+flowchart LR
+    A[Play your game in Susi] --> B{Does it run well?}
+    B -- Yes --> C[Share Setup]
+    B -- No --> D[Try Another Setup]
+    D -- Works now --> C
+    D -- Still broken --> E[Export Diagnostics]
+    C --> F[Report it, or open a pull request]
+    E --> G[Report it, or fix it]
+```
 
-1. Read `CLAUDE.md` (it applies to humans too), `docs/CODING_STANDARDS.md`, `docs/APPROACH.md` and `SECURITY.md`.
-2. Check `docs/ROADMAP.md`; we do not accept work from future phases yet.
-3. For anything large, open an issue to agree the approach first.
+## 1. Try your game
 
-## Development setup
+1. [Install Susi](README.md#install).
+2. Set up Steam or Epic and install a game you own, or add a Windows program you already have.
+3. Look it up in the [compatibility list](docs/COMPATIBILITY.md) and in [what cannot run](docs/UNSUPPORTED.md). Games with kernel anti cheat will not start, and we do not work around that.
+4. Play for at least 15 minutes. Save, quit, and load your save again.
 
-See `docs/BUILDING.md`. Run `make build`, `make test` and `make lint` before opening a pull request; CI runs the same commands.
+<p align="center"><img src="docs/images/add-a-game.jpg" width="720" alt="The Add a Windows game page, with a Choose File button and room to drop a file"></p>
 
-## Pull requests
+## 2. Tell us what happened
 
-* One concern per pull request.
-* Reference requirement IDs and issues (for example `[FR-LCH-03]`, `Fixes #12`).
-* Include tests. Explain anything you could not test.
-* Complete the security checklist in the pull request template.
-* New dependencies need discussion and a `THIRD_PARTY.md` entry.
+Open the game's page and scroll down to find these buttons. They save a zip on your Mac and upload nothing. For an Epic game, use **Export Diagnostics…** on the Epic Games Launcher's page instead, and describe the setup in your report. Susi removes your user name and home folder from the files, but look through them before you share them.
 
-## AI assisted contributions
+<p align="center"><img src="docs/images/share-and-export.png" width="820" alt="Two parts of a game's page: Last good run with a Share Setup button, and Files with an Export Diagnostics button"></p>
 
-You may use AI tools. You are responsible for every line you submit: you must understand it, have built and tested it, and be able to explain it in review. State in the pull request description if a substantial part was AI generated.
+| Your game | Do this |
+|---|---|
+| **Works** | Play for 10 minutes or more and close it normally, so that Susi remembers the setup. Press **Share Setup…**, fill in the notes marked "Fill in", and attach the zip to a [compatibility report](https://github.com/buricodes/susi/issues/new?template=compatibility_report.md) |
+| **Does not work** | Press **Try Another Setup** if Susi offers it. If the game still fails, press **Export Diagnostics…** and attach the zip to a [compatibility report](https://github.com/buricodes/susi/issues/new?template=compatibility_report.md) |
+| **Works, but Susi itself has a bug** | Send a [bug report](https://github.com/buricodes/susi/issues/new?template=bug_report.md) |
 
-## What we will not accept
+A good report says what you saw, where it stopped, and which Mac, macOS and Susi versions you have. "Black screen after the logo, sound still plays" helps far more than "does not work". Reports about games that fail are as welcome as the ones that work.
 
-* Anything that bypasses DRM, anti cheat or ownership checks.
-* Anything that collects or automates store credentials.
-* Proprietary binaries or copyrighted game assets.
-* Profiles containing commands or scripts.
+## 3. Fix it yourself
 
-## Code of conduct
+Many games need only the right settings, and those live in a small text file called a profile. No Swift needed.
 
-We follow the Contributor Covenant (version 2.1). Be kind, be patient, and assume good faith.
+| The fix is | Where it goes |
+|---|---|
+| Settings for one game: graphics choice, launch options, a Windows component | A profile in [`Profiles/`](Profiles/), in the [profile format](docs/PROFILE_SCHEMA.md), with a test record in [`test-records/`](test-records/). **Share Setup…** writes a draft of both |
+| Something in Susi | The Swift packages in [`Packages/`](Packages/). See the [architecture](docs/ARCHITECTURE.md) |
+| Something in Wine or a graphics layer | Usually best fixed in that project. Tell us, so that Susi can pick it up |
 
-## Language
+To build Susi, follow [Building from source](docs/BUILDING.md). In short:
 
-Use UK English in documentation and UI strings.
+```bash
+git clone https://github.com/buricodes/susi.git
+cd susi
+make bootstrap && make build && make test && make run
+```
+
+Looking for something to start with? A game that is not in the compatibility list yet is the best first contribution. For anything large, open an issue first so that we agree on the approach before you spend your time.
+
+## 4. Use AI if you like, but make it work
+
+You are welcome to use Claude Code, Codex, Cursor or any other AI tool. Point it at [`CLAUDE.md`](CLAUDE.md) and the [coding standards](docs/CODING_STANDARDS.md), which hold the rules for people and AI alike.
+
+The pull request still has to be good, and it is yours:
+
+* **You ran it.** For a game fix, you played the game with your change on a real Mac. An AI saying that it should work is not a test.
+* **You understand it** and can explain every line in review.
+* **You say so.** Tick the AI box in the pull request if AI wrote a substantial part.
+
+We close pull requests that nobody has run.
+
+## 5. Open the pull request
+
+- [ ] It does one thing.
+- [ ] `make build`, `make test` and `make lint` pass. GitHub runs them too.
+- [ ] For a game: what happened before, what happens now, your Mac, macOS and game version, and how long you played. A screenshot or short clip helps.
+- [ ] For code: tests, and a plain note of anything you could not test.
+- [ ] The checklist in the pull request template is filled in.
+
+New games start as `untested`. A maintainer reproduces your result before the status changes, following the [testing guide](docs/TESTING.md).
+
+## What we cannot accept
+
+* Anything that gets around DRM, anti cheat or proof that you own a game.
+* Anything that collects or fills in store passwords.
+* Games, Microsoft files, Apple's D3DMetal, or artwork that is not yours to share.
+* Profiles that contain commands or scripts.
+* New dependencies that were not agreed in an issue first.
+
+Found a security problem? Follow [SECURITY.md](SECURITY.md) instead of opening a public issue.
+
+## Be kind
+
+We follow the [Contributor Covenant 2.1](https://www.contributor-covenant.org/version/2/1/code_of_conduct/). Be patient and assume good faith. Please write documentation and app text in UK English.
