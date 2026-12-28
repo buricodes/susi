@@ -13,6 +13,10 @@ Pick the number: fixes only, raise the last one (0.2.1 to 0.2.2). New features, 
 
 Run `make real-tests` before a release that touches launching, stores or Wine (`docs/TESTING.md` section 2.5).
 
+### The signing key
+
+Susi only installs updates signed with the key in the maintainer's Keychain (ADR 0038). `make release` stops if this Mac does not have it. How to make it and print its public half is in `Packages/UpdateKit/README.md`. Keep a copy outside the repository.
+
 ### If a release is broken
 
 Do not delete it: people may be downloading it. Mark the previous release as latest on GitHub, revert the version commit in `Scripts/install.sh`, then fix the problem and release the next number. Never replace the file of a published release, because its fingerprint is already in use.
