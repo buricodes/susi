@@ -2,7 +2,7 @@
 
 Susi started on 12 October 2026. The first public version came out on 28 December 2026.
 
-This repository's commits start on 28 December, because Susi was built in a private repository until then. That repository holds 164 commits over 19 days of work: 138 in October, 21 in November and 5 in December. It stays private, mainly because its commits carry a personal email address. The dates below come from it.
+Until 28 December it was built in a private repository. Those commits are part of this repository too: 137 in October, 21 in November and the rest in December, over 19 days of work. When they were joined to this one, a personal email address, two private note paths and tool credit lines were removed, and other products' names were taken out of the commit messages.
 
 ## October: does it work at all?
 
