@@ -4,8 +4,8 @@ import UniformTypeIdentifiers
 public struct PreferencesPage: View {
     static let d3dmetalExplanation =
         "D3DMetal is Apple’s DirectX 12 translation from the Game Porting Toolkit, downloaded from developer.apple.com "
-        + "with an Apple ID. Susi checks Apple’s signature and keeps a copy only on this Mac. Runtimes built from "
-        + "CrossOver’s source use it for DirectX 12 games."
+        + "with an Apple ID. Susi checks Apple’s signature and keeps a copy only on this Mac. Susi’s own Wine "
+        + "uses it for DirectX 12 games."
     static let toolkitPage = URL(string: "https://developer.apple.com/games/game-porting-toolkit/")
 
     private enum Choice {

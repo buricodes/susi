@@ -27,7 +27,7 @@
     "status": "untested",
     "knownIssues": [
       {
-        "summary": "Needs imported D3DMetal and a runtime built with CodeWeavers' MoltenVK; the Rockstar launcher uses Wine's own graphics, Social Club and the game use D3DMetal",
+        "summary": "Needs imported D3DMetal and Susi's own Wine; the Rockstar launcher uses Wine's own graphics, Social Club and the game use D3DMetal",
         "severity": "major"
       },
       {

@@ -20,7 +20,7 @@ struct WindowsUserFolderTests {
     }
 
     @Test func opensTheUsersFolderWhenThereAreSeveral() throws {
-        try makeUsers(["Public", "someone", "crossover"])
+        try makeUsers(["Public", "someone", "another"])
         #expect(WindowsUserFolder.location(in: wineprefix)?.lastPathComponent == "users")
     }
 

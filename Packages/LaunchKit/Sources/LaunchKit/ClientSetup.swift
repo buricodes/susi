@@ -9,7 +9,7 @@ public struct ClientSetup: Sendable, Equatable {
     public let clientRelativePath: String
     public let graphicsBackend: GraphicsBackend
     public let programBackends: [String: GraphicsBackend]
-    public let prefersCrossOverRuntime: Bool
+    public let prefersD3DMetalRuntime: Bool
     public var components: [WindowsComponentID] = []
 
     public static func isClient(_ game: GameID) -> Bool {
@@ -21,7 +21,7 @@ extension SteamClient {
     public static let setup = ClientSetup(
         gameID: gameID, displayName: displayName, installerAddress: installerAddress, installerHosts: installerHosts,
         silentInstall: silentInstall, clientRelativePath: clientRelativePath, graphicsBackend: graphicsBackend,
-        programBackends: programBackends, prefersCrossOverRuntime: false)
+        programBackends: programBackends, prefersD3DMetalRuntime: false)
 }
 
 public enum RockstarLauncher {
@@ -31,7 +31,7 @@ public enum RockstarLauncher {
         installerAddress: "https://gamedownloads.rockstargames.com/public/installer/Rockstar-Games-Launcher.exe",
         installerHosts: ["gamedownloads.rockstargames.com"], silentInstall: ["/quiet", "/norestart"],
         clientRelativePath: "drive_c/Program Files/Rockstar Games/Launcher/Launcher.exe", graphicsBackend: .wined3d,
-        programBackends: [:], prefersCrossOverRuntime: true)
+        programBackends: [:], prefersD3DMetalRuntime: true)
 }
 
 public enum EpicGamesLauncher {
@@ -45,5 +45,5 @@ public enum EpicGamesLauncher {
         clientRelativePath: "drive_c/Program Files/Epic Games/Launcher/Portal/Binaries/Win64/EpicGamesLauncher.exe",
         graphicsBackend: .dxmt,
         programBackends: ["EpicGamesLauncher.exe": .wined3d, "EpicWebHelper.exe": .wined3d],
-        prefersCrossOverRuntime: true, components: [.wineMono])
+        prefersD3DMetalRuntime: true, components: [.wineMono])
 }

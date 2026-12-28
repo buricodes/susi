@@ -8,14 +8,14 @@ import Testing
 @MainActor
 struct RealD3DMetalTests {
     private nonisolated static let environment = ProcessInfo.processInfo.environment
-    private nonisolated static let installation = environment["LIBRARYFEATURE_CROSSOVER_WINE"]
+    private nonisolated static let installation = environment["LIBRARYFEATURE_D3DMETAL_WINE"]
     private nonisolated static let diskImage = environment["RUNTIMEKIT_GPTK_DMG"]
     private static let fixtures = URL(filePath: #filePath).deletingLastPathComponent()
         .appending(path: "../../../../TestFixtures/WindowsPrograms/build").standardizedFileURL
 
     private nonisolated static let isSetUp = installation != nil && diskImage != nil
     private nonisolated static let setUpNote: Comment =
-        "Set LIBRARYFEATURE_CROSSOVER_WINE (a CrossOver source runtime) and RUNTIMEKIT_GPTK_DMG"
+        "Set LIBRARYFEATURE_D3DMETAL_WINE (a runtime that supports D3DMetal) and RUNTIMEKIT_GPTK_DMG"
 
     @Test(.enabled(if: isSetUp, setUpNote))
     func importsD3DMetalAndRunsADirect3D12GameOnIt() async throws {

@@ -136,7 +136,7 @@ private struct RuntimeDetail: View {
             Stat(title: "Wine version", value: info.version),
             Stat(title: "Architecture", value: info.architectures.map(\.rawValue).sorted().joined(separator: ", ")),
         ]
-        if model.makeRuntime(status.installation).isCrossOverBased {
+        if model.makeRuntime(status.installation).supportsD3DMetal {
             facts.append(Stat(title: "DirectX 12", value: model.hasD3DMetal ? "D3DMetal" : "Not imported"))
         }
         return facts
@@ -146,7 +146,7 @@ private struct RuntimeDetail: View {
     private var problems: some View {
         switch status.health {
         case .healthy:
-            if model.makeRuntime(status.installation).isCrossOverBased, !model.hasD3DMetal {
+            if model.makeRuntime(status.installation).supportsD3DMetal, !model.hasD3DMetal {
                 GlassNotice(tone: .note) {
                     HStack {
                         Text("DirectX 12 needs D3DMetal.")

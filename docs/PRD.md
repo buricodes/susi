@@ -15,7 +15,7 @@ Requirement IDs (for example `FR-LCH-03`) are stable. Reference them in issues, 
 
 ### 1.1 Product
 
-An open source, native macOS application that makes it easier to install, configure, launch and manage Windows games, and since version 1.2 ordinary Windows apps, on Apple Silicon Macs. It combines existing compatibility technology with a purpose built interface and game management system, inspired by products such as CodeWeavers CrossOver.
+An open source, native macOS application that makes it easier to install, configure, launch and manage Windows games, and since version 1.2 ordinary Windows apps, on Apple Silicon Macs. It combines existing compatibility technology with a purpose built interface and game management system.
 
 The product prioritises accessibility, ease of use, reproducibility and transparency. Users should not need to understand Wine configuration, graphics translation, Windows prefixes or runtime dependencies to attempt to play a supported game.
 

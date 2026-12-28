@@ -87,7 +87,7 @@ CI cannot run Wine, so these are run by hand. `make real-tests` runs every real 
 | Change | Run |
 |---|---|
 | Any change to `LaunchKit`, `PrefixKit`, `RuntimeKit` or the launch flow in `LibraryFeature` | `make real-tests` |
-| A new or rebuilt Wine runtime | `make real-tests` with `RUNTIMEKIT_WINE` or `LIBRARYFEATURE_CROSSOVER_WINE` pointing at it, and `make spike-wine WINE=… LABEL=…` |
+| A new or rebuilt Wine runtime | `make real-tests` with `RUNTIMEKIT_WINE` or `LIBRARYFEATURE_D3DMETAL_WINE` pointing at it, and `make spike-wine WINE=… LABEL=…` |
 | A new packed runtime | `make real-tests` with `LIBRARYFEATURE_RUNTIME_ARCHIVE` set |
 | Steam integration | `make real-tests` with `LAUNCHKIT_STEAM_PREFIX` and `LAUNCHKIT_STEAM_APP_ID` set (needs the maintainer's signed in Steam) |
 | A profile or test record | `make compatibility`, then the game's test protocol (2.1) |

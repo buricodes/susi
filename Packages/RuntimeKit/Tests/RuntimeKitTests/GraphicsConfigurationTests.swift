@@ -71,7 +71,7 @@ struct GraphicsConfigurationTests {
     }
 
     private func d3dmetalRuntime() throws -> WineRuntime {
-        let marker = fixture.installation.appending(path: WineRuntime.crossOverMarker)
+        let marker = fixture.installation.appending(path: WineRuntime.d3dmetalSupportMarker)
         try FileManager.default.createDirectory(
             at: marker.deletingLastPathComponent(), withIntermediateDirectories: true)
         try Data().write(to: marker)

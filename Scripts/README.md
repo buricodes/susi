@@ -116,6 +116,6 @@ Runs every test that uses real Wine: prefixes, launches, installs, freeze detect
 make real-tests
 ```
 
-* Uses `RUNTIMEKIT_WINE`, `LIBRARYFEATURE_CROSSOVER_WINE` and `RUNTIMEKIT_GPTK_DMG` when set, otherwise the maintainer's usual paths if they exist (`~/Wine/wine-11.0-dxmt-exports`, `~/Wine/wine-cx26.3-r2`, Apple's toolkit 3.0 disk image in Downloads); tests whose setting is missing are skipped.
+* Uses `RUNTIMEKIT_WINE`, `LIBRARYFEATURE_D3DMETAL_WINE` and `RUNTIMEKIT_GPTK_DMG` when set, otherwise the maintainer's usual paths if they exist (`~/Wine/wine-11.0-dxmt-exports`, `~/Wine/wine-cx26.3-r2`, Apple's toolkit 3.0 disk image in Downloads); tests whose setting is missing are skipped.
 * Changes nothing outside temporary folders, except that the D3DMetal test mounts Apple's disk image read only for a moment. Small test windows open and close by themselves.
 

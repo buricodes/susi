@@ -39,7 +39,7 @@ extension AppModel {
     private func runSetup(of client: ClientSetup) async {
         let downloader = InstallerDownloader(folder: environment.downloadsFolder, allowedHosts: client.installerHosts)
         await refreshRuntimes()
-        let runtime = client.prefersCrossOverRuntime ? crossOverRuntime : nil
+        let runtime = client.prefersD3DMetalRuntime ? d3dmetalRuntime : nil
         do {
             let installer = try await downloader.download(client.installerAddress)
             await runInstall(
@@ -58,12 +58,12 @@ extension AppModel {
         }
     }
 
-    private var crossOverRuntime: URL? {
+    private var d3dmetalRuntime: URL? {
         runtimeStatuses.first { status in
             guard case .healthy = status.health else {
                 return false
             }
-            return makeRuntime(status.installation).isCrossOverBased
+            return makeRuntime(status.installation).supportsD3DMetal
         }?.installation
     }
 

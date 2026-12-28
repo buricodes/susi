@@ -13,7 +13,7 @@ set_if_present() {
 }
 
 set_if_present RUNTIMEKIT_WINE "$HOME/Wine/wine-11.0-dxmt-exports"
-set_if_present LIBRARYFEATURE_CROSSOVER_WINE "$HOME/Wine/wine-cx26.3-r2"
+set_if_present LIBRARYFEATURE_D3DMETAL_WINE "$HOME/Wine/wine-cx26.3-r2"
 set_if_present LAUNCHKIT_PROGRAM_ARGUMENTS_WINE "$HOME/Wine/wine-cx26.3-r5"
 set_if_present RUNTIMEKIT_GPTK_DMG "$HOME/Downloads/Evaluation_environment_for_Windows_games_3.0.dmg"
 echo "LIBRARYFEATURE_RUNTIME_ARCHIVE=${LIBRARYFEATURE_RUNTIME_ARCHIVE:-not set, the runtime install test is skipped}"

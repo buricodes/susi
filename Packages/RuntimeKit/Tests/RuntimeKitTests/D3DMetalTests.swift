@@ -37,8 +37,8 @@ struct D3DMetalTests {
         }
     }
 
-    private func markCrossOver() throws {
-        let marker = fixture.installation.appending(path: WineRuntime.crossOverMarker)
+    private func markD3DMetalSupport() throws {
+        let marker = fixture.installation.appending(path: WineRuntime.d3dmetalSupportMarker)
         try FileManager.default.createDirectory(
             at: marker.deletingLastPathComponent(), withIntermediateDirectories: true)
         try Data().write(to: marker)
@@ -63,7 +63,7 @@ struct D3DMetalTests {
 
     @Test func givesDLSSItsOwnFolderAndUsesItOnlyForLaunchesThatAskForIt() async throws {
         try makeToolkitVolume(adding: Array(D3DMetalLibraries.dlssRelativePaths.keys))
-        try markCrossOver()
+        try markD3DMetalSupport()
         let libraries = try importer().copyLibraries(from: mountPoint, into: destination)
         #expect(libraries.hasDLSS)
         let ngx = destination.appending(path: "dlss/x86_64-windows/nvngx.dll")
@@ -127,7 +127,7 @@ struct D3DMetalTests {
         #expect(arguments.last?.first == "detach")
     }
 
-    @Test func crossOverRuntimesUseOpenGLForWinesOwnDirect3DAndTheImportedD3DMetal() throws {
+    @Test func d3dmetalRuntimesUseOpenGLForWinesOwnDirect3DAndTheImportedD3DMetal() throws {
         try makeToolkitVolume()
         let libraries = try importer().copyLibraries(from: mountPoint, into: destination)
         let plain = command(WineRuntime(installation: fixture.installation, d3dmetal: libraries))
@@ -135,25 +135,25 @@ struct D3DMetalTests {
         #expect(plain.environment["WINE_D3D_CONFIG"] == nil)
         #expect(plain.environment["WINEMSYNC"] == nil)
 
-        try markCrossOver()
+        try markD3DMetalSupport()
         let unused = command(WineRuntime(installation: fixture.installation, d3dmetal: libraries))
         #expect(unused.environment["WINEDLLPATH_PREPEND"] == nil)
         #expect(unused.environment["WINEMSYNC"] == "1")
         try Data().write(to: fixture.root.appending(path: WineLaunchSettings.d3dmetalMarker))
-        let crossOver = command(WineRuntime(installation: fixture.installation, d3dmetal: libraries))
-        #expect(crossOver.environment["WINE_D3D_CONFIG"] == "renderer=gl")
-        #expect(crossOver.environment["WINEMSYNC"] == "1")
-        #expect(crossOver.environment["WINEDLLPATH_PREPEND"] == destination.appending(path: "wine").path)
-        #expect(crossOver.environment["WINEDLLPATH"] == nil)
+        let supported = command(WineRuntime(installation: fixture.installation, d3dmetal: libraries))
+        #expect(supported.environment["WINE_D3D_CONFIG"] == "renderer=gl")
+        #expect(supported.environment["WINEMSYNC"] == "1")
+        #expect(supported.environment["WINEDLLPATH_PREPEND"] == destination.appending(path: "wine").path)
+        #expect(supported.environment["WINEDLLPATH"] == nil)
         #expect(
-            crossOver.environment["CX_APPLEGPTK_LIBD3DSHARED_PATH"]
+            supported.environment["CX_APPLEGPTK_LIBD3DSHARED_PATH"]
                 == destination.appending(path: "external/libd3dshared.dylib").path)
         let withoutToolkit = command(WineRuntime(installation: fixture.installation))
         #expect(withoutToolkit.environment["WINEDLLPATH_PREPEND"] == nil)
     }
 
-    @Test func runtimesWithCodeWeaversMoltenVKKeepWinesVulkanRenderer() throws {
-        try markCrossOver()
+    @Test func runtimesWithTheVulkanRendererMarkerKeepWinesVulkanRenderer() throws {
+        try markD3DMetalSupport()
         let marker = fixture.installation.appending(path: WineRuntime.vulkanRendererMarker)
         try Data().write(to: marker)
         let launch = command(WineRuntime(installation: fixture.installation))
@@ -166,7 +166,7 @@ struct D3DMetalTests {
         #expect(plain.environment["ROSETTA_ADVERTISE_AVX"] == nil)
         #expect(plain.environment["DOTNET_EnableWriteXorExecute"] == nil)
 
-        try markCrossOver()
+        try markD3DMetalSupport()
         let marked = command(WineRuntime(installation: fixture.installation))
         #expect(marked.environment["ROSETTA_ADVERTISE_AVX"] == "1")
         #expect(marked.environment["DOTNET_EnableWriteXorExecute"] == "0")

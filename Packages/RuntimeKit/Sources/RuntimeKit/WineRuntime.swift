@@ -12,7 +12,7 @@ public struct WineRuntime: CompatibilityRuntime {
     static let componentListFile = ".susi-components"
     static let componentRegistry = WineRegistryFile(name: "susi-components.reg")
     static let componentTimeout = Duration.seconds(600)
-    static let crossOverMarker = "share/susi/crossover"
+    static let d3dmetalSupportMarker = "share/susi/crossover"
     static let openGLRenderer = "renderer=gl"
     static let vulkanRendererMarker = "share/susi/vulkan-renderer"
     static let libraryPathFirst = "WINEDLLPATH_PREPEND"
@@ -33,12 +33,12 @@ public struct WineRuntime: CompatibilityRuntime {
         self.d3dmetal = d3dmetal
     }
 
-    public var isCrossOverBased: Bool {
-        FileManager.default.fileExists(atPath: installation.appending(path: Self.crossOverMarker).path)
+    public var supportsD3DMetal: Bool {
+        FileManager.default.fileExists(atPath: installation.appending(path: Self.d3dmetalSupportMarker).path)
     }
 
     public var usesD3DMetal: Bool {
-        isCrossOverBased && d3dmetal?.isComplete == true
+        supportsD3DMetal && d3dmetal?.isComplete == true
     }
 
     var wine: URL {
@@ -64,11 +64,11 @@ public struct WineRuntime: CompatibilityRuntime {
         environment["WINEDLLOVERRIDES"] = Self.dllOverrides(
             disabling: disabledAddOns(in: prefix), adding: program.environment["WINEDLLOVERRIDES"])
         environment["WINEPREFIX"] = prefix.path
-        if isCrossOverBased {
+        if supportsD3DMetal {
             if !keepsVulkanRenderer {
                 environment["WINE_D3D_CONFIG"] = Self.openGLRenderer
             }
-            environment.merge(Self.crossOverSettings) { _, runtimeValue in runtimeValue }
+            environment.merge(Self.compatibilitySettings) { _, runtimeValue in runtimeValue }
         }
         environment.merge(videoEnvironment(in: prefix)) { _, video in video }
         environment.merge(d3dmetalEnvironment(in: prefix)) { _, d3dmetal in d3dmetal }
@@ -220,7 +220,7 @@ public struct WineRuntime: CompatibilityRuntime {
 
     private func environment(_ prefix: URL) -> [String: String] {
         let base = ["WINEPREFIX": prefix.path, "WINEDLLOVERRIDES": Self.disabledAddOns]
-        return isCrossOverBased ? base.merging(Self.crossOverSettings) { _, runtimeValue in runtimeValue } : base
+        return supportsD3DMetal ? base.merging(Self.compatibilitySettings) { _, runtimeValue in runtimeValue } : base
     }
 
     public func terminateProcesses(in prefix: URL) async throws {
@@ -285,7 +285,7 @@ extension WineRuntime {
         [addOns, programOverrides].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ";")
     }
 
-    static let crossOverSettings = [
+    static let compatibilitySettings = [
         "WINEMSYNC": "1", "ROSETTA_ADVERTISE_AVX": "1", "DOTNET_EnableWriteXorExecute": "0",
     ]
 }

@@ -187,7 +187,7 @@ Actions: cancel the installation during busy stages; while choosing the program,
 
 ### One runtime
 * Name and location
-* When it works: Wine version, architecture, DirectX 12 support (D3DMetal, or a prompt to import it) for CrossOver based Wine, and whether it is used for games
+* When it works: Wine version, architecture, DirectX 12 support (D3DMetal, or a prompt to import it) for a Wine that supports it, and whether it is used for games
 * Action: use this runtime for games
 * When it does not work: the error and suggestions
 
