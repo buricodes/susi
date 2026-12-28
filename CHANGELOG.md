@@ -4,6 +4,10 @@ What changed for people who use Susi, newest first. Versions follow [Semantic Ve
 
 ## Unreleased
 
+### Fixed
+
+* Steam no longer gets stuck on its logo and closes before its sign in page, which a macOS sound fault sometimes caused in new installs. Sound that Steam itself plays or records, such as voice chat, may be silent. Games keep their sound.
+
 ## 0.3.3 (2026-12-28)
 
 Includes everything prepared as 0.3.1 and 0.3.2, which were not published.

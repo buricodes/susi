@@ -11,6 +11,8 @@ struct WineLaunchSettings {
     static let crashDialogSetting = [
         #"[HKEY_CURRENT_USER\Software\Wine\WineDbg]"#, #""ShowCrashDialog"=dword:00000000"#, "",
     ]
+    static let silentPrograms = ["steam.exe"]
+    static let soundDriver = "winecoreaudio.drv"
     static let programListFile = ".susi-graphics-programs"
     static let d3dmetalMarker = ".susi-d3dmetal"
     static let dlssMarker = ".susi-dlss"
@@ -48,24 +50,31 @@ struct WineLaunchSettings {
             [#"[-HKEY_CURRENT_USER\Software\Wine\AppDefaults\\#($0)\DllOverrides]"#, ""]
         }
         lines += section(
-            #"HKEY_CURRENT_USER\Software\Wine\DllOverrides"#, backend: configuration.defaultBackend,
+            #"[HKEY_CURRENT_USER\Software\Wine\DllOverrides]"#, backend: configuration.defaultBackend,
             dlssValue: configuration.dlssPrograms.isEmpty ? "-" : #""""#)
         let programNames = configuration.dlssPrograms.union(configuration.programOverrides.keys).sorted()
         for program in programNames {
             lines += section(
-                #"HKEY_CURRENT_USER\Software\Wine\AppDefaults\\#(program)\DllOverrides"#,
+                Self.programOverridesKey(program),
                 backend: configuration.programOverrides[program] ?? configuration.defaultBackend,
                 dlssValue: configuration.dlssPrograms.contains(program) ? #""builtin""# : nil)
+        }
+        lines += Self.silentPrograms.flatMap {
+            [Self.programOverridesKey($0), #""\#(Self.soundDriver)"="""#, ""]
         }
         try Self.registry.write(lines, in: prefix)
         try Data(programNames.joined(separator: "\n").utf8).write(
             to: prefix.appending(path: Self.programListFile), options: .atomic)
     }
 
+    private static func programOverridesKey(_ program: String) -> String {
+        #"[HKEY_CURRENT_USER\Software\Wine\AppDefaults\\#(program)\DllOverrides]"#
+    }
+
     private func section(_ key: String, backend: GraphicsBackend, dlssValue: String?) -> [String] {
         let mode = Self.overrideModes[backend] ?? "builtin"
         let direct3D12Mode = Self.direct3D12Modes[backend] ?? "builtin"
-        return ["[\(key)]"] + Self.direct3DLibraries.map { "\"\($0)\"=\"\(mode)\"" }
+        return [key] + Self.direct3DLibraries.map { "\"\($0)\"=\"\(mode)\"" }
             + Self.direct3D12Libraries.map { "\"\($0)\"=\"\(direct3D12Mode)\"" }
             + (dlssValue.map { value in Self.dlssLibraries.map { "\"\($0)\"=\(value)" } } ?? []) + [""]
     }

@@ -56,6 +56,16 @@ struct GraphicsConfigurationTests {
         #expect(runner.commands.last?.environment["WINEPREFIX"] == prefix.path)
     }
 
+    @Test func switchesOffSoundOnlyForSteamItself() async throws {
+        let configuration = GraphicsConfiguration(
+            defaultBackend: .dxmt, programOverrides: ["steam.exe": .wined3d, "steamwebhelper.exe": .wined3d])
+        try await runtime.applyLaunchSettings(configuration, in: prefix)
+        let text = try registry()
+        let steam = #"[HKEY_CURRENT_USER\Software\Wine\AppDefaults\steam.exe\DllOverrides]"#
+        #expect(text.contains([steam, #""winecoreaudio.drv"="""#].joined(separator: "\r\n")))
+        #expect(text.components(separatedBy: "winecoreaudio.drv").count == 2)
+    }
+
     @Test func switchesOffDirect3D12ForDXMTProgramsSoGamesFallBackToDirect3D11() async throws {
         let configuration = GraphicsConfiguration(
             defaultBackend: .wined3d, programOverrides: ["Game-Win64-Shipping.exe": .dxmt])

@@ -66,6 +66,7 @@ A runtime declares the backends it can provide (`supportedGraphicsBackends`). Ou
 1. Refuses backends the runtime lacks and unsafe program names (letters, digits, space, `.`, `_`, `(`, `)`, `-`, ending `.exe`).
 2. If any program uses DXMT, copies DXMT's DLLs into the prefix's `system32` (64 bit) and `syswow64` (32 bit).
 3. Writes `C:\windows\temp\susi-launch-settings.reg`: Wine's `DllOverrides` for the three DLLs set to `builtin` (wined3d, D3DMetal) or `native` (DXMT) for the default backend, and `d3d12`/`d3d12core` switched off for DXMT (DXMT has no Direct3D 12; games that probe it, such as the Wukong benchmark, otherwise crash and fall back to Direct3D 11 once it is missing) and `builtin` otherwise, plus `AppDefaults\<program>\DllOverrides` for each override. Overrides written last time (listed in the prefix's `.susi-graphics-programs`) are deleted first, so removed overrides never linger.
+   It also switches sound off for `steam.exe` only (ADR 0040).
 4. Imports it with `wine regedit /S`.
 
 Per program settings are how one game can use two backends: Superposition's launcher needs wined3d (DXMT lacks `IDXGIKeyedMutex`, which its interface uses) while the benchmark needs DXMT (`docs/GAME_TESTS.md`).
