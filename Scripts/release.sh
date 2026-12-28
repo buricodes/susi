@@ -49,7 +49,7 @@ check_repository() {
 }
 
 prepare() {
-  [[ "$(git rev-parse HEAD)" == "$(git rev-parse origin/main)" ]] || stop "main is not the same as on GitHub."
+  git merge-base --is-ancestor origin/main HEAD || stop "main on GitHub has newer changes. Pull them first."
   release_notes | /usr/bin/grep -q '[^[:space:]]' || stop "CHANGELOG.md has no notes under \"## $version (date)\"."
   if gh release view "$tag" --repo "$repository" >/dev/null 2>&1; then
     stop "$tag already exists on GitHub."

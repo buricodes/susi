@@ -7,7 +7,7 @@ What the maintainer does to keep the project healthy. How to contribute is in `C
 Pick the number: fixes only, raise the last one (0.2.1 to 0.2.2). New features, raise the middle one (0.2.2 to 0.3.0).
 
 1. Move the notes under "Unreleased" in `CHANGELOG.md` to a new heading, such as `## 0.2.2 (2027-01-10)`, and commit.
-2. On an up to date `main`, run `make release VERSION=0.2.2`. It checks everything, sets the version, builds `build/Susi.dmg`, points `Scripts/install.sh` at it, commits, and saves a **draft** release on GitHub. Nothing is public yet.
+2. On an up to date `main`, without pushing, run `make release VERSION=0.2.2`. It checks everything, sets the version, builds `build/Susi.dmg`, points `Scripts/install.sh` at it, commits, and saves a **draft** release on GitHub. Nothing is public yet.
 3. Download `Susi.dmg` from the draft, open it, and start Steam and one game.
 4. Run `make publish VERSION=0.2.2`. It publishes the draft as the latest release and pushes `main`. The website's download button and the Terminal command follow by themselves.
 
