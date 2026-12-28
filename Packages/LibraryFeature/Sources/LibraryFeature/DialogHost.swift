@@ -1,5 +1,6 @@
 import CoreModels
 import SwiftUI
+import UpdateKit
 
 struct DialogHost: View {
     @Environment(AppModel.self) private var model
@@ -30,8 +31,13 @@ struct DialogHost: View {
         model.installProgress.flatMap { $0.installer == nil ? $0 : nil }
     }
 
+    private var shownUpdate: AppUpdate? {
+        model.updates.isShowingDetails ? model.updates.available : nil
+    }
+
     private var hasDialog: Bool {
         setupProgress != nil || model.problem != nil || navigator.dialog != nil || model.isShowingWelcome
+            || shownUpdate != nil
     }
 
     @ViewBuilder
@@ -47,6 +53,8 @@ struct DialogHost: View {
             navigatorDialog(current)
         } else if model.isShowingWelcome {
             WelcomeDialog()
+        } else if let shownUpdate {
+            UpdateDialog(update: shownUpdate)
         }
     }
 

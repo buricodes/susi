@@ -55,7 +55,8 @@ prepare() {
     stop "$tag already exists on GitHub."
   fi
 
-  sign_update public-key >/dev/null || stop "This Mac cannot sign the update."
+  [[ "$(sign_update public-key)" == "$(info_value SusiUpdatePublicKey)" ]] \
+    || stop "This Mac does not have the signing key that Susi expects."
 
   make build
   make test

@@ -6,10 +6,14 @@ import SwiftUI
 struct SusiApp: App {
     static let fallbackBundleIdentifier = "dev.susi.app"
 
-    @State private var model = AppModel(
-        environment: .standard(bundleIdentifier: Bundle.main.bundleIdentifier ?? fallbackBundleIdentifier))
+    @State private var model: AppModel
 
     init() {
+        let environment = AppEnvironment.standard(
+            bundleIdentifier: Bundle.main.bundleIdentifier ?? Self.fallbackBundleIdentifier)
+        _model = State(
+            initialValue: AppModel(
+                environment: environment, updater: AppUpdater(bundle: .main, environment: environment)))
         NSApplication.shared.setActivationPolicy(.regular)
     }
 

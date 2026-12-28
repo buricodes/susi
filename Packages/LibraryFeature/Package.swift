@@ -15,12 +15,14 @@ let package = Package(
         .package(path: "../PrefixKit"),
         .package(path: "../ProfileKit"),
         .package(path: "../RuntimeKit"),
+        .package(path: "../UpdateKit"),
     ],
     targets: [
         .target(
             name: "LibraryFeature",
             dependencies: [
                 "CoreModels", "DiagnosticsKit", "LaunchKit", "PersistenceKit", "PrefixKit", "ProfileKit", "RuntimeKit",
+                "UpdateKit",
             ]),
         .testTarget(name: "LibraryFeatureTests", dependencies: ["LibraryFeature"]),
     ]

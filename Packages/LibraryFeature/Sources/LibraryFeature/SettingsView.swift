@@ -30,6 +30,7 @@ public struct PreferencesPage: View {
     public var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 32) {
+                UpdatePreferences()
                 GlassPanel(title: "Where Susi looks for Wine") { foldersContent }
                 GlassPanel(title: "D3DMetal") { d3dmetalContent }
                 GlassPanel(title: "Library") { libraryContent }

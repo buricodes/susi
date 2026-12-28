@@ -54,10 +54,13 @@ public struct AppSettings: VersionedDocument, Equatable {
     public var performanceOverlayGames: [GameID]
     public var hidesPopularGames: Bool
     public var dlssGames: [GameID]
+    var skipsUpdateChecks: Bool
+    var lastUpdateCheck: Date?
+    var hasWaitingUpdate: Bool
 
     private enum CodingKeys: String, CodingKey {
         case runtimeSearchFolders, preferredRuntime, hasSeenWelcome, performanceOverlayGames, hidesPopularGames
-        case dlssGames
+        case dlssGames, skipsUpdateChecks, lastUpdateCheck, hasWaitingUpdate
     }
 
     init(runtimeSearchFolders: [URL], preferredRuntime: URL?, hasSeenWelcome: Bool = false) {
@@ -67,6 +70,8 @@ public struct AppSettings: VersionedDocument, Equatable {
         performanceOverlayGames = []
         hidesPopularGames = false
         dlssGames = []
+        skipsUpdateChecks = false
+        hasWaitingUpdate = false
     }
 
     public init(from decoder: any Decoder) throws {
@@ -77,6 +82,9 @@ public struct AppSettings: VersionedDocument, Equatable {
         performanceOverlayGames = try container.decodeIfPresent([GameID].self, forKey: .performanceOverlayGames) ?? []
         hidesPopularGames = try container.decodeIfPresent(Bool.self, forKey: .hidesPopularGames) ?? false
         dlssGames = try container.decodeIfPresent([GameID].self, forKey: .dlssGames) ?? []
+        skipsUpdateChecks = try container.decodeIfPresent(Bool.self, forKey: .skipsUpdateChecks) ?? false
+        lastUpdateCheck = try container.decodeIfPresent(Date.self, forKey: .lastUpdateCheck)
+        hasWaitingUpdate = try container.decodeIfPresent(Bool.self, forKey: .hasWaitingUpdate) ?? false
     }
 
     static func defaults(for environment: AppEnvironment) -> AppSettings {

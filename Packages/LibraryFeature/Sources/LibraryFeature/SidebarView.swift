@@ -53,7 +53,11 @@ struct SidebarView: View {
             }
             .scrollIndicators(.hidden)
             .scrollBounceBehavior(.basedOnSize)
-            SupportLink()
+            VStack(spacing: 2) {
+                UpdateRow()
+                SupportLink()
+            }
+            .animation(Glass.motion, value: model.updates.available)
         }
         .padding(EdgeInsets(top: 0, leading: 12, bottom: 12, trailing: 12))
         .frame(maxHeight: .infinity, alignment: .top)

@@ -62,7 +62,10 @@ public final class AppModel {
     public internal(set) var epicGames: [EpicGame] = []
     public let host = HostInfo.current()
 
+    var updates = UpdateState()
+
     let environment: AppEnvironment
+    let updater: AppUpdater?
     let store: JSONDocumentStore
     let prefixes: PrefixManager
     var supervisors: [URL: LaunchSupervisor] = [:]
@@ -74,8 +77,9 @@ public final class AppModel {
     var handedOverGames: Set<GameID> = []
     var busyStores: Set<LibraryStore> = []
 
-    public init(environment: AppEnvironment) {
+    public init(environment: AppEnvironment, updater: AppUpdater? = nil) {
         self.environment = environment
+        self.updater = updater
         self.store = JSONDocumentStore(directory: environment.stateFolder)
         self.prefixes = PrefixManager(root: environment.prefixesFolder)
         self.settings = AppSettings.defaults(for: environment)
@@ -99,6 +103,7 @@ public final class AppModel {
                         supportedRuntimes: [WineRuntime.runtimeID], testRecords: TestRecordLoader(root: root)))
             }.value
         }
+        Task { await watchForUpdates() }
         await refreshRuntimes()
         isShowingWelcome = !settings.hasSeenWelcome
         await findSteamGames()
@@ -124,20 +129,6 @@ public final class AppModel {
         settings.runtimeSearchFolders = folders
         save(settings, named: AppSettings.name)
         await refreshRuntimes()
-    }
-
-    public func showsPerformanceOverlay(_ game: GameID) -> Bool {
-        settings.performanceOverlayGames.contains(game)
-    }
-
-    public func setPerformanceOverlay(_ isOn: Bool, for game: GameID) {
-        guard isOn != showsPerformanceOverlay(game) else {
-            return
-        }
-        settings.performanceOverlayGames =
-            isOn
-            ? settings.performanceOverlayGames + [game] : settings.performanceOverlayGames.filter { $0 != game }
-        save(settings, named: AppSettings.name)
     }
 
     public func finishWelcome() {

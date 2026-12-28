@@ -6,6 +6,7 @@ public struct ReleaseSource: Sendable {
     public typealias Fetch = @Sendable (URL) async throws -> (URL, URLResponse)
 
     static let releases = "https://github.com/buricodes/susi/releases"
+    public static let releasesPage = URL(string: releases)
     static let allowedHosts: Set<String> = ["github.com"]
     static let documentName = "update.json"
     static let signatureName = "update.json.sig"
