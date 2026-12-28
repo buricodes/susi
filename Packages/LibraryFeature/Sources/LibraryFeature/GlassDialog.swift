@@ -52,9 +52,9 @@ struct GlassDialog<Content: View>: View {
 extension View {
     func dialogSurface(title: String, width: CGFloat) -> some View {
         self
-            .padding(26)
+            .padding(20)
             .frame(width: width)
-            .background(Color(hex: 0x161822).opacity(0.86), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+            .background(Color(hex: 0x161822).opacity(0.18), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
             .glassSurface(cornerRadius: 26)
             .shadow(color: .black.opacity(0.55), radius: 40, y: 20)
             .accessibilityElement(children: .contain)

@@ -1,4 +1,3 @@
-import AppKit
 import SwiftUI
 import UpdateKit
 
@@ -14,13 +13,17 @@ struct UpdateRow: View {
                     Text("New version ready").font(.system(size: 12)).foregroundStyle(Glass.muted)
                 }
                 .lineLimit(1)
-                Spacer(minLength: 0)
-                Button("Update") { model.updates.isShowingDetails = true }
-                    .buttonStyle(GlassButtonStyle(isPrimary: true, height: 26))
-                    .accessibilityLabel("Update Susi")
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Button {
+                    model.updates.isShowingDetails = true
+                } label: {
+                    SidebarActionLabel(title: "Update").frame(height: 44).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Update Susi")
             }
             .padding(.leading, 12)
-            .padding(.trailing, 6)
+            .padding(.trailing, 10)
             .frame(height: 48)
             .transition(.opacity)
         }
@@ -33,33 +36,30 @@ struct UpdateDialog: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Image(nsImage: NSApplication.shared.applicationIconImage)
-                .resizable()
-                .frame(width: 60, height: 60)
-                .accessibilityHidden(true)
-            Text("Susi \(update.version.description) is ready").font(Glass.heading(26)).padding(.top, 18)
+            Text("Susi \(update.version.description) is ready").font(Glass.heading(22))
             Text("You have \(model.currentVersion ?? "an older version"). Your games and settings stay as they are.")
+                .font(Glass.body)
                 .foregroundStyle(Glass.muted)
-                .padding(.top, 5)
+                .padding(.top, 3)
             if !update.notes.isEmpty {
-                notes.padding(.top, 20)
+                notes.padding(.top, 14)
             }
             actions
-                .frame(height: 44)
-                .padding(.top, 24)
+                .frame(height: 38)
+                .padding(.top, 16)
             if let page = ReleaseSource.releasesPage {
                 Link("Everything that changed", destination: page)
                     .foregroundStyle(Glass.muted)
-                    .padding(.top, 10)
+                    .padding(.top, 6)
             }
         }
         .font(.system(size: 14))
-        .dialogSurface(title: "Susi update", width: 460)
+        .dialogSurface(title: "Susi update", width: 400)
     }
 
     private var notes: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 9) {
+            VStack(alignment: .leading, spacing: 6) {
                 ForEach(Array(update.notes.enumerated()), id: \.offset) { _, note in
                     HStack(alignment: .firstTextBaseline, spacing: 11) {
                         Text("•").foregroundStyle(Glass.muted).accessibilityHidden(true)
@@ -84,7 +84,7 @@ struct UpdateDialog: View {
         } else {
             HStack(spacing: 20) {
                 Button("Update and Restart") { Task { await model.installUpdate() } }
-                    .buttonStyle(GlassButtonStyle(isPrimary: true, height: 42))
+                    .buttonStyle(GlassButtonStyle(isPrimary: true, height: 38))
                     .keyboardShortcut(.defaultAction)
                 Button("Later") { model.updates.isShowingDetails = false }
                     .buttonStyle(QuietButtonStyle())

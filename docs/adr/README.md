@@ -39,7 +39,7 @@
 | 0035 | Adding a program inside the window | Accepted, to be reviewed |
 | 0036 | Showing Steam downloads | Accepted, to be reviewed |
 | 0037 | A Terminal command that installs Susi | Accepted, to be reviewed |
-| 0038 | Susi updates itself | Proposed |
+| 0038 | Susi updates itself | Accepted, to be reviewed |
 
 ## Backlog (to be decided in Phase 0)
 

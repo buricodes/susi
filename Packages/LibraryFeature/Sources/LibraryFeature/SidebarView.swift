@@ -117,6 +117,16 @@ struct SidebarView: View {
     }
 }
 
+struct SidebarActionLabel: View {
+    let title: String
+
+    var body: some View {
+        Text(title).font(.system(size: 11.5, weight: .semibold)).foregroundStyle(Glass.primaryText)
+            .padding(.horizontal, 10).frame(height: 24)
+            .background(Glass.primaryFill, in: Capsule())
+    }
+}
+
 private struct SidebarHeading: View {
     let title: String
 
@@ -204,9 +214,7 @@ private struct StoreTile: View {
                     }
                     Spacer(minLength: 0)
                     if !isSetUp {
-                        Text("Set Up").font(.system(size: 11.5, weight: .semibold)).foregroundStyle(Glass.primaryText)
-                            .padding(.horizontal, 10).frame(height: 24)
-                            .background(Glass.primaryFill, in: Capsule())
+                        SidebarActionLabel(title: "Set Up")
                     } else if activity != .running {
                         Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold))
                             .foregroundStyle(Glass.faint)

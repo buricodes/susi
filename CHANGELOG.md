@@ -6,6 +6,7 @@ What changed for people who use Susi, newest first. Versions follow [Semantic Ve
 
 ### Added
 
+* Susi can update itself. It looks for a new version once a day and asks before installing it.
 * A Terminal command that installs or updates Susi.
 
 ## 0.2.1 (2026-12-28)
