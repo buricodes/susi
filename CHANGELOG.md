@@ -4,6 +4,16 @@ What changed for people who use Susi, newest first. Versions follow [Semantic Ve
 
 ## Unreleased
 
+### Added
+
+* Click a screenshot on a game's page to see it large. Click it again to bring the game's own picture back.
+* The page of a Steam game you have not installed, and of Epic games Susi can match to Steam, shows the storage it needs beside your free space, what it needs to run, players, controller support, age rating and who made it.
+* A warning on those pages when a game uses anti cheat that may stop it working on a Mac.
+
+### Fixed
+
+* The sidebar highlights Steam, Epic Games or Rockstar while that store's page is open, instead of Library.
+
 ## 0.3.1 (2026-12-28)
 
 ### Added

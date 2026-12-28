@@ -4,12 +4,13 @@ import LaunchKit
 struct GameBlurb: Equatable {
     var summary: String?
     var genres: [String] = []
-    var screenshots: [URL] = []
+    var screenshots: [SteamScreenshot] = []
 }
 
 @MainActor
 private enum LoadedStorePages {
-    static var pages: [Int: SteamStorePage] = [:]
+    static var pages: [Int: Task<SteamStorePage?, Never>] = [:]
+    static var antiCheat: [Int: SteamAntiCheat] = [:]
 }
 
 extension AppModel {
@@ -31,16 +32,40 @@ extension AppModel {
         return blurb
     }
 
-    private func storePage(appID: Int) async -> SteamStorePage? {
-        if let page = LoadedStorePages.pages[appID] {
-            return page
+    func storePage(appID: Int) async -> SteamStorePage? {
+        let loading =
+            LoadedStorePages.pages[appID]
+            ?? Task {
+                guard let address = SteamStorePage.address(appID: appID),
+                    let data = await StoreArtwork.download(address)
+                else {
+                    return nil
+                }
+                return SteamStorePage.read(data, appID: appID)
+            }
+        LoadedStorePages.pages[appID] = loading
+        let page = await loading.value
+        if page == nil {
+            LoadedStorePages.pages[appID] = nil
         }
-        guard let address = SteamStorePage.address(appID: appID), let data = await StoreArtwork.download(address),
-            let page = SteamStorePage.read(data, appID: appID)
+        return page
+    }
+
+    func kernelAntiCheat(appID: Int) async -> SteamAntiCheat? {
+        if let known = LoadedStorePages.antiCheat[appID] {
+            return known
+        }
+        guard let address = SteamAntiCheat.pageAddress(appID: appID), let data = await StoreArtwork.download(address)
         else {
             return nil
         }
-        LoadedStorePages.pages[appID] = page
-        return page
+        let found = await Task.detached { SteamAntiCheat.readKernelLevel(data) }.value
+        LoadedStorePages.antiCheat[appID] = found
+        return found
+    }
+
+    func freeSpace() -> Int64? {
+        let values = try? environment.homeFolder.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey])
+        return values?.volumeAvailableCapacityForImportantUsage
     }
 }

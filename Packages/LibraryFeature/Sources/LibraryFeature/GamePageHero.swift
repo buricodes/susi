@@ -8,6 +8,7 @@ enum GamePageHeroSize {
     static let textShadeFade: CGFloat = 130
     static let screenshotSize = CGSize(width: 168, height: 96)
     static let screenshotCount = 3
+    static let swap = Animation.easeOut(duration: 0.25)
 }
 
 struct GamePageHero<Top: View>: View {
@@ -22,6 +23,8 @@ struct GamePageHero<Top: View>: View {
     @State private var logo: NSImage?
     @State private var blurb = GameBlurb()
     @State private var hasLoaded = false
+    @State private var chosen: SteamScreenshot?
+    @State private var closeUp: CloseUp?
 
     var body: some View {
         ZStack(alignment: .bottomLeading) {
@@ -46,16 +49,15 @@ struct GamePageHero<Top: View>: View {
         .frame(height: height)
         .overlay(alignment: .topLeading) { top.padding(Glass.pageInsets) }
         .task(id: item.id) { await load() }
+        .task(id: chosen) { await showChosen() }
     }
 
     private var background: some View {
-        RisingPicture(art: art, isWaiting: !hasLoaded) {
-            LinearGradient(
-                stops: [
-                    .init(color: Glass.window.opacity(0.88), location: 0),
-                    .init(color: Glass.window.opacity(0.55), location: 0.4),
-                    .init(color: Glass.window.opacity(0), location: 0.72),
-                ], startPoint: .leading, endPoint: .trailing)
+        ZStack {
+            picture(art)
+            if let closeUp {
+                picture(closeUp.art).id(closeUp.screenshot).transition(.opacity)
+            }
         }
         .overlay(alignment: .leading) {
             LinearGradient(
@@ -73,6 +75,17 @@ struct GamePageHero<Top: View>: View {
                     .init(color: .black, location: 0), .init(color: .black, location: 0.55),
                     .init(color: .clear, location: 1),
                 ], startPoint: .top, endPoint: .bottom)
+        }
+    }
+
+    private func picture(_ art: HeroArt?) -> some View {
+        RisingPicture(art: art, isWaiting: !hasLoaded) {
+            LinearGradient(
+                stops: [
+                    .init(color: Glass.window.opacity(0.88), location: 0),
+                    .init(color: Glass.window.opacity(0.55), location: 0.4),
+                    .init(color: Glass.window.opacity(0), location: 0.72),
+                ], startPoint: .leading, endPoint: .trailing)
         }
     }
 
@@ -112,12 +125,29 @@ struct GamePageHero<Top: View>: View {
 
     private func screenshots(_ count: Int) -> some View {
         let shown = Array(blurb.screenshots.prefix(count))
-        return Screenshots(addresses: shown, name: item.name)
+        return ScreenshotPicker(screenshots: shown, name: item.name, original: art, chosen: $chosen)
             .frame(
                 width: Size.screenshotSize.width * CGFloat(shown.count) + 12 * CGFloat(max(shown.count - 1, 0)),
                 height: Size.screenshotSize.height
             )
-            .shadow(color: .black.opacity(0.4), radius: 14, y: 8)
+    }
+
+    private func showChosen() async {
+        guard let chosen else {
+            withAnimation(Size.swap) { closeUp = nil }
+            return
+        }
+        for address in [chosen.thumbnail, chosen.full] {
+            let image = await LoadedImages.image(for: address) { await StoreArtwork.download(address) }
+            guard !Task.isCancelled else {
+                return
+            }
+            if let image {
+                withAnimation(Size.swap) {
+                    closeUp = CloseUp(screenshot: chosen, art: HeroArt(picture: image, cutout: nil, glow: nil))
+                }
+            }
+        }
     }
 
     private func load() async {
@@ -131,7 +161,61 @@ struct GamePageHero<Top: View>: View {
         withAnimation(.easeOut(duration: 0.3)) {
             (art, logo, blurb) = loaded
             hasLoaded = true
+            chosen = nil
         }
+    }
+}
+
+private struct CloseUp {
+    let screenshot: SteamScreenshot
+    let art: HeroArt
+}
+
+private struct ScreenshotPicker: View {
+    let screenshots: [SteamScreenshot]
+    let name: String
+    let original: HeroArt?
+    @Binding var chosen: SteamScreenshot?
+
+    var body: some View {
+        HStack(spacing: Screenshots.spacing) {
+            ForEach(screenshots, id: \.self) { screenshot in
+                ScreenshotButton(
+                    screenshot: screenshot, name: name, original: original, isChosen: chosen == screenshot
+                ) {
+                    chosen = chosen == screenshot ? nil : screenshot
+                }
+            }
+        }
+    }
+}
+
+private struct ScreenshotButton: View {
+    let screenshot: SteamScreenshot
+    let name: String
+    let original: HeroArt?
+    let isChosen: Bool
+    let action: () -> Void
+    @State private var isHovered = false
+
+    var body: some View {
+        Button(action: action) {
+            Color.clear
+                .overlay { RemoteImage(address: screenshot.thumbnail) }
+                .overlay {
+                    if isChosen, let original {
+                        RisingPicture(art: original, isWaiting: false) { EmptyView() }.transition(.opacity)
+                    }
+                }
+                .modifier(ArtHover(isHovered: isHovered, cornerRadius: Screenshots.cornerRadius))
+                .contentShape(Rectangle())
+                .animation(GamePageHeroSize.swap, value: isChosen)
+        }
+        .buttonStyle(.plain)
+        .onHover { isHovered = $0 }
+        .help(isChosen ? "Show the game’s own picture" : "Show this screenshot large")
+        .accessibilityLabel("Screenshot of \(name)")
+        .accessibilityAddTraits(isChosen ? .isSelected : [])
     }
 }
 
@@ -146,34 +230,5 @@ struct BackButton: View {
         }
         .buttonStyle(GlassButtonStyle(height: 34))
         .keyboardShortcut(.cancelAction)
-    }
-}
-
-struct StoreItemDetails: View {
-    @Environment(AppModel.self) private var model
-    @Environment(Navigator.self) private var navigator
-    let item: LibraryItem
-    let store: LibraryStore
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 28) {
-            StatStrip(stats: stats)
-            HStack(spacing: 16) {
-                Text("\(store.title) installs and starts this game. Graphics settings are on the store’s page.")
-                    .foregroundStyle(Glass.muted).fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 0)
-                Button("\(store.title) Settings") { navigator.open(store.launcher) }
-                    .buttonStyle(GlassButtonStyle(height: 34))
-            }
-        }
-    }
-
-    private var stats: [Stat] {
-        let status = GameActions(model: model, navigator: navigator).status(of: item)
-        var stats = [Stat(title: "Store", value: store.title), Stat(title: "Status", value: status.title)]
-        if case .epic(let game) = item, let developer = game.developer {
-            stats.append(Stat(title: "Made by", value: developer))
-        }
-        return stats
     }
 }

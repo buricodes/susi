@@ -126,7 +126,7 @@ struct LibraryHero: View {
                 }
                 .frame(height: Self.screenshotHeight)
             } else if !blurb.screenshots.isEmpty {
-                Screenshots(addresses: Array(blurb.screenshots.prefix(2)), name: item.name)
+                Screenshots(addresses: blurb.screenshots.prefix(2).map(\.thumbnail), name: item.name)
                     .frame(height: Self.screenshotHeight)
             }
         }
@@ -259,7 +259,8 @@ struct GenreTags: View {
 
 struct Screenshots: View {
     static let spacing: CGFloat = 12
-    static let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
+    static let cornerRadius: CGFloat = 12
+    static let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
 
     let addresses: [URL]
     let name: String
